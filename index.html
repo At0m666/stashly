@@ -46,7 +46,7 @@ button.pri,button.on{background:var(--ac);color:#0c0d10;font-weight:600}
 .seg button:first-child,.seg button:last-child{border-radius:12px}
 .tx{border-bottom:1px solid var(--bd)}
 </style></head><body><div id="app"></div>
-<script src="xlsx.full.min.js"></script>
+<script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -67,7 +67,8 @@ function load(){try{const r=localStorage.getItem('fin');if(r)return Object.assig
 let S=load();const save=()=>{try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}};
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c)=>a*r(c)/r(S.cur);
 const fmt=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:S.cur==='UAH'?0:2}).format(v)+' '+SYM[S.cur];
-const guess=(t,a)=>{if(a>0)return'Доход';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return c.n;return'Другое'};
+const MCC={5411:'Продукты',5422:'Продукты',5441:'Продукты',5451:'Продукты',5462:'Продукты',5499:'Продукты',5812:'Кафе и рестораны',5813:'Кафе и рестораны',5814:'Кафе и рестораны',4111:'Транспорт',4121:'Транспорт',4131:'Транспорт',4789:'Транспорт',5541:'Транспорт',5542:'Транспорт',7523:'Транспорт',4814:'Связь',4899:'Связь',5912:'Здоровье',8011:'Здоровье',8021:'Здоровье',8062:'Здоровье',8099:'Здоровье',5816:'Развлечения',7832:'Развлечения',7841:'Развлечения',7993:'Развлечения',7994:'Развлечения',5311:'Покупки',5651:'Покупки',5691:'Покупки',5732:'Покупки',5942:'Покупки',5999:'Покупки',4900:'Жильё и коммуналка'};
+const guess=(t,a,m)=>{if(a>0)return'Доход';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return c.n;const n=MCC[m];return n&&S.cats.some(c=>c.n===n)?n:'Другое'};
 function pd(v){if(v instanceof Date&&!isNaN(v)){v=new Date(v.getTime()+432e5);return iso(v.getFullYear(),v.getMonth()+1,v.getDate())}v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);if(m)return iso(+m[3],+m[2],+m[1]);m=v.match(/(\d{4})-(\d{2})-(\d{2})/);return m?iso(+m[1],+m[2],+m[3]):null}
 function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return isNaN(n)?null:n}
 const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':'UAH';
@@ -94,18 +95,49 @@ const row=t=>`<div class=tx><div class=l><div>${esc(t.t||'Без описани�
 function mapUI(){const p=PEND,o=(s,n)=>(n?'<option value=-1>— нет —</option>':'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||'колонка '+(i+1))}</option>`).join('');
 return`<div class=card><b>Проверьте колонки</b><label>Дата<select id=m_d>${o(p.d)}</select></label><label>Сумма (минус — расход)<select id=m_a>${o(p.a)}</select></label><label>Описание<select id=m_t>${o(p.t,1)}</select></label><label>Валюта<select id=m_c>${o(p.c,1)}</select></label><label>Если колонки нет, валюта<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>Импортировать</button> <button data-a=cancelimp>Отмена</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
-h+=`<div class=card><b>Загрузить выписку</b><p class=mu>Файл CSV или Excel из приложения банка.</p><input type=file data-a=file accept=".csv,.txt,.xlsx,.xls"></div>`;
+h+=`<div class=card><b>Загрузить выписку</b><p class=mu>Выписка в формате PDF, CSV или Excel из приложения банка.</p><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls"></div>`;
 h+=`<details class=card><summary>Добавить операцию вручную</summary><label>Дата<input type=date id=x_d value="${iso(now.getFullYear(),now.getMonth()+1,now.getDate())}"></label><label>Тип<select id=x_y><option value=e>Расход</option><option value=i>Доход</option></select></label><label>Сумма<input type=number inputmode=decimal id=x_a></label><label>Валюта<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>Описание<input type=text id=x_t></label><button class=pri data-a=addtx>Добавить</button></details>`;
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):'<p class=mu>За этот месяц операций нет. Загрузите выписку или добавьте операцию.</p>'}</div>`}
-function vSet(){return`<div class=card><b>Курсы к гривне</b><p class=mu>Нужны для пересчёта итогов. Введите свои.</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label></div>
+function vSet(){return`<div class=card><b>Курсы к гривне</b><p class=mu>${S.rdate?'Курс НБУ на '+esc(S.rdate)+'.':'Курсы введены вручную.'} Можно изменить вручную.</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>Обновить с НБУ</button></div>
 <div class=card><b>Категории</b><p class=mu>Галочка — обязательные траты (учитываются в рекомендации). В поле — слова для автоматического определения категории, через запятую.</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(c.n)}</span><label style="margin:0"><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> обяз.</label>${c.n==='Другое'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}
 <div class=cr><input type=text id=nc placeholder="Новая категория"><button data-a=addcat>Добавить</button></div><button data-a=applycats>Определить категории заново</button><p class=mu>Перезапишет категории расходов, в том числе исправленные вручную.</p></div>
 <div class=card><button data-a=clear>${CLR?'Точно удалить все операции?':'Удалить все операции'}</button></div>`}
 const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">Месяц</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">Год</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:`<input type=month data-a=period value="${P}">`}</div>`;
 function render(){document.documentElement.dataset.theme=S.theme;
 A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${S.theme==='dark'?'Тёмная':'Фиолетовая'}</button></span></div><div class=tabs>${[['sum','Итоги'],['ops','Операции'],['set','Настройки']].map(([k,n])=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${n}</button>`).join('')}</div>`+(V==='set'?'':bar())+({sum:vSum,ops:vOps,set:vSet})[V]()+(MSG?`<p class=msg>${esc(MSG)}</p>`:'')}
-async function onFile(f){try{let rows;
+async function parsePdfDoc(doc){const out=[];let cur='UAH';
+const AM=/^-?\d{1,3}(?:\s\d{3})*,\d{2}$|^-?\d+,\d{2}$/,num=s=>parseFloat(s.replace(/\s/g,'').replace(',','.'));
+for(let p=1;p<=doc.numPages;p++){
+const tc=await (await doc.getPage(p)).getTextContent();
+const it=tc.items.map(i=>({s:i.str.replace(/\u00a0/g,' ').trim(),x:i.transform[4],y:i.transform[5]})).filter(i=>i.s);
+const hm=it.map(i=>i.s).join(' ').match(/карти\s*\(([A-Z]{3})\)/);if(hm)cur=hm[1];
+const an=[];
+for(const i of it){const m=i.s.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}:\d{2}))?$/);if(!m)continue;
+const tm=m[4]?i:it.find(j=>/^\d{2}:\d{2}$/.test(j.s)&&Math.abs(j.x-i.x)<40&&i.y-j.y>0&&i.y-j.y<25);
+if(!tm)continue;an.push({d:m[3]+'-'+m[2]+'-'+m[1],y:tm===i?i.y-6:(i.y+tm.y)/2,skip:new Set([i,tm])})}
+an.sort((a,b)=>b.y-a.y);
+const df=an.slice(1).map((a,k)=>an[k].y-a.y).sort((a,b)=>a-b),pitch=df.length?df[df.length>>1]:40;
+an.forEach((a,k)=>{const top=k?(an[k-1].y+a.y)/2:a.y+pitch/2,bot=k<an.length-1?(a.y+an[k+1].y)/2:a.y-pitch/2;
+const row=it.filter(i=>i.y<=top&&i.y>bot&&!a.skip.has(i));
+const am=row.filter(i=>AM.test(i.s)).sort((u,v)=>u.x-v.x);if(am.length<2)return;
+const mc=row.filter(i=>/^\d{4}$/.test(i.s)&&i.x<am[0].x).sort((u,v)=>u.x-v.x)[0];
+const used=new Set(am);if(mc)used.add(mc);
+const t=row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.s)&&i.s!=='-').sort((u,v)=>v.y-u.y||u.x-v.x).map(i=>i.s).join(' ');
+out.push({d:a.d,a:num(am[0].s),c:cur,t,m:mc?mc.s:''})})}
+return out}
+
+async function readPdf(f){if(!window.pdfjsLib)throw Error('модуль PDF не загрузился');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';return parsePdfDoc(await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise)}
+function addTx(L){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
+for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
+S.tx.push({id:uid(),d:x.d,a:x.a,c:x.c,t:x.t,m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
+if(last)P=last.slice(0,7);MSG=`Добавлено операций: ${add}. Пропущено (повторы): ${skip}.`;save()}
+async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
+const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
+let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
+if(ok){S.rman=0;save();if(f)MSG='Курсы обновлены по данным НБУ.';render()}else if(f){MSG='НБУ не вернул курсы.';render()}}
+catch(e){if(f){MSG='Не удалось получить курсы НБУ. Нужен интернет. Остаётся прежний курс.';render()}}}
+async function onFile(f){try{let rows;if(/\.pdf$/i.test(f.name)){const L=await readPdf(f);if(!L.length)throw Error('в PDF не нашлось операций');addTx(L);render();return}
 if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error('Библиотека Excel не загрузилась. Загрузите файл CSV.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1251').decode(b)}rows=csv(t)}
 let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
@@ -124,9 +156,10 @@ else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0];S.tx.forEach(t=>{if(t.cat===c.n)t.cat='Другое'})}
 else if(a==='addcat'){const n=$('#nc').value.trim();if(n&&!S.cats.some(c=>c.n===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
 else if(a==='recgoal')S.goal=recOf(stats())*r(S.cur);
-else if(a==='applycats')S.tx.forEach(t=>{if(t.a<0)t.cat=guess(t.t,t.a)});
+else if(a==='applycats')S.tx.forEach(t=>{if(t.a<0)t.cat=guess(t.t,t.a,t.m)});
 else if(a==='clear'){if(CLR){S.tx=[];CLR=0}else CLR=1}
 else if(a==='cancelimp')PEND=null;
+else if(a==='nbu'){S.rman=0;fetchRates(1)}
 else if(a==='imp')doImport();
 else if(a==='addtx'){const d=$('#x_d').value,n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
 if(!d||!n)MSG='Укажите дату и сумму.';else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,t,cat:guess(t,x)});P=d.slice(0,7)}}
@@ -135,10 +168,10 @@ A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='period'){if(el.value)P=el.value}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
-else if(a==='rate'){const n=pn(el.value);if(n>0)S.rates[el.dataset.c]=n}
+else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
 save();render()});
-render();
+render();fetchRates();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
