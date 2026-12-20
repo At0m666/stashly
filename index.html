@@ -42,7 +42,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;lett
 .tabs button{background:transparent;border:0;color:var(--mu);font-weight:500}
 .tabs button.on{background:var(--bd);color:var(--tx);font-weight:600}
 button,select,input{border-radius:12px;border:0;background:var(--bd)}
-button.pri,button.on{background:var(--ac);color:#0c0d10;font-weight:600}
+button.pri,button.on{background:var(--ac);color:var(--ac-tx,#0c0d10);font-weight:600}
 .seg button:first-child,.seg button:last-child{border-radius:12px}
 .tx{border-bottom:1px solid var(--bd)}
 .pb{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ac)}
@@ -70,6 +70,28 @@ html,body{transition:background-color .42s cubic-bezier(.22,1,.36,1),color .42s 
 .fx-flash{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0;animation:fxFlash .85s ease-out forwards;will-change:opacity;contain:strict;transform:translateZ(0)}
 @keyframes fxFlash{0%{opacity:0}25%{opacity:.3}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx-layer,.fx-flash{display:none}}
+
+/* Pearl (light) */
+:root[data-theme=light]{color-scheme:light;--bg:#eef0f4;--card:#fff;--tx:#16181d;--mu:#5d6572;--ac:#0a8f69;--ac-tx:#fff;--bd:#e6e9f0;--neg:#d03a52}
+:root[data-theme=light] .card,:root[data-theme=light] .tabs{box-shadow:0 1px 3px rgba(30,40,70,.08),0 0 0 1px var(--bd)}
+:root[data-theme=light] .grid .card[style]{box-shadow:none}
+/* mobile tap targets */
+button,select,input:not([type=checkbox]){min-height:44px}
+input,select{font-size:16px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+button:active{transform:scale(.97)}
+.tabs button{min-height:46px}
+.tx select{min-height:36px}
+.rr button{min-width:44px;padding:0}
+.w-mini{min-height:40px}
+.card label input[type=checkbox]{display:inline-block;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--ac)}
+.cr label{display:flex;align-items:center;min-height:44px;gap:6px;white-space:nowrap}
+.seg.full{display:flex;gap:6px;margin-top:8px}.seg.full button{flex:1}
+summary{min-height:44px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'›';margin-left:auto;font-size:20px;color:var(--mu);transition:transform .2s ease}
+details[open]>summary::after{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -87,13 +109,119 @@ const DC=[['Продукты',1,'атб,сильпо,silpo,novus,ашан,фор
 ['Покупки',0,'rozetka,розетка,amazon,allegro,zara,aliexpress,епіцентр,epicentr'],
 ['Развлечения',0,'netflix,spotify,steam,youtube,кіно,кино,multiplex'],
 ['Другое',0,'']];
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',cats:DC.map(([n,m,k])=>({n,m,k}))};
-function load(){try{const r=localStorage.getItem('fin');if(r)return Object.assign({},DEF,JSON.parse(r))}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+const SRC={
+tab_sum:['Итоги','Підсумки','Summary','Übersicht'],
+tab_ops:['Операции','Операції','Transactions','Umsätze'],
+tab_wish:['Цели','Цілі','Goals','Ziele'],
+tab_set:['Настройки','Налаштування','Settings','Einstellungen'],
+month:['Месяц','Місяць','Month','Monat'],
+year:['Год','Рік','Year','Jahr'],
+inc:['Доходы','Доходи','Income','Einnahmen'],
+exp:['Расходы','Витрати','Expenses','Ausgaben'],
+diff:['Разница','Різниця','Difference','Differenz'],
+byCat:['Траты по категориям','Витрати за категоріями','Spending by category','Ausgaben nach Kategorie'],
+noExp:['Расходов за этот период нет.','Витрат за цей період немає.','No expenses in this period.','Keine Ausgaben in diesem Zeitraum.'],
+save:['Откладывание','Заощадження','Savings','Sparen'],
+recM:['Рекомендуется в месяц:','Рекомендовано на місяць:','Recommended per month:','Empfohlen pro Monat:'],
+recNote:['Это 50% от дохода за вычетом обязательных трат (галочки в настройках).','Це 50% доходу за вирахуванням обов’язкових витрат (позначки в налаштуваннях).','That is 50% of income minus essential spending (checkboxes in Settings).','Das sind 50 % der Einnahmen abzüglich Pflichtausgaben (Häkchen in den Einstellungen).'],
+myGoal:['Моя сумма в месяц, ','Моя сума на місяць, ','My amount per month, ','Mein Betrag pro Monat, '],
+takeRec:['Взять рекомендуемую','Взяти рекомендовану','Use recommended','Empfohlenen übernehmen'],
+leftM:['Останется после откладывания','Залишиться після заощадження','Left after saving','Bleibt nach dem Sparen'],
+leftY:['Останется за год после откладывания','Залишиться за рік після заощадження','Left for the year after saving','Bleibt im Jahr nach dem Sparen'],
+byMon:['По месяцам','За місяцями','By month','Nach Monat'],
+noData:['Нет данных','Немає даних','No data','Keine Daten'],
+income1:['Доход','Дохід','Income','Einnahme'],
+noDesc:['Без описания','Без опису','No description','Ohne Beschreibung'],
+chk:['Проверьте колонки','Перевірте колонки','Check the columns','Spalten prüfen'],
+cDate:['Дата','Дата','Date','Datum'],
+cAmt:['Сумма (минус — расход)','Сума (мінус — витрата)','Amount (minus = expense)','Betrag (Minus = Ausgabe)'],
+cDesc:['Описание','Опис','Description','Beschreibung'],
+cCur:['Валюта','Валюта','Currency','Währung'],
+cDef:['Если колонки нет, валюта','Якщо колонки немає, валюта','If no column, currency','Ohne Spalte: Währung'],
+imp:['Импортировать','Імпортувати','Import','Importieren'],
+cancel:['Отмена','Скасувати','Cancel','Abbrechen'],
+none:['— нет —','— немає —','— none —','— keine —'],
+col:['колонка ','колонка ','column ','Spalte '],
+load:['Загрузить выписку','Завантажити виписку','Upload statement','Kontoauszug laden'],
+loadHint:['Выписка в формате PDF, CSV или Excel из приложения банка.','Виписка у форматі PDF, CSV або Excel із застосунку банку.','A PDF, CSV or Excel statement from your bank app.','Auszug als PDF, CSV oder Excel aus der Bank-App.'],
+addMan:['Добавить операцию вручную','Додати операцію вручну','Add transaction manually','Umsatz manuell hinzufügen'],
+type:['Тип','Тип','Type','Typ'],
+expense:['Расход','Витрата','Expense','Ausgabe'],
+amount:['Сумма','Сума','Amount','Betrag'],
+add:['Добавить','Додати','Add','Hinzufügen'],
+noOps:['За этот месяц операций нет. Загрузите выписку или добавьте операцию.','За цей місяць операцій немає. Завантажте виписку або додайте операцію.','No transactions this month. Upload a statement or add one.','Keine Umsätze in diesem Monat. Lade einen Auszug hoch oder füge einen Umsatz hinzu.'],
+rates:['Курсы к гривне','Курси до гривні','Rates to hryvnia','Kurse zur Hrywnja'],
+rNbu:['Курс НБУ на {d}.','Курс НБУ на {d}.','NBU rate as of {d}.','NBU-Kurs vom {d}.'],
+rMan:['Курсы введены вручную.','Курси введено вручну.','Rates entered manually.','Kurse manuell eingegeben.'],
+rEdit:['Можно изменить вручную.','Можна змінити вручну.','You can edit them.','Du kannst sie ändern.'],
+updNbu:['Обновить с НБУ','Оновити з НБУ','Update from NBU','Von NBU aktualisieren'],
+cats:['Категории','Категорії','Categories','Kategorien'],
+catHint:['Галочка — обязательные траты (учитываются в рекомендации). В поле — слова для автоматического определения категории, через запятую.','Позначка — обов’язкові витрати (враховуються в рекомендації). У полі — слова для автоматичного визначення категорії, через кому.','Checked = essential spending (used in the recommendation). The field holds keywords for auto-detecting the category, comma-separated.','Häkchen = Pflichtausgaben (zählen für die Empfehlung). Im Feld stehen Stichwörter zur automatischen Kategorisierung, durch Komma getrennt.'],
+mand:['обяз.','обов.','must','Pflicht'],
+newCat:['Новая категория','Нова категорія','New category','Neue Kategorie'],
+reapply:['Определить категории заново','Визначити категорії заново','Re-detect categories','Kategorien neu zuordnen'],
+reapplyW:['Перезапишет категории расходов, в том числе исправленные вручную.','Перезапише категорії витрат, зокрема виправлені вручну.','Overwrites expense categories, including ones you fixed by hand.','Überschreibt die Ausgabenkategorien, auch manuell korrigierte.'],
+clearConf:['Точно удалить все операции?','Точно видалити всі операції?','Really delete all transactions?','Wirklich alle Umsätze löschen?'],
+clearAll:['Удалить все операции','Видалити всі операції','Delete all transactions','Alle Umsätze löschen'],
+lang:['Язык','Мова','Language','Sprache'],
+theme:['Тема','Тема','Theme','Design'],
+c_food:['Продукты','Продукти','Groceries','Lebensmittel'],
+c_cafe:['Кафе и рестораны','Кафе та ресторани','Cafés & restaurants','Cafés & Restaurants'],
+c_transport:['Транспорт','Транспорт','Transport','Verkehr'],
+c_housing:['Жильё и коммуналка','Житло та комуналка','Housing & utilities','Wohnen & Nebenkosten'],
+c_comms:['Связь','Зв’язок','Phone & internet','Telefon & Internet'],
+c_health:['Здоровье','Здоров’я','Health','Gesundheit'],
+c_shop:['Покупки','Покупки','Shopping','Einkäufe'],
+c_fun:['Развлечения','Розваги','Entertainment','Freizeit'],
+c_other:['Другое','Інше','Other','Sonstiges'],
+left:['Осталось {a} · дней: {d}','Залишилось {a} · днів: {d}','{a} left · {d} days','Noch {a} · {d} Tage'],
+done:['Цель собрана 🎉','Мету зібрано 🎉','Goal reached 🎉','Ziel erreicht 🎉'],
+over:['Срок вышел.','Термін минув.','Deadline passed.','Frist abgelaufen.'],
+overT:['Осталось собрать {a}. Поставьте новую дату ниже.','Залишилось зібрати {a}. Поставте нову дату нижче.','{a} still to save. Set a new date below.','Noch {a} zu sparen. Setze unten ein neues Datum.'],
+perDay:['В день','На день','Per day','Pro Tag'],
+perWeek:['В неделю','На тиждень','Per week','Pro Woche'],
+of:['из','з','of','von'],
+newGoal:['Новая цель','Нова ціль','New goal','Neues Ziel'],
+what:['Что хочу','Що хочу','What I want','Was ich möchte'],
+whatPh:['Например, ноутбук','Наприклад, ноутбук','e.g. a laptop','z. B. Laptop'],
+price:['Цена','Ціна','Price','Preis'],
+saveBy:['Накопить к дате','Накопичити до дати','Save by date','Sparen bis'],
+addGoal:['Добавить цель','Додати ціль','Add goal','Ziel hinzufügen'],
+noGoals:['Целей пока нет. Добавьте первую выше.','Цілей поки немає. Додайте першу вище.','No goals yet. Add the first one above.','Noch keine Ziele. Füge oben das erste hinzu.'],
+topUp:['Пополнить','Поповнити','Add funds','Einzahlen'],
+amtPh:['Сумма','Сума','Amount','Betrag'],
+wd:['− Снять','− Зняти','− Withdraw','− Abheben'],
+wdBtn:['Снять','Зняти','Withdraw','Abheben'],
+gDate:['Дата цели','Дата цілі','Goal date','Zieldatum'],
+eAmt:['Укажите сумму.','Вкажіть суму.','Enter an amount.','Betrag eingeben.'],
+eGoal:['Укажите название, цену и дату.','Вкажіть назву, ціну та дату.','Enter a name, price and date.','Name, Preis und Datum eingeben.'],
+eDA:['Укажите дату и сумму.','Вкажіть дату та суму.','Enter a date and amount.','Datum und Betrag eingeben.'],
+addedPdf:['Добавлено операций: {a}. Пропущено (повторы): {s}.','Додано операцій: {a}. Пропущено (повтори): {s}.','Added: {a}. Skipped (duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (Duplikate): {s}.'],
+addedCsv:['Добавлено операций: {a}. Пропущено (пустые строки или повторы): {s}.','Додано операцій: {a}. Пропущено (порожні рядки або повтори): {s}.','Added: {a}. Skipped (empty rows or duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (leere Zeilen oder Duplikate): {s}.'],
+rOk:['Курсы обновлены по данным НБУ.','Курси оновлено за даними НБУ.','Rates updated from NBU.','Kurse von der NBU aktualisiert.'],
+rEmpty:['НБУ не вернул курсы.','НБУ не повернув курси.','NBU returned no rates.','Die NBU hat keine Kurse geliefert.'],
+rFail:['Не удалось получить курсы НБУ. Нужен интернет. Остаётся прежний курс.','Не вдалося отримати курси НБУ. Потрібен інтернет. Лишається попередній курс.','Could not fetch NBU rates. Internet needed. Keeping the previous rate.','NBU-Kurse nicht abrufbar. Internet nötig. Der bisherige Kurs bleibt.'],
+fErr:['Не удалось прочитать файл: {e}','Не вдалося прочитати файл: {e}','Could not read the file: {e}','Datei konnte nicht gelesen werden: {e}'],
+ePdfM:['модуль PDF не загрузился','модуль PDF не завантажився','PDF module failed to load','PDF-Modul nicht geladen'],
+ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
+eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.']};
+const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
+Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
+const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
+const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
+function load(){try{const x=localStorage.getItem('fin');if(x){const j=JSON.parse(x);
+if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
+return Object.assign({},DEF,j)}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
 let S=load();const save=()=>{try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}};
+const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
+const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
+const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c)=>a*r(c)/r(S.cur);
-const fmt=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:S.cur==='UAH'?0:2}).format(v)+' '+SYM[S.cur];
-const MCC={5411:'Продукты',5422:'Продукты',5441:'Продукты',5451:'Продукты',5462:'Продукты',5499:'Продукты',5812:'Кафе и рестораны',5813:'Кафе и рестораны',5814:'Кафе и рестораны',4111:'Транспорт',4121:'Транспорт',4131:'Транспорт',4789:'Транспорт',5541:'Транспорт',5542:'Транспорт',7523:'Транспорт',4814:'Связь',4899:'Связь',5912:'Здоровье',8011:'Здоровье',8021:'Здоровье',8062:'Здоровье',8099:'Здоровье',5816:'Развлечения',7832:'Развлечения',7841:'Развлечения',7993:'Развлечения',7994:'Развлечения',5311:'Покупки',5651:'Покупки',5691:'Покупки',5732:'Покупки',5942:'Покупки',5999:'Покупки',4900:'Жильё и коммуналка'};
-const guess=(t,a,m)=>{if(a>0)return'Доход';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return c.n;const n=MCC[m];return n&&S.cats.some(c=>c.n===n)?n:'Другое'};
+const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
+const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
+const MCC={};[['food',[5411,5422,5441,5451,5462,5499]],['cafe',[5812,5813,5814]],['transport',[4111,4121,4131,4789,5541,5542,7523]],['comms',[4814,4899]],['health',[5912,8011,8021,8062,8099]],['fun',[5816,7832,7841,7993,7994]],['shop',[5311,5651,5691,5732,5942,5999]],['housing',[4900]]].forEach(([k,a])=>a.forEach(m=>MCC[m]='#'+k));
+const guess=(t,a,m)=>{if(a>0)return'#inc';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return cid(c);const n=MCC[m];return n&&S.cats.some(c=>cid(c)===n)?n:'#other'};
 function pd(v){if(v instanceof Date&&!isNaN(v)){v=new Date(v.getTime()+432e5);return iso(v.getFullYear(),v.getMonth()+1,v.getDate())}v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);if(m)return iso(+m[3],+m[2],+m[1]);m=v.match(/(\d{4})-(\d{2})-(\d{2})/);return m?iso(+m[1],+m[2],+m[3]):null}
 function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return isNaN(n)?null:n}
 const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':'UAH';
@@ -105,94 +233,74 @@ const TABS=['sum','ops','wish','set'];let TAB_DIR=0;const W_OPEN={};
 let P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7);
 function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,man=0;
 for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
-if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>c.n===t.cat);if(c&&c.m)man-=v}}
+if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
 const recOf=s=>Math.max(0,(s.inc-s.man)*.5/s.k);
-function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return'<p class=mu>Расходов за этот период нет.</p>';
+function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
 const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
-return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(n)}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
+return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
+const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
+const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-let h=`<div class=grid><div class=card><div class=mu>Доходы</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>Расходы</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>Разница</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
-h+=`<div class=card><b>Траты по категориям</b>${donut(s.by)}</div>`;
-h+=`<div class=card><b>Откладывание</b><p class=mu>Рекомендуется в месяц: <b style="color:var(--tx)">${fmt(rec)}</b><br>Это 50% от дохода за вычетом обязательных трат (галочки в настройках).</p><label>Моя сумма в месяц, ${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>Взять рекомендуемую</button><p class=mu>${M==='m'?'Останется после откладывания':'Останется за год после откладывания'}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
-if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>По месяцам</b><table><tr><th></th><th>Доход</th><th>Расход</th></tr>${ks.map(k=>`<tr><td>${k.slice(5)}.${k.slice(0,4)}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||'<tr><td colspan=3 class=mu>Нет данных</td></tr>'}</table></div>`}
+let h=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
+h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
+h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote')}</p><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
+if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
 return h}
-const row=t=>`<div class=tx><div class=l><div>${esc(t.t||'Без описания')}</div><div class=mu>${t.d.split('-').reverse().join('.')} · ${t.a>0?'Доход':`<select data-a=cat data-id=${t.id}>${S.cats.map(c=>`<option ${c.n===t.cat?'selected':''}>${esc(c.n)}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id=${t.id}>✕</button></div></div>`;
-function mapUI(){const p=PEND,o=(s,n)=>(n?'<option value=-1>— нет —</option>':'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||'колонка '+(i+1))}</option>`).join('');
-return`<div class=card><b>Проверьте колонки</b><label>Дата<select id=m_d>${o(p.d)}</select></label><label>Сумма (минус — расход)<select id=m_a>${o(p.a)}</select></label><label>Описание<select id=m_t>${o(p.t,1)}</select></label><label>Валюта<select id=m_c>${o(p.c,1)}</select></label><label>Если колонки нет, валюта<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>Импортировать</button> <button data-a=cancelimp>Отмена</button></div>`}
+const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)} · ${t.a>0?tr('income1'):`<select data-a=cat data-id=${t.id}>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id=${t.id}>✕</button></div></div>`;
+function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
+return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
-h+=`<div class=card><b>Загрузить выписку</b><p class=mu>Выписка в формате PDF, CSV или Excel из приложения банка.</p><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls"></div>`;
-h+=`<details class=card><summary>Добавить операцию вручную</summary><label>Дата<input type=date id=x_d value="${iso(now.getFullYear(),now.getMonth()+1,now.getDate())}"></label><label>Тип<select id=x_y><option value=e>Расход</option><option value=i>Доход</option></select></label><label>Сумма<input type=number inputmode=decimal id=x_a></label><label>Валюта<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>Описание<input type=text id=x_t></label><button class=pri data-a=addtx>Добавить</button></details>`;
+h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls"></div>`;
+h+=dt('man',tr('addMan'),`<label>${tr('cDate')}<input type=date id=x_d value="${iso(now.getFullYear(),now.getMonth()+1,now.getDate())}"></label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
-return h+`<div class=card>${L.length?L.map(row).join(''):'<p class=mu>За этот месяц операций нет. Загрузите выписку или добавьте операцию.</p>'}</div>`}
-function vSet(){return`<div class=card><b>Курсы к гривне</b><p class=mu>${S.rdate?'Курс НБУ на '+esc(S.rdate)+'.':'Курсы введены вручную.'} Можно изменить вручную.</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>Обновить с НБУ</button></div>
-<div class=card><b>Категории</b><p class=mu>Галочка — обязательные траты (учитываются в рекомендации). В поле — слова для автоматического определения категории, через запятую.</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(c.n)}</span><label style="margin:0"><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> обяз.</label>${c.n==='Другое'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}
-<div class=cr><input type=text id=nc placeholder="Новая категория"><button data-a=addcat>Добавить</button></div><button data-a=applycats>Определить категории заново</button><p class=mu>Перезапишет категории расходов, в том числе исправленные вручную.</p></div>
-<div class=card><button data-a=clear>${CLR?'Точно удалить все операции?':'Удалить все операции'}</button></div>`}
+return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
+function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
+return`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
++dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
++dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
++`<div class=card><button data-a=clear>${CLR?tr('clearConf'):tr('clearAll')}</button></div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ti=iso(td.getFullYear(),td.getMonth()+1,td.getDate());
-const fc=(v,c)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:v<100||c!=='UAH'?2:0}).format(v)+' '+SYM[c];
+const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
 const card=w=>{const left=Math.max(0,w.p-w.s),[y,m,dd]=w.d.split('-').map(Number),days=Math.round((new Date(y,m-1,dd)-td)/864e5),pct=Math.min(100,w.s/w.p*100);let st;
-if(left<=0)st='<p class=pos><b>Цель собрана 🎉</b></p>';
-else if(days<=0)st=`<p class=neg><b>Срок вышел.</b> Осталось собрать ${fc(left,w.c)}. Поставьте новую дату ниже.</p>`;
-else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>Осталось ${fc(left,w.c)} · дней: ${days}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>В день</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>В неделю</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
-return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id=${w.id}>✕</button></div><div class=mu>${fc(w.s,w.c)} из ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id=w_${w.id} placeholder="Сумма" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id=${w.id}>Пополнить</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id=${w.id}>− Снять</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id=ws_${w.id} placeholder="Сумма" style="flex:1;min-width:0;padding:5px 8px;font-size:13px"><button class=w-mini data-a=wsub data-id=${w.id}>Снять</button>`:''}</div><label class=mu>Дата цели<input type=date data-a=wdate data-id=${w.id} value="${w.d}" min="${ti}"></label></div>`};
+if(left<=0)st=`<p class=pos><b>${tr('done')}</b></p>`;
+else if(days<=0)st=`<p class=neg><b>${tr('over')}</b> ${tr('overT',{a:fc(left,w.c)})}</p>`;
+else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>${tr('left',{a:fc(left,w.c),d:days})}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>${tr('perDay')}</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>${tr('perWeek')}</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
+return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id=${w.id}>✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id=w_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id=${w.id}>${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id=${w.id}>${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id=ws_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id=${w.id}>${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}<input type=date data-a=wdate data-id=${w.id} value="${w.d}" min="${ti}"></label></div>`};
 const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
-return`<div class=card><b>Новая цель</b><label>Что хочу<input type=text id=w_n placeholder="Например, ноутбук"></label><label>Цена<input type=number inputmode=decimal id=w_p></label><label>Валюта<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>Накопить к дате<input type=date id=w_d min="${ti}"></label><button class=pri data-a=addwish>Добавить цель</button></div>`+(L.length?L.map(card).join(''):'<p class=mu>Целей пока нет. Добавьте первую выше.</p>')}
-const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">Месяц</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">Год</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:`<input type=month data-a=period value="${P}">`}</div>`;
-const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=S.theme==='dark'?'#0c0d10':'#0f0a1c'};
-function playThemeFx(next,btn){
+return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}<input type=date id=w_d min="${ti}"></label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
+const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:`<input type=month data-a=period value="${P}">`}</div>`;
+const MC={dark:'#0c0d10',purple:'#0f0a1c',light:'#eef0f4'};
+const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.dark};
+const FX={dark:{f:'rgba(124,240,194,.34),rgba(12,13,16,.6) 60%',g:['#272a34','#3f4454','#181a20','#7cf0c2'],e:'#090a0d'},purple:{f:'rgba(196,167,255,.62),rgba(108,59,214,.22) 55%',g:['#d8b4fe','#a855f7','#c4a7ff','#7c3aed'],e:'#3b0764'},light:{f:'rgba(255,226,160,.6),rgba(255,255,255,.35) 55%',g:['#fff3d1','#f7d98b','#e8ecff','#ffe3ee'],e:'#d9a84a'}};
+function playThemeFx(next,rc){
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-const rc=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
-const ox=rc.left+rc.width/2,oy=rc.top+rc.height/2;
-const isAmethyst=next==='purple';
-const flash=document.createElement('div');
-flash.className='fx-flash';
-flash.style.background=isAmethyst?'radial-gradient(circle at '+ox+'px '+oy+'px,rgba(196,167,255,.62),rgba(108,59,214,.22) 55%,transparent 82%)':'radial-gradient(circle at '+ox+'px '+oy+'px,rgba(124,240,194,.34),rgba(12,13,16,.6) 60%,transparent 85%)';
-const layer=document.createElement('div');
-layer.className='fx-layer';
-// Lower particle count (26 instead of 44) & no box-shadow for smooth 60/120fps on mobile GPUs
+const ox=rc.left+rc.width/2,oy=rc.top+rc.height/2,f=FX[next]||FX.dark;
+const flash=document.createElement('div');flash.className='fx-flash';
+flash.style.background='radial-gradient(circle at '+ox+'px '+oy+'px,'+f.f+',transparent 85%)';
+const layer=document.createElement('div');layer.className='fx-layer';
 const count=26,frag=document.createDocumentFragment();
 for(let i=0;i<count;i++){
-const ang=(Math.PI*2*i/count)+(Math.random()-.5)*.45;
-const dist=Math.max(innerWidth,innerHeight)*(.3+Math.random()*.58);
-const dx=Math.cos(ang)*dist+'px',dy=Math.sin(ang)*dist+'px';
-const sz=(14+Math.random()*22).toFixed(1);
-const gem=document.createElement('i');
+const ang=(Math.PI*2*i/count)+(Math.random()-.5)*.45,dist=Math.max(innerWidth,innerHeight)*(.3+Math.random()*.58),sz=(14+Math.random()*22).toFixed(1),gem=document.createElement('i'),st=gem.style;
 gem.className='fx-gem';
-gem.style.setProperty('--x',(ox-sz/2).toFixed(1)+'px');
-gem.style.setProperty('--y',(oy-sz*0.72).toFixed(1)+'px');
-gem.style.setProperty('--dx',dx);
-gem.style.setProperty('--dy',dy);
-gem.style.setProperty('--s',sz+'px');
-gem.style.setProperty('--r',(Math.random()*120-60).toFixed(0)+'deg');
-gem.style.setProperty('--rot',(Math.random()*260-130).toFixed(0)+'deg');
-gem.style.setProperty('--d',(950+Math.random()*450).toFixed(0)+'ms');
-gem.style.setProperty('--dl',(Math.random()*140).toFixed(0)+'ms');
-gem.style.setProperty('--op',(.78+Math.random()*.22).toFixed(2));
-if(isAmethyst){
-const c=['#d8b4fe','#a855f7','#c4a7ff','#7c3aed'][i%4];
-gem.style.background=`linear-gradient(155deg,${c},#3b0764)`;
-}else{
-const c=['#272a34','#3f4454','#181a20','#7cf0c2'][i%4];
-gem.style.background=`linear-gradient(155deg,${c},#090a0d)`;
-}
-frag.appendChild(gem);
-}
-layer.appendChild(frag);
-document.body.append(flash,layer);
-setTimeout(()=>{flash.remove();layer.remove()},1650);
-}
-function switchTheme(btn){const next=S.theme==='dark'?'purple':'dark';
-const apply=()=>{S.theme=next;save();syncMeta();render();playThemeFx(next,btn)};
+st.setProperty('--x',(ox-sz/2).toFixed(1)+'px');st.setProperty('--y',(oy-sz*0.72).toFixed(1)+'px');
+st.setProperty('--dx',Math.cos(ang)*dist+'px');st.setProperty('--dy',Math.sin(ang)*dist+'px');
+st.setProperty('--s',sz+'px');st.setProperty('--r',(Math.random()*120-60).toFixed(0)+'deg');st.setProperty('--rot',(Math.random()*260-130).toFixed(0)+'deg');
+st.setProperty('--d',(950+Math.random()*450).toFixed(0)+'ms');st.setProperty('--dl',(Math.random()*140).toFixed(0)+'ms');st.setProperty('--op',(.78+Math.random()*.22).toFixed(2));
+st.background='linear-gradient(155deg,'+f.g[i%4]+','+f.e+')';
+frag.appendChild(gem)}
+layer.appendChild(frag);document.body.append(flash,layer);
+setTimeout(()=>{flash.remove();layer.remove()},1650)}
+function switchTheme(btn,next){next=next||THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];if(next===S.theme)return;
+const rc=btn.getBoundingClientRect(),apply=()=>{S.theme=next;save();syncMeta();render();playThemeFx(next,rc)};
 if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){apply();return}
-const rc=btn.getBoundingClientRect(),x=rc.left+rc.width/2,y=rc.top+rc.height/2;
-const rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+const x=rc.left+rc.width/2,y=rc.top+rc.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:560,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{})}
-function render(){document.documentElement.dataset.theme=S.theme;syncMeta();
+function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${S.theme==='dark'?'Obsidian':'Amethyst'}</button></span></div><div class=tabs>${[['sum','Итоги'],['ops','Операции'],['wish','Цели'],['set','Настройки']].map(([k,n])=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${n}</button>`).join('')}</div>`+(V==='set'||V==='wish'?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'')}
+A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(V==='set'||V==='wish'?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'')}
 async function parsePdfDoc(doc){const out=[];let cur='UAH';
 const AM=/^-?\d{1,3}(?:\s\d{3})*,\d{2}$|^-?\d+,\d{2}$/,num=s=>parseFloat(s.replace(/\s/g,'').replace(',','.'));
 for(let p=1;p<=doc.numPages;p++){
@@ -214,35 +322,36 @@ const t=row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.s)&&i.s!=='-').
 out.push({d:a.d,a:num(am[0].s),c:cur,t,m:mc?mc.s:''})})}
 return out}
 
-async function readPdf(f){if(!window.pdfjsLib)throw Error('модуль PDF не загрузился');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';return parsePdfDoc(await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise)}
+async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';return parsePdfDoc(await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise)}
 function addTx(L){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
 for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
 S.tx.push({id:uid(),d:x.d,a:x.a,c:x.c,t:x.t,m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
-if(last)P=last.slice(0,7);MSG=`Добавлено операций: ${add}. Пропущено (повторы): ${skip}.`;save()}
+if(last)P=last.slice(0,7);MSG=tr('addedPdf',{a:add,s:skip});save()}
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
 let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
-if(ok){S.rman=0;save();if(f)MSG='Курсы обновлены по данным НБУ.';render()}else if(f){MSG='НБУ не вернул курсы.';render()}}
-catch(e){if(f){MSG='Не удалось получить курсы НБУ. Нужен интернет. Остаётся прежний курс.';render()}}}
-async function onFile(f){try{let rows;if(/\.pdf$/i.test(f.name)){const L=await readPdf(f);if(!L.length)throw Error('в PDF не нашлось операций');addTx(L);render();return}
-if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error('Библиотека Excel не загрузилась. Загрузите файл CSV.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+if(ok){S.rman=0;save();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
+catch(e){if(f){MSG=tr('rFail');render()}}}
+async function onFile(f){try{let rows;if(/\.pdf$/i.test(f.name)){const L=await readPdf(f);if(!L.length)throw Error(tr('ePdfN'));addTx(L);render();return}
+if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1251').decode(b)}rows=csv(t)}
 let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
 const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x)));
 PEND={rows,h,hd,d:f1(/дат|date/i),a:f1(/сум|amount|sum/i,/комис|залиш|остат|balance|commission/i),t:f1(/опис|признач|назнач|деталі|детали|descr|detail|merchant|контрагент/i),c:f1(/валют|currency|ccy/i,/сум|amount/i)};MSG=''}
-catch(e){MSG='Не удалось прочитать файл: '+e.message}render()}
+catch(e){MSG=tr('fErr',{e:e.message})}render()}
 function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value;
 const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
 for(const w of p.rows.slice(p.h+1)){const d=pd(w[di]),a=pn(w[ai]);if(!d||!a){skip++;continue}
 const c=ci>=0?pc(w[ci]):dc,t=ti>=0?String(w[ti]).trim():'',k=d+'|'+a+'|'+c+'|'+t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
 S.tx.push({id:uid(),d,a,c,t,cat:guess(t,a)});add++;if(d>last)last=d}
-if(last)P=last.slice(0,7);PEND=null;MSG=`Добавлено операций: ${add}. Пропущено (пустые строки или повторы): ${skip}.`}
+if(last)P=last.slice(0,7);PEND=null;MSG=tr('addedCsv',{a:add,s:skip})}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
 if(a==='theme'){switchTheme(b);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;
+if(a==='setth'){switchTheme(b,v);return}
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
-else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0];S.tx.forEach(t=>{if(t.cat===c.n)t.cat='Другое'})}
-else if(a==='addcat'){const n=$('#nc').value.trim();if(n&&!S.cats.some(c=>c.n===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
+else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
+else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
 else if(a==='recgoal')S.goal=recOf(stats())*r(S.cur);
 else if(a==='applycats')S.tx.forEach(t=>{if(t.a<0)t.cat=guess(t.t,t.a,t.m)});
 else if(a==='clear'){if(CLR){S.tx=[];CLR=0}else CLR=1}
@@ -251,11 +360,11 @@ else if(a==='nbu'){S.rman=0;fetchRates(1)}
 else if(a==='imp')doImport();
 else if(a==='delwish')S.wishes=S.wishes.filter(w=>w.id!==b.dataset.id);
 else if(a==='wtog'){W_OPEN[b.dataset.id]=!W_OPEN[b.dataset.id];render();return}
-else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n||n<=0)MSG='Укажите сумму.';else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
-else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n)MSG='Укажите сумму.';else if(w)w.s=Math.max(0,w.s+n)}
-else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=$('#w_d').value;if(!n||!(p>0)||!d)MSG='Укажите название, цену и дату.';else S.wishes.push({id:uid(),n,p,c,d,s:0})}
+else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n||n<=0)MSG=tr('eAmt');else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
+else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n)MSG=tr('eAmt');else if(w)w.s=Math.max(0,w.s+n)}
+else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=$('#w_d').value;if(!n||!(p>0)||!d)MSG=tr('eGoal');else S.wishes.push({id:uid(),n,p,c,d,s:0})}
 else if(a==='addtx'){const d=$('#x_d').value,n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
-if(!d||!n)MSG='Укажите дату и сумму.';else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,t,cat:guess(t,x)});P=d.slice(0,7)}}
+if(!d||!n)MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,t,cat:guess(t,x)});P=d.slice(0,7)}}
 save();render()});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
@@ -266,6 +375,7 @@ else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.val
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
 save();render()});
+A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
 render();fetchRates();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
