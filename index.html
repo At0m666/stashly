@@ -116,6 +116,10 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .spk polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .su{stroke:var(--ac)}.sd{stroke:var(--neg)}
 .card label.cxo{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;color:var(--tx)}
+.tabs button{padding:8px 6px;font-size:13px}
+.per{display:flex;gap:6px;flex:1 1 100%}.per select{flex:1;min-width:0}.per button{min-width:44px;padding:0}
+.card label .dp{display:flex;gap:6px;margin-top:3px}.card label .dp select{flex:1;min-width:0;margin-top:0;width:auto}
+.dg{display:flex;gap:8px;align-items:stretch}.dg .danger{flex:1;width:auto}.dg button:not(.danger){min-width:44px;padding:0}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -314,6 +318,12 @@ if(IMP.busy)b+=`<p class=mu>${tr('impBusy')}</p>`;else{if(IMP.err)b+=`<p class=n
 if(IMP.found!=null)b+=`<p class=sel>${tr('impSum',{f:IMP.found,a:IMP.added,d:IMP.dup,e:IMP.bad})}</p>`;
 if(IMP.log.length)b+=`<details data-k=implog ${DO.implog?'open':''}><summary>${tr('impLog')} (${IMP.log.length})</summary><div class="mu diag sel">${IMP.log.map(x=>`<div>${esc(tr('rs_'+x.k))} (${tr(x.u||'ln')} ${x.p}): ${esc(x.x)}</div>`).join('')}</div></details>`}
 return b+'</div>'}
+const mname=m=>{const t=new Intl.DateTimeFormat(loc(),{month:'long'}).format(new Date(2000,m-1,1));return t[0].toUpperCase()+t.slice(1)};
+const mopts=v=>Array.from({length:12},(_,i)=>`<option value=${i+1} ${i+1===v?'selected':''}>${esc(mname(i+1))}</option>`).join('');
+const yopts=(v,a,b)=>{let o='';for(let y=Math.min(a,v);y<=Math.max(b,v);y++)o+=`<option ${y===v?'selected':''}>${y}</option>`;return o};
+const perCtl=()=>`<div class=per><button data-a=pstep data-v=-1>‹</button><select data-a=pm>${mopts(+P.slice(5))}</select><select data-a=py>${yopts(+P.slice(0,4),now.getFullYear()-6,now.getFullYear()+2)}</select><button data-a=pstep data-v=1>›</button></div>`;
+const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFullYear(),w=wid?` data-wid=${wid}`:'';return`<div class=dp id=${id}><select data-a=dp${w} data-p=d>${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select><select data-a=dp${w} data-p=m>${mopts(m)}</select><select data-a=dp${w} data-p=y>${yopts(y,Y-5,Y+10)}</select></div>`};
+const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
@@ -328,7 +338,7 @@ return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${
 function vOps(){let h=PEND?mapUI():'';
 h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
 h+=impCard();
-h+=dt('man',tr('addMan'),`<label>${tr('cDate')}<input type=date id=x_d value="${iso(now.getFullYear(),now.getMonth()+1,now.getDate())}"></label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
+h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
@@ -336,7 +346,7 @@ return`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCa
 +dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
 +dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
-+`<div class=card><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button></div>`}
++`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ti=iso(td.getFullYear(),td.getMonth()+1,td.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
@@ -344,10 +354,10 @@ const card=w=>{const left=Math.max(0,w.p-w.s),[y,m,dd]=w.d.split('-').map(Number
 if(left<=0)st=`<p class=pos><b>${tr('done')}</b></p>`;
 else if(days<=0)st=`<p class=neg><b>${tr('over')}</b> ${tr('overT',{a:fc(left,w.c)})}</p>`;
 else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>${tr('left',{a:fc(left,w.c),d:days})}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>${tr('perDay')}</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>${tr('perWeek')}</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
-return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id=${w.id}>✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id=w_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id=${w.id}>${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id=${w.id}>${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id=ws_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id=${w.id}>${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}<input type=date data-a=wdate data-id=${w.id} value="${w.d}" min="${ti}"></label></div>`};
+return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id=${w.id}>✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id=w_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id=${w.id}>${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id=${w.id}>${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id=ws_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id=${w.id}>${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
 const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
-return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}<input type=date id=w_d min="${ti}"></label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
-const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:`<input type=month data-a=period value="${P}">`}</div>`;
+return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
+const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:perCtl()}</div>`;
 const MC={dark:'#0c0d10',purple:'#0f0a1c',light:'#eef0f4'};
 const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.dark};
 const FX={dark:{f:'rgba(124,240,194,.34),rgba(12,13,16,.6) 60%',g:['#272a34','#3f4454','#181a20','#7cf0c2'],e:'#090a0d'},purple:{f:'rgba(196,167,255,.62),rgba(108,59,214,.22) 55%',g:['#d8b4fe','#a855f7','#c4a7ff','#7c3aed'],e:'#3b0764'},light:{f:'rgba(255,226,160,.6),rgba(255,255,255,.35) 55%',g:['#fff3d1','#f7d98b','#e8ecff','#ffe3ee'],e:'#d9a84a'}};
@@ -451,7 +461,7 @@ if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
 if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
 if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;else if(a==='cxcur')S.cxc=v;
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
 else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
@@ -465,13 +475,13 @@ else if(a==='delwish')S.wishes=S.wishes.filter(w=>w.id!==b.dataset.id);
 else if(a==='wtog'){W_OPEN[b.dataset.id]=!W_OPEN[b.dataset.id];render();return}
 else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n||n<=0)MSG=tr('eAmt');else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
 else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n)MSG=tr('eAmt');else if(w)w.s=Math.max(0,w.s+n)}
-else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=$('#w_d').value;if(!n||!(p>0)||!d)MSG=tr('eGoal');else S.wishes.push({id:uid(),n,p,c,d,s:0})}
-else if(a==='addtx'){const d=$('#x_d').value,n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
+else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=dget('w_d');if(!n||!(p>0)||!d)MSG=tr('eGoal');else S.wishes.push({id:uid(),n,p,c,d,s:0})}
+else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
 if(!d||!n)MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,t,cat:guess(t,x)});P=d.slice(0,7)}}
 save();render()});
-A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
+A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;if(a==='dp'&&!el.dataset.wid)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
-if(a==='period'){if(el.value)P=el.value}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
+if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.value)w.d=el.value}
