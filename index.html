@@ -91,6 +91,31 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:'›';margin-left:auto;font-size:20px;color:var(--mu);transition:transform .2s ease}
 details[open]>summary::after{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+button.danger{width:100%;color:var(--neg);font-weight:600}
+button.danger.on{background:var(--neg);color:#1a0509}
+:root[data-theme=light] button.danger.on{color:#fff}
+
+/* no-select UI; text stays selectable where copying makes sense */
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-select:text;user-select:text}
+/* tabs: 5 items, scroll if narrow */
+.tabs{position:relative;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:8px 12px;font-size:14px}
+/* custom file control */
+.card label.fbtn{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0;background:var(--bd);color:var(--tx);font-weight:600;border-radius:12px;cursor:pointer}
+.diag div{padding:2px 0;overflow-wrap:anywhere}
+/* crypto */
+.cxr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.cxr::-webkit-scrollbar{display:none}.cxr:empty{display:none}
+.chip{flex:0 0 auto;min-height:40px;padding:6px 12px;white-space:nowrap;background:var(--card);border-radius:12px}
+.cxc{padding:10px 14px;margin-bottom:8px}
+.cxh{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.cxp{text-align:right;white-space:nowrap}
+.cxd{padding-top:6px;font-size:14px}
+.spk polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.su{stroke:var(--ac)}.sd{stroke:var(--neg)}
+.card label.cxo{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;color:var(--tx)}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -198,6 +223,27 @@ eGoal:['Укажите название, цену и дату.','Вкажіть 
 eDA:['Укажите дату и сумму.','Вкажіть дату та суму.','Enter a date and amount.','Datum und Betrag eingeben.'],
 addedPdf:['Добавлено операций: {a}. Пропущено (повторы): {s}.','Додано операцій: {a}. Пропущено (повтори): {s}.','Added: {a}. Skipped (duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (Duplikate): {s}.'],
 addedCsv:['Добавлено операций: {a}. Пропущено (пустые строки или повторы): {s}.','Додано операцій: {a}. Пропущено (порожні рядки або повтори): {s}.','Added: {a}. Skipped (empty rows or duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (leere Zeilen oder Duplikate): {s}.'],
+tab_crypto:['Крипто','Крипто','Crypto','Krypto'],
+cxset:['Крипто на главном экране','Крипто на головному екрані','Crypto on the home screen','Krypto auf dem Startbildschirm'],
+cxHint:['Отметьте монеты для ленты на «Итогах». Пока ничего не отмечено, ленты нет.','Позначте монети для стрічки на «Підсумках». Поки нічого не позначено, стрічки немає.','Tick the coins for the strip on Summary. With nothing ticked, there is no strip.','Wähle die Coins für den Streifen in der Übersicht. Ohne Auswahl gibt es keinen Streifen.'],
+cxUpd:['Обновлено в {t}','Оновлено о {t}','Updated at {t}','Aktualisiert um {t}'],
+cxOff:['Нет связи. Данные от {t}','Немає зв’язку. Дані від {t}','Offline. Data from {t}','Keine Verbindung. Daten von {t}'],
+cxLoad:['Загружаем курсы…','Завантажуємо курси…','Loading rates…','Kurse werden geladen…'],
+cxFail:['Не удалось получить курсы. Нужен интернет.','Не вдалося отримати курси. Потрібен інтернет.','Could not fetch rates. Internet needed.','Kurse nicht abrufbar. Internet nötig.'],
+cxRefresh:['Обновить','Оновити','Refresh','Aktualisieren'],
+cxHi:['Макс. 24ч','Макс. 24г','24h high','24-Std.-Hoch'],
+cxLo:['Мин. 24ч','Мін. 24г','24h low','24-Std.-Tief'],
+cxNote:['Курсы Binance, обновление каждые 30 секунд. USDT считается как 1 USD, гривна и евро — по курсу НБУ.','Курси Binance, оновлення кожні 30 секунд. USDT вважається як 1 USD, гривня та євро — за курсом НБУ.','Binance rates, refreshed every 30 seconds. USDT is treated as 1 USD; hryvnia and euro use the NBU rate.','Binance-Kurse, alle 30 Sekunden aktualisiert. USDT gilt als 1 USD; Hrywnja und Euro nach NBU-Kurs.'],
+choose:['Выбрать файл','Вибрати файл','Choose file','Datei wählen'],
+noFile:['Файл не выбран','Файл не вибрано','No file selected','Keine Datei ausgewählt'],
+impTitle:['Результат импорта','Результат імпорту','Import result','Importergebnis'],
+impBusy:['Читаю файл…','Читаю файл…','Reading the file…','Datei wird gelesen…'],
+impSum:['Найдено: {f} · добавлено: {a} · повторов: {d} · пропущено: {e}','Знайдено: {f} · додано: {a} · повторів: {d} · пропущено: {e}','Found: {f} · added: {a} · duplicates: {d} · skipped: {e}','Gefunden: {f} · hinzugefügt: {a} · Duplikate: {d} · übersprungen: {e}'],
+impLog:['Причины пропуска','Причини пропуску','Why rows were skipped','Gründe für das Überspringen'],
+rs_date:['нет даты','немає дати','no date','kein Datum'],
+rs_amt:['нет суммы','немає суми','no amount','kein Betrag'],
+pg:['стр.','стор.','page','Seite'],
+ln:['строка','рядок','row','Zeile'],
 rOk:['Курсы обновлены по данным НБУ.','Курси оновлено за даними НБУ.','Rates updated from NBU.','Kurse von der NBU aktualisiert.'],
 rEmpty:['НБУ не вернул курсы.','НБУ не повернув курси.','NBU returned no rates.','Die NBU hat keine Kurse geliefert.'],
 rFail:['Не удалось получить курсы НБУ. Нужен интернет. Остаётся прежний курс.','Не вдалося отримати курси НБУ. Потрібен інтернет. Лишається попередній курс.','Could not fetch NBU rates. Internet needed. Keeping the previous rate.','NBU-Kurse nicht abrufbar. Internet nötig. Der bisherige Kurs bleibt.'],
@@ -209,11 +255,11 @@ const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
 function load(){try{const x=localStorage.getItem('fin');if(x){const j=JSON.parse(x);
 if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
 return Object.assign({},DEF,j)}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
-let S=load();const save=()=>{try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}};
+let S=load();S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];const save=()=>{try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}};
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
@@ -222,14 +268,22 @@ const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v)
 const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
 const MCC={};[['food',[5411,5422,5441,5451,5462,5499]],['cafe',[5812,5813,5814]],['transport',[4111,4121,4131,4789,5541,5542,7523]],['comms',[4814,4899]],['health',[5912,8011,8021,8062,8099]],['fun',[5816,7832,7841,7993,7994]],['shop',[5311,5651,5691,5732,5942,5999]],['housing',[4900]]].forEach(([k,a])=>a.forEach(m=>MCC[m]='#'+k));
 const guess=(t,a,m)=>{if(a>0)return'#inc';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return cid(c);const n=MCC[m];return n&&S.cats.some(c=>cid(c)===n)?n:'#other'};
-function pd(v){if(v instanceof Date&&!isNaN(v)){v=new Date(v.getTime()+432e5);return iso(v.getFullYear(),v.getMonth()+1,v.getDate())}v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);if(m)return iso(+m[3],+m[2],+m[1]);m=v.match(/(\d{4})-(\d{2})-(\d{2})/);return m?iso(+m[1],+m[2],+m[3]):null}
+function pd(v){if(v instanceof Date&&!isNaN(v)){v=new Date(v.getTime()+432e5);return iso(v.getFullYear(),v.getMonth()+1,v.getDate())}v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?!\d)/);if(m)return iso(+m[3],+m[2],+m[1]);m=v.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return iso(+m[1],+m[2],+m[3]);m=v.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2})(?!\d)/);return m?iso(2000+ +m[3],+m[2],+m[1]):null}
+function pnb(v){if(typeof v==='number')return v;let s=String(v==null?'':v).replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-').trim();if(!s)return null;
+s=s.replace(/\b(?:EUR|USD|UAH|GBP|CHF|PLN)\b|[€$₴£]|грн\.?/gi,' ').trim();
+const m=s.match(/\d[\d ,.']*/);if(!m)return null;
+const neg=/^\(.*\)$|^-|-\s*$|-\s*\d|\b(?:S|DR)$/i.test(s);
+const n=m[0].replace(/[ ']/g,'').replace(/[.,]+$/,''),c=n.lastIndexOf(','),d=n.lastIndexOf('.');let dec=null;
+if(c>-1&&d>-1)dec=c>d?',':'.';else if(c>-1||d>-1){const sp=c>-1?',':'.';if(n.split(sp).length-1===1&&!/^\d{1,3}[.,]\d{3}$/.test(n))dec=sp}
+const x=parseFloat(dec?n.replace(dec==='.'?/,/g:/\./g,'').replace(dec,'.'):n.replace(/[.,]/g,''));
+return isNaN(x)?null:neg?-Math.abs(x):x}
 function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return isNaN(n)?null:n}
-const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':'UAH';
+const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':/uah|грн|₴|грив/i.test(v)?'UAH':null;
 function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.split('\n')[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];const R=[];let w=[],c='',q=0;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
 if(c||w.length){w.push(c);R.push(w)}return R.filter(x=>x.some(y=>String(y).trim()))}
-const now=new Date();let V='sum',M='m',PEND=null,MSG='',CLR=0;
-const TABS=['sum','ops','wish','set'];let TAB_DIR=0;const W_OPEN={};
+const now=new Date();let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
+const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0;const W_OPEN={};
 let P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7);
 function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,man=0;
 for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
@@ -239,10 +293,31 @@ const recOf=s=>Math.max(0,(s.inc-s.man)*(S.pct/100)/s.k);
 function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
 const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
 return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
+const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
+const cxCur=()=>S.cxc||S.cur,cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>V==='crypto'||(V==='sum'&&S.cxs.length>0);
+const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const mn=Math.min(...a),mx=Math.max(...a),sp=mx-mn||1;return`<svg class=spk width=64 height=26 viewBox="0 0 64 26"><polyline class="${up?'su':'sd'}" points="${a.map((v,i)=>(i/(a.length-1)*64).toFixed(1)+','+(25-(v-mn)/sp*23).toFixed(1)).join(' ')}"/></svg>`};
+const cxStatus=()=>{const t=S.cx.t,ts=t?new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(t)):'';return!t?tr(CX_ERR?'cxFail':'cxLoad'):tr(CX_ERR?'cxOff':'cxUpd',{t:ts})};
+const cxRibbon=()=>{const c=cxCur(),d=S.cx.d||{};return COINS.filter(k=>S.cxs.includes(k[0])).map(([s])=>{const x=d[s],up=x&&x.ch>=0;return`<button class=chip data-a=cxgo data-v=${s}><b>${s}</b> ${x?nfp(cxP(x.p,c),c)+` <span class="${up?'pos':'neg'}">${up?'▲':'▼'}${nf(Math.abs(x.ch),1)}%</span>`:'…'}</button>`}).join('')};
+const cxList=()=>{const c=cxCur(),d=S.cx.d||{};return COINS.map(([s,n])=>{const x=d[s],up=x&&x.ch>=0;return`<div class="card cxc" id=cx_${s}><div class=cxh data-a=cxtog data-v=${s}><div><b>${s}</b><div class=mu>${n}</div></div>${x?spark((S.cx.sp||{})[s],up):'<span></span>'}<div class=cxp><b class=sel>${x?nfp(cxP(x.p,c),c):'—'}</b><div class="${up?'pos':'neg'}">${x?(up?'▲ ':'▼ ')+nf(Math.abs(x.ch),2)+'%':''}</div></div></div>${CX_OPEN[s]&&x?`<div class=cxd><span class=mu>${tr('cxHi')}</span> <span class=sel>${nfp(cxP(x.hi,c),c)}</span><span class=mu> · ${tr('cxLo')}</span> <span class=sel>${nfp(cxP(x.lo,c),c)}</span></div>`:''}</div>`}).join('')};
+function refreshCxDom(){const a=$('#cxr');if(a){const l=a.scrollLeft;a.innerHTML=cxRibbon();a.scrollLeft=l}const b=$('#cxl');if(b)b.innerHTML=cxList();const t=$('#cxt');if(t)t.textContent=cxStatus()}
+async function jget(p){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000),x=await fetch(h+p,{signal:c.signal});clearTimeout(tm);if(x.ok)return await x.json()}catch(e){}}throw Error('net')}
+async function cxSpark(){const sp=S.cx.sp||{};await Promise.all(COINS.map(k=>k[0]).filter(s=>s!=='USDT').map(async s=>{try{sp[s]=(await jget('/api/v3/klines?symbol='+s+'USDT&interval=1h&limit=24')).map(x=>+x[4])}catch(e){}}));S.cx.sp=sp;S.cx.st=Date.now()}
+async function cxFetch(){if(CX_BUSY)return;CX_BUSY=1;CXL=Date.now();
+try{const sy=COINS.map(k=>k[0]).filter(s=>s!=='USDT').map(s=>s+'USDT'),j=await jget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(sy))),d=S.cx.d||{};
+for(const x of j)d[x.symbol.slice(0,-4)]={p:+x.lastPrice,ch:+x.priceChangePercent,hi:+x.highPrice,lo:+x.lowPrice};
+d.USDT={p:1,ch:0,hi:1,lo:1};S.cx.d=d;S.cx.t=Date.now();CX_ERR=0;save();refreshCxDom();
+if(!S.cx.st||Date.now()-S.cx.st>6e5){await cxSpark();save()}}
+catch(e){CX_ERR=1}CX_BUSY=0;refreshCxDom()}
+function vCrypto(){const c=cxCur();return`<div class=bar><span class=seg>${['USD','EUR','UAH'].map(k=>`<button data-a=cxcur data-v=${k} class="${c===k?'on':''}">${k}</button>`).join('')}</span><button data-a=cxref>↻ ${tr('cxRefresh')}</button></div><p class=mu id=cxt>${esc(cxStatus())}</p><div id=cxl>${cxList()}</div><p class=mu>${tr('cxNote')}</p>`}
+function impCard(){if(!IMP||(!IMP.busy&&!IMP.err&&IMP.found==null))return'';let b=`<div class=card><b>${tr('impTitle')}</b>`;
+if(IMP.busy)b+=`<p class=mu>${tr('impBusy')}</p>`;else{if(IMP.err)b+=`<p class=neg>${esc(IMP.err)}</p>`;
+if(IMP.found!=null)b+=`<p class=sel>${tr('impSum',{f:IMP.found,a:IMP.added,d:IMP.dup,e:IMP.bad})}</p>`;
+if(IMP.log.length)b+=`<details data-k=implog ${DO.implog?'open':''}><summary>${tr('impLog')} (${IMP.log.length})</summary><div class="mu diag sel">${IMP.log.map(x=>`<div>${esc(tr('rs_'+x.k))} (${tr(x.u||'ln')} ${x.p}): ${esc(x.x)}</div>`).join('')}</div></details>`}
+return b+'</div>'}
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-let h=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
+let h=`<div id=cxr class=cxr>${cxRibbon()}</div><div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
 h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
 h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
 if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
@@ -251,15 +326,17 @@ const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><di
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
-h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls"></div>`;
+h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
+h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}<input type=date id=x_d value="${iso(now.getFullYear(),now.getMonth()+1,now.getDate())}"></label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
 return`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
++dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
 +dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
-+`<div class=card><button data-a=clear>${CLR?tr('clearConf'):tr('clearAll')}</button></div>`}
++`<div class=card><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button></div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ti=iso(td.getFullYear(),td.getMonth()+1,td.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
@@ -301,55 +378,80 @@ const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(V==='set'||V==='wish'?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'')}
-async function parsePdfDoc(doc){const out=[];let cur='UAH';
-const AM=/^-?\d{1,3}(?:\s\d{3})*,\d{2}$|^-?\d+,\d{2}$/,num=s=>parseFloat(s.replace(/\s/g,'').replace(',','.'));
-for(let p=1;p<=doc.numPages;p++){
-const tc=await (await doc.getPage(p)).getTextContent();
-const it=tc.items.map(i=>({s:i.str.replace(/\u00a0/g,' ').trim(),x:i.transform[4],y:i.transform[5]})).filter(i=>i.s);
-const hm=it.map(i=>i.s).join(' ').match(/карти\s*\(([A-Z]{3})\)/);if(hm)cur=hm[1];
-const an=[];
-for(const i of it){const m=i.s.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}:\d{2}))?$/);if(!m)continue;
-const tm=m[4]?i:it.find(j=>/^\d{2}:\d{2}$/.test(j.s)&&Math.abs(j.x-i.x)<40&&i.y-j.y>0&&i.y-j.y<25);
-if(!tm)continue;an.push({d:m[3]+'-'+m[2]+'-'+m[1],y:tm===i?i.y-6:(i.y+tm.y)/2,skip:new Set([i,tm])})}
+A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
+if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
+const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
+const fixTxt=s=>s.replace(/(\p{L})\s*([’'ʼ`´])\s*(?=\p{L})/gu,'$1$2').replace(/(?<![\p{L}\p{N}])(?:\p{L} ){2,}\p{L}(?![\p{L}\p{N}])/gu,m=>m.replace(/ /g,'')).replace(/\s{2,}/g,' ').trim();
+function lineStr(a){a.sort((p,q)=>p.x-q.x);let o='',p=null;for(const i of a){if(!i.t){if(o&&!/\s$/.test(o))o+=' ';p=null;continue}
+if(p&&o&&!/\s$/.test(o)&&!/^\s/.test(i.s)&&i.x-(p.x+p.w)>Math.max(1,i.h*.18))o+=' ';o+=i.s;p=i}return o}
+function toLines(it){const ls=[];for(const i of it.slice().sort((a,b)=>b.y-a.y||a.x-b.x)){const l=ls.find(l=>Math.abs(l.y-i.y)<Math.max(1.5,i.h*.35));if(l)l.a.push(i);else ls.push({y:i.y,a:[i]})}return ls.map(l=>({y:l.y,t:fixTxt(lineStr(l.a))}))}
+function parseMono(pg,log){const out=[];let cur='UAH',found=0;const AM=/^[+-]?\d{1,3}(?: \d{3})*,\d{2}$|^[+-]?\d+,\d{2}$/;
+pg.forEach((it,pi)=>{const hm=it.map(i=>i.t).join(' ').match(/карти\s*\(([A-Z]{3})\)/);if(hm)cur=hm[1];const an=[];
+for(const i of it){const m=i.t.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}:\d{2}))?$/);if(!m)continue;
+const tm=m[4]?i:it.find(j=>/^\d{2}:\d{2}$/.test(j.t)&&Math.abs(j.x-i.x)<40&&i.y-j.y>0&&i.y-j.y<25);
+an.push({d:m[3]+'-'+m[2]+'-'+m[1],y:!tm||tm===i?i.y-6:(i.y+tm.y)/2,dt:!tm,skip:new Set(tm?[i,tm]:[i])})}
 an.sort((a,b)=>b.y-a.y);
 const df=an.slice(1).map((a,k)=>an[k].y-a.y).sort((a,b)=>a-b),pitch=df.length?df[df.length>>1]:40;
-an.forEach((a,k)=>{const top=k?(an[k-1].y+a.y)/2:a.y+pitch/2,bot=k<an.length-1?(a.y+an[k+1].y)/2:a.y-pitch/2;
-const row=it.filter(i=>i.y<=top&&i.y>bot&&!a.skip.has(i));
-const am=row.filter(i=>AM.test(i.s)).sort((u,v)=>u.x-v.x);if(am.length<2)return;
-const mc=row.filter(i=>/^\d{4}$/.test(i.s)&&i.x<am[0].x).sort((u,v)=>u.x-v.x)[0];
-const used=new Set(am);if(mc)used.add(mc);
-const t=row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.s)&&i.s!=='-').sort((u,v)=>v.y-u.y||u.x-v.x).map(i=>i.s).join(' ');
-out.push({d:a.d,a:num(am[0].s),c:cur,t,m:mc?mc.s:''})})}
-return out}
-
-async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';return parsePdfDoc(await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise)}
-function addTx(L){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
+an.forEach((a,k)=>{const top=k?(an[k-1].y+a.y)/2:a.y+pitch/2,bot=k<an.length-1?(a.y+an[k+1].y)/2:a.y-pitch/2,row=it.filter(i=>i.y<=top&&i.y>bot&&!a.skip.has(i)),am=row.filter(i=>AM.test(i.t)).sort((u,v)=>u.x-v.x);
+if(!am.length){if(!a.dt){found++;log.push({k:'amt',x:a.d,p:pi+1,u:'pg'})}return}
+found++;const v=pnb(am[0].t);if(!v){log.push({k:'amt',x:a.d,p:pi+1,u:'pg'});return}
+const mc=row.filter(i=>/^\d{4}$/.test(i.t)&&i.x<am[0].x).sort((u,v)=>u.x-v.x)[0],used=new Set(am);if(mc)used.add(mc);
+const t=toLines(row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.t)&&i.t!=='-')).map(l=>l.t).join(' ').trim();
+out.push({d:a.d,a:v,c:cur,t,m:mc?mc.t:''})})});
+return{rows:out,log,found}}
+function ld(t,cy){let m=t.match(/^(\d{4})-(\d{2})-(\d{2})(?!\d)\s*/);if(m&&+m[2]<13&&+m[3]<32)return{d:iso(+m[1],+m[2],+m[3]),r:t.slice(m[0].length)};
+m=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?\.?(?![\d,])\s*/);if(!m||!+m[1]||+m[1]>31||!+m[2]||+m[2]>12)return null;
+return{d:iso(m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):+cy,+m[2],+m[1]),r:t.slice(m[0].length)}}
+function parseGen(pg,log){const L=[];pg.forEach((it,pi)=>toLines(it).forEach(l=>L.push({t:l.t,p:pi+1})));
+const all=L.map(l=>l.t).join('\n'),cy=(all.match(/\b\d{1,2}\.\d{1,2}\.(20\d{2})\b/)||[])[1]||String(now.getFullYear()),
+n=re=>(all.match(re)||[]).length,ce=n(/EUR|€/g),cu=n(/USD|\$/g),ch=n(/UAH|₴|грн/gi),cc=Math.max(ce,cu,ch)?(ce>=cu&&ce>=ch?'EUR':cu>=ch?'USD':'UAH'):S.cur,
+AE=/(?:^|\s)((?:[+\-−–]\s?)?\(?\d{1,3}(?:[.,' ]\d{3})*[.,]\d{2}\)?(?:\s?[+\-−–])?|(?:[+\-−–]\s?)?\(?\d+[.,]\d{2}\)?(?:\s?[+\-−–])?)(?:\s?(?:EUR|USD|UAH|€|\$|₴|грн\.?|CR|DR|[SH]))?\s*$/i,
+BAL=/kontostand|saldo|[üu]bertrag|balance|остаток|залишок|zwischensumme|gesamtumsatz|\bsumme\b/i,STOP=/^(seite|page|sparkasse|iban|bic|blz|buchungstag|erl[aä]uterungen|betrag|datum|date|beschreibung)\b/i;
+const out=[];let cur=null,found=0;
+const push=()=>{if(!cur)return;found++;if(cur.a==null||cur.a===0)log.push({k:'amt',x:cur.t.trim().slice(0,80)||cur.d,p:cur.p,u:'pg'});else out.push({d:cur.d,a:cur.a,c:cc,t:cur.t.replace(/\s{2,}/g,' ').trim().slice(0,160),m:''});cur=null};
+for(const l of L){const t=l.t;if(!t)continue;const dd=ld(t,cy);
+if(dd){if(BAL.test(dd.r)){push();continue}push();let r=dd.r;const d2=ld(r,cy);if(d2)r=d2.r;cur={d:dd.d,p:l.p,t:'',a:null};const m=r.match(AE);if(m){cur.a=pnb(m[0]);r=r.slice(0,m.index)}cur.t=r;continue}
+if(!cur)continue;if(BAL.test(t)||STOP.test(t)){push();continue}
+if(cur.a==null){const m=t.match(AE);if(m){cur.a=pnb(m[0]);cur.t+=' '+t.slice(0,m.index);continue}}
+cur.t+=' '+t}
+push();return{rows:out,log,found}}
+async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=[];
+for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pg.push(tc.items.filter(i=>typeof i.str==='string').map(tok).filter(i=>i.t))}
+let r=parseMono(pg,[]);if(!r.rows.length)r=parseGen(pg,[]);return r}
+function addTx(L,log,found,name){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
 for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
 S.tx.push({id:uid(),d:x.d,a:x.a,c:x.c,t:x.t,m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
-if(last)P=last.slice(0,7);MSG=tr('addedPdf',{a:add,s:skip});save()}
+if(last)P=last.slice(0,7);MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60)};save()}
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
 let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
 if(ok){S.rman=0;save();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
 catch(e){if(f){MSG=tr('rFail');render()}}}
-async function onFile(f){try{let rows;if(/\.pdf$/i.test(f.name)){const L=await readPdf(f);if(!L.length)throw Error(tr('ePdfN'));addTx(L);render();return}
+async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
+try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
+if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60)};else addTx(r.rows,r.log,r.found,f.name);render();return}
+let rows;
 if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
-else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1251').decode(b)}rows=csv(t)}
-let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
-const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x)));
-PEND={rows,h,hd,d:f1(/дат|date/i),a:f1(/сум|amount|sum/i,/комис|залиш|остат|balance|commission/i),t:f1(/опис|признач|назнач|деталі|детали|descr|detail|merchant|контрагент/i),c:f1(/валют|currency|ccy/i,/сум|amount/i)};MSG=''}
-catch(e){MSG=tr('fErr',{e:e.message})}render()}
-function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value;
-const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
-for(const w of p.rows.slice(p.h+1)){const d=pd(w[di]),a=pn(w[ai]);if(!d||!a){skip++;continue}
-const c=ci>=0?pc(w[ci]):dc,t=ti>=0?String(w[ti]).trim():'',k=d+'|'+a+'|'+c+'|'+t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
-S.tx.push({id:uid(),d,a,c,t,cat:guess(t,a)});add++;if(d>last)last=d}
-if(last)P=last.slice(0,7);PEND=null;MSG=tr('addedCsv',{a:add,s:skip})}
+else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
+let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date|datum|buchungstag/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
+const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x))),fp=(L,ex)=>{for(const re of L){const i=f1(re,ex);if(i>=0)return i}return-1};
+PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i)};
+IMP={name:f.name,log:[]}}
+catch(e){IMP={name:f.name,err:tr('fErr',{e:e.message}),log:[]}}render()}
+function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
+p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.h+i+2,x=w.map(String).join(' ').slice(0,80);
+if(!d){log.push({k:'date',x,p:ln,u:'ln'});return}if(!a){log.push({k:'amt',x,p:ln,u:'ln'});return}
+L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
+addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
 if(a==='theme'){switchTheme(b);return}
 if(a==='setth'){switchTheme(b,v);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;
+if(a==='cxref'){cxFetch();return}
+if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
+if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;else if(a==='cxcur')S.cxc=v;
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
 else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
@@ -370,7 +472,7 @@ save();render()});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='period'){if(el.value)P=el.value}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
-else if(a==='cur')S.cur=el.value;else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
+else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.value)w.d=el.value}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
@@ -378,5 +480,7 @@ else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.c
 save();render()});
 A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
 render();fetchRates();
+setInterval(()=>{if(document.visibilityState==='visible'&&cxNeeded())cxFetch()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
