@@ -34,7 +34,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 :root{--bg:#0c0d10;--card:#16181d;--tx:#f4f5f7;--mu:#8a909c;--ac:#7cf0c2;--bd:#22252c;--neg:#ff8f8f}
 :root[data-theme=purple]{--bg:#0f0a1c;--card:#181229;--tx:#f3efff;--mu:#9a8fbd;--ac:#c4a7ff;--bd:#2a2140;--neg:#ff9ec4}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+.brand-wrap{display:flex;align-items:center;gap:8px}
 .brand{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--mu);display:inline-block;transition:background .25s ease}
+.sync-dot.ok{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.sync-dot.busy{background:#ffb74d;animation:pulseDot 1s infinite alternate}
+.sync-dot.err{background:var(--neg)}
+@keyframes pulseDot{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+.sync-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;margin:8px 0;-webkit-user-select:text;user-select:text}
+.sync-row{display:flex;gap:8px;margin-top:8px}.sync-row button{flex:1}
 .card{border:0;border-radius:18px;padding:16px;background:var(--card)}
 .grid .card{padding:14px}
 .grid .big{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
@@ -122,7 +130,11 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .dg{display:flex;gap:8px;align-items:stretch}.dg .danger{flex:1;width:auto}.dg button:not(.danger){min-width:44px;padding:0}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
 const $=s=>document.querySelector(s),A=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={UAH:'₴',USD:'$',EUR:'€'},PAL=['#5fd0a5','#b794ff','#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#4dd0e1','#ff8a65','#90a4ae'];
@@ -254,16 +266,153 @@ rFail:['Не удалось получить курсы НБУ. Нужен ин�
 fErr:['Не удалось прочитать файл: {e}','Не вдалося прочитати файл: {e}','Could not read the file: {e}','Datei konnte nicht gelesen werden: {e}'],
 ePdfM:['модуль PDF не загрузился','модуль PDF не завантажився','PDF module failed to load','PDF-Modul nicht geladen'],
 ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
-eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.']};
+eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.'],
+cloudTitle:['Облако и синхронизация','Хмара та синхронізація','Cloud & Sync','Cloud & Synchronisierung'],
+cloudDesc:['Используйте этот код на другом устройстве, чтобы синхронизировать финансы.','Використовуйте цей код на іншому пристрої, щоб синхронізувати фінанси.','Use this code on another device to sync your finances.','Verwende diesen Code auf einem anderen Gerät zum Synchronisieren.'],
+copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
+copied:['Код скопирован','Код скопійовано','Code copied','Code kopiert'],
+connectCode:['Подключить другое устройство','Підключити інший пристрій','Connect another device','Anderes Gerät verbinden'],
+codePh:['Вставьте код синхронизации','Вставте код синхронізації','Paste sync code','Sync-Code einfügen'],
+connect:['Подключить','Підключити','Connect','Verbinden'],
+sync_init:['Подключение...','Підключення...','Connecting...','Verbinden...'],
+sync_busy:['Синхронизация...','Синхронізація...','Syncing...','Synchronisierung...'],
+sync_ok:['Синхронизировано','Синхронізовано','Synced','Synchronisiert'],
+sync_saved:['Сохранено в облаке','Збережено в хмарі','Saved to cloud','In der Cloud gespeichert'],
+sync_err:['Ошибка синхронизации','Помилка синхронізації','Sync error','Synchronisierungsfehler'],
+sync_save_err:['Не удалось сохранить','Не вдалося зберегти','Failed to save','Speichern fehlgeschlagen'],
+sync_off:['Облако недоступно в этом режиме','Хмара недоступна в цьому режимі','Cloud unavailable in this mode','Cloud in diesem Modus nicht verfügbar'],
+sync_conn_err:['Ошибка подключения к облаку','Помилка підключення до хмари','Cloud connection error','Cloud-Verbindungsfehler'],
+sync_loading:['Загрузка...','Завантаження...','Loading...','Laden...'],
+sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
 const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
-function load(){try{const x=localStorage.getItem('fin');if(x){const j=JSON.parse(x);
-if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
-return Object.assign({},DEF,j)}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
-let S=load();S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];const save=()=>{try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}};
+
+let S = JSON.parse(JSON.stringify(DEF));
+S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
+
+// --- Облачная синхронизация (Firestore) ---
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+let db = null, auth = null, currentUser = null, unsubSnapshot = null, saveTimer = null;
+let isApplyingRemote = false;
+let SYNC_STATUS = 'init'; // init | ok | busy | err | offline
+let SYNC_KEY_MSG = 'sync_init';
+let SYNC_KEY = '';
+
+const getCloudDocRef = (key) => doc(db, 'artifacts', appId, 'public', 'data', 'stashly_sync', key);
+
+function updateSyncDot() {
+  const dot = document.getElementById('syncDot');
+  const txt = tr(SYNC_KEY_MSG);
+  if (dot) {
+    dot.className = 'sync-dot ' + (SYNC_STATUS === 'ok' ? 'ok' : SYNC_STATUS === 'busy' ? 'busy' : SYNC_STATUS === 'err' ? 'err' : '');
+    dot.title = txt;
+  }
+  const st = document.getElementById('cloudStatusText');
+  if (st) st.textContent = txt;
+}
+
+function subscribeCloud(key) {
+  if (!db || !currentUser || !key) return;
+  if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+  SYNC_STATUS = 'busy';
+  SYNC_KEY_MSG = 'sync_busy';
+  updateSyncDot();
+
+  const ref = getCloudDocRef(key);
+  unsubSnapshot = onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      if (data && data.payload) {
+        try {
+          const parsed = JSON.parse(data.payload);
+          isApplyingRemote = true;
+          S = Object.assign({}, DEF, parsed);
+          S.cx = S.cx || {};
+          S.cxs = S.cxs || ['BTC'];
+          if (!P && S.tx.length) P = S.tx.map(t => t.d.slice(0, 7)).sort().pop();
+          isApplyingRemote = false;
+          render();
+        } catch (e) { console.error('Parse remote error:', e); }
+      }
+      SYNC_STATUS = 'ok';
+      SYNC_KEY_MSG = 'sync_ok';
+    } else {
+      pushToCloud(true);
+    }
+    updateSyncDot();
+  }, (err) => {
+    console.error('Snapshot error:', err);
+    SYNC_STATUS = 'err';
+    SYNC_KEY_MSG = 'sync_err';
+    updateSyncDot();
+  });
+}
+
+async function pushToCloud(immediate = false) {
+  if (!db || !currentUser || !SYNC_KEY || isApplyingRemote) return;
+  const doPush = async () => {
+    try {
+      SYNC_STATUS = 'busy';
+      updateSyncDot();
+      const ref = getCloudDocRef(SYNC_KEY);
+      await setDoc(ref, {
+        payload: JSON.stringify(S),
+        updatedAt: Date.now(),
+        owner: currentUser.uid
+      });
+      SYNC_STATUS = 'ok';
+      SYNC_KEY_MSG = 'sync_saved';
+      updateSyncDot();
+    } catch (e) {
+      console.error('Push error:', e);
+      SYNC_STATUS = 'err';
+      SYNC_KEY_MSG = 'sync_save_err';
+      updateSyncDot();
+    }
+  };
+  if (saveTimer) clearTimeout(saveTimer);
+  if (immediate) doPush();
+  else saveTimer = setTimeout(doPush, 350);
+}
+
+async function initCloud() {
+  try {
+    if (typeof __firebase_config === 'undefined') {
+      SYNC_STATUS = 'offline';
+      SYNC_KEY_MSG = 'sync_off';
+      updateSyncDot();
+      return;
+    }
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (!user) return;
+      if (!SYNC_KEY) SYNC_KEY = user.uid;
+      subscribeCloud(SYNC_KEY);
+    });
+  } catch (e) {
+    console.error('Cloud init error:', e);
+    SYNC_STATUS = 'err';
+    SYNC_KEY_MSG = 'sync_conn_err';
+    updateSyncDot();
+  }
+}
+
+const save = () => { pushToCloud(false); };
+
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
@@ -342,7 +491,8 @@ h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
-return`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_KEY_MSG))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY || tr('sync_loading'))}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
+return cloudCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
 +dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
@@ -388,7 +538,7 @@ const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><b class=brand>Stashly</b><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_KEY_MSG))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
@@ -456,6 +606,8 @@ if(!d){log.push({k:'date',x,p:ln,u:'ln'});return}if(!a){log.push({k:'amt',x,p:ln
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
 addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
+if(a==='copykey'){const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();MSG=tr('copied');render();return}
+if(a==='setkey'){const k=($('#in_synckey').value||'').trim();if(k){SYNC_KEY=k;subscribeCloud(k);MSG=tr('sync_connecting',{k});render()}return}
 if(a==='theme'){switchTheme(b);return}
 if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
@@ -489,7 +641,7 @@ else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.valu
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
 save();render()});
 A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
-render();fetchRates();
+render();fetchRates();initCloud();
 setInterval(()=>{if(document.visibilityState==='visible'&&cxNeeded())cxFetch()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
