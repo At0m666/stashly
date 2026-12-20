@@ -263,11 +263,11 @@ connect:['Подключить','Підключити','Connect','Verbinden'],
 syncNow:['Синхронизировать сейчас','Синхронізувати зараз','Sync now','Jetzt synchronisieren'],
 sync_init:['Локальное хранилище + облако','Локальне сховище + хмара','Local storage + cloud','Lokaler Speicher + Cloud'],
 sync_busy:['Синхронизация...','Синхронізація...','Syncing...','Synchronisierung...'],
-sync_ok:['Синхронизировано','Синхронізовано','Synced','Synchronisiert'],
-sync_saved:['Сохранено локально и в облаке','Збережено локально та в хмарі','Saved locally & in cloud','Lokal & in der Cloud gespeichert'],
-sync_err:['Ошибка облака (работает локально)','Помилка хмари (працює локально)','Cloud error (local active)','Cloud-Fehler (lokal aktiv)'],
+sync_ok:['Синхронизировано ({p})','Синхронізовано ({p})','Synced ({p})','Synchronisiert ({p})'],
+sync_saved:['Сохранено в облаке ({p})','Збережено в хмарі ({p})','Saved in cloud ({p})','In Cloud gespeichert ({p})'],
+sync_err:['Ошибка облака: {e}','Помилка хмари: {e}','Cloud error: {e}','Cloud-Fehler: {e}'],
 sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...'],
-sync_not_found:['Код не найден в облаке, сохраню текущие данные по нему','Код не знайдено в хмарі, збережу поточні дані за ним','Code not found in cloud, saving current data under it','Code nicht gefunden, speichere aktuelle Daten darunter']};
+sync_not_found:['Код не найден, сохраняю текущие данные...','Код не знайдено, зберігаю поточні дані...','Code not found, saving current data...','Code nicht gefunden, speichere aktuelle Daten...']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
@@ -287,7 +287,6 @@ function loadLocal(){
 }
 let S=loadLocal();S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
 
-// Код синхронизации хранится отдельно в localStorage
 let SYNC_KEY = '';
 try { SYNC_KEY = localStorage.getItem('stashly_sync_key') || ''; } catch(e){}
 if (!SYNC_KEY) {
@@ -296,16 +295,65 @@ if (!SYNC_KEY) {
 }
 
 let SYNC_STATUS = 'ok';
-let SYNC_KEY_MSG = 'sync_init';
+let SYNC_MSG_KEY = 'sync_init';
+let SYNC_MSG_PARAMS = {};
 let pushTimer = null, pollTimer = null, lastCloudTs = 0;
 
-// Публичное JSON-хранилище по ключу (ntfy.sh / jsonblob fallback — используем keyvalue/kvdb-подобный endpoint через CORS-friendly dpaste/kv или local-first)
-// Примечание: для надёжной кросс-девайс синхронизации без ключей используем облачный KV API
-const CLOUD_BASE = 'https://kvdb.io/StashlySyncV1/';
+// Цепочка бесплатных JSON/KV провайдеров с CORS (с автофолбэком)
+const PROVIDERS = [
+  {
+    name: 'ntfy',
+    get: async (key) => {
+      const r = await fetch('https://ntfy.sh/stashly_' + encodeURIComponent(key) + '/json?poll=1&since=all', {cache:'no-store'});
+      if (!r.ok) throw new Error('ntfy ' + r.status);
+      const txt = await r.text();
+      const lines = txt.trim().split('\n').filter(Boolean);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        try {
+          const ev = JSON.parse(lines[i]);
+          if (ev.event === 'message' && ev.message) {
+            const parsed = JSON.parse(ev.message);
+            if (parsed && parsed.payload) return parsed;
+          }
+        } catch(e){}
+      }
+      return null;
+    },
+    put: async (key, wrap) => {
+      const r = await fetch('https://ntfy.sh/stashly_' + encodeURIComponent(key), {
+        method: 'POST',
+        body: JSON.stringify(wrap)
+      });
+      if (!r.ok) throw new Error('ntfy-put ' + r.status);
+    }
+  },
+  {
+    name: 'keyvalue',
+    get: async (key) => {
+      const r = await fetch('https://api.restful-api.dev/objects/' + encodeURIComponent(key), {cache:'no-store'});
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('kv ' + r.status);
+      const j = await r.json();
+      return j && j.data ? j.data : null;
+    },
+    put: async (key, wrap) => {
+      const r = await fetch('https://api.restful-api.dev/objects/' + encodeURIComponent(key), {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({name: key, data: wrap})
+      });
+      if (!r.ok) throw new Error('kv-put ' + r.status);
+    }
+  }
+];
+
+let ACTIVE_PROVIDER = PROVIDERS[0].name;
+
+const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 
 function updateSyncDot(){
   const dot=document.getElementById('syncDot');
-  const txt=tr(SYNC_KEY_MSG);
+  const txt=tr(SYNC_MSG_KEY, SYNC_MSG_PARAMS);
   if(dot){dot.className='sync-dot '+(SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':'');dot.title=txt}
   const st=document.getElementById('cloudStatusText');
   if(st)st.textContent=txt;
@@ -317,62 +365,66 @@ function saveLocal(){
 
 async function pullFromCloud(forceApply=false){
   if(!SYNC_KEY)return;
-  SYNC_STATUS='busy';SYNC_KEY_MSG='sync_busy';updateSyncDot();
-  try{
-    const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
-    const r=await fetch(CLOUD_BASE+encodeURIComponent(SYNC_KEY)+'.json',{signal:c.signal,cache:'no-store'});
-    clearTimeout(tm);
-    if(r.status===404){
-      SYNC_STATUS='ok';SYNC_KEY_MSG='sync_not_found';updateSyncDot();
-      await pushToCloud(true);
+  SYNC_STATUS='busy';SYNC_MSG_KEY='sync_busy';SYNC_MSG_PARAMS={};updateSyncDot();
+  let lastErr='net';
+  for(const pr of PROVIDERS){
+    try{
+      const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+      const wrap = await Promise.race([
+        pr.get(SYNC_KEY),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))
+      ]);
+      clearTimeout(tm);
+      ACTIVE_PROVIDER=pr.name;
+      if(!wrap){
+        SYNC_STATUS='ok';SYNC_MSG_KEY='sync_not_found';SYNC_MSG_PARAMS={};updateSyncDot();
+        await pushToCloud(true);
+        return;
+      }
+      if(wrap && wrap.payload && (forceApply || (wrap.updatedAt||0) > lastCloudTs)){
+        lastCloudTs = wrap.updatedAt || Date.now();
+        const parsed = JSON.parse(wrap.payload);
+        S = Object.assign({},JSON.parse(JSON.stringify(DEF)),parsed);
+        S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
+        if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
+        saveLocal();
+        render();
+      }
+      SYNC_STATUS='ok';SYNC_MSG_KEY='sync_ok';SYNC_MSG_PARAMS={p:ACTIVE_PROVIDER};updateSyncDot();
       return;
-    }
-    if(!r.ok)throw new Error('http '+r.status);
-    const wrap=await r.json();
-    if(wrap && wrap.payload && (forceApply || (wrap.updatedAt||0) > lastCloudTs)){
-      lastCloudTs = wrap.updatedAt || Date.now();
-      const parsed = JSON.parse(wrap.payload);
-      S = Object.assign({},JSON.parse(JSON.stringify(DEF)),parsed);
-      S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
-      if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
-      saveLocal();
-      render();
-    }
-    SYNC_STATUS='ok';SYNC_KEY_MSG='sync_ok';updateSyncDot();
-  }catch(e){
-    SYNC_STATUS='err';SYNC_KEY_MSG='sync_err';updateSyncDot();
+    }catch(e){lastErr=e.message||'err'}
   }
+  SYNC_STATUS='err';SYNC_MSG_KEY='sync_err';SYNC_MSG_PARAMS={e:lastErr};updateSyncDot();
 }
 
 async function pushToCloud(immediate=false){
   saveLocal();
   const doPush=async()=>{
-    SYNC_STATUS='busy';SYNC_KEY_MSG='sync_busy';updateSyncDot();
-    try{
-      const ts=Date.now();
-      const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
-      const r=await fetch(CLOUD_BASE+encodeURIComponent(SYNC_KEY)+'.json',{
-        method:'PUT',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({updatedAt:ts,payload:JSON.stringify(S)}),
-        signal:c.signal
-      });
-      clearTimeout(tm);
-      if(!r.ok)throw new Error('http '+r.status);
-      lastCloudTs=ts;
-      SYNC_STATUS='ok';SYNC_KEY_MSG='sync_saved';updateSyncDot();
-    }catch(e){
-      SYNC_STATUS='err';SYNC_KEY_MSG='sync_err';updateSyncDot();
+    SYNC_STATUS='busy';SYNC_MSG_KEY='sync_busy';SYNC_MSG_PARAMS={};updateSyncDot();
+    const ts=Date.now();
+    const wrap={updatedAt:ts,payload:JSON.stringify(S)};
+    let lastErr='net';
+    for(const pr of PROVIDERS){
+      try{
+        await Promise.race([
+          pr.put(SYNC_KEY, wrap),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))
+        ]);
+        ACTIVE_PROVIDER=pr.name;
+        lastCloudTs=ts;
+        SYNC_STATUS='ok';SYNC_MSG_KEY='sync_saved';SYNC_MSG_PARAMS={p:ACTIVE_PROVIDER};updateSyncDot();
+        return;
+      }catch(e){lastErr=e.message||'err'}
     }
+    SYNC_STATUS='err';SYNC_MSG_KEY='sync_err';SYNC_MSG_PARAMS={e:lastErr};updateSyncDot();
   };
   if(pushTimer)clearTimeout(pushTimer);
   if(immediate)await doPush();
-  else pushTimer=setTimeout(doPush,600);
+  else pushTimer=setTimeout(doPush,700);
 }
 
 const save=()=>{pushToCloud(false)};
 
-const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c)=>a*r(c)/r(S.cur);
@@ -435,7 +487,7 @@ const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').val
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-let h=`<div id=cxr class=cxr>${cxRibbon()}</div><div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
+let h=`<div id=cxr class=cxr>${cxRibbon()}</div><div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`;
 h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
 h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
 if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
@@ -450,7 +502,7 @@ h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_KEY_MSG))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
 return cloudCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
 +dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
@@ -497,7 +549,7 @@ const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_KEY_MSG))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
