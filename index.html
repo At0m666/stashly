@@ -42,7 +42,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;lett
 .sync-dot.err{background:var(--neg)}
 @keyframes pulseDot{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
 .sync-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;margin:8px 0;-webkit-user-select:text;user-select:text}
-.sync-row{display:flex;gap:8px;margin-top:8px}.sync-row button{flex:1}
+.sync-row{display:flex;gap:8px;margin-top:8px}.sync-row button{flex:1}.sync-row button:disabled{opacity:.45;cursor:not-allowed}
 .card{border:0;border-radius:18px;padding:16px;background:var(--card)}
 .grid .card{padding:14px}
 .grid .big{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
@@ -254,7 +254,7 @@ ePdfM:['модуль PDF не загрузился','модуль PDF не за�
 ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
 eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.'],
 cloudTitle:['Облако и синхронизация','Хмара та синхронізація','Cloud & Sync','Cloud & Synchronisierung'],
-cloudDesc:['Используйте этот код на другом устройстве, чтобы синхронизировать финансы.','Використовуйте цей код на іншому пристрої, щоб синхронізувати фінанси.','Use this code on another device to sync your finances.','Verwende diesen Code auf einem anderen Gerät zum Synchronisieren.'],
+cloudDesc:['Код связывает устройства. На каждом устройстве настройте один проект Firebase и войдите в один аккаунт.','Код пов’язує пристрої. На кожному пристрої налаштуйте один проєкт Firebase та увійдіть в один акаунт.','The code links devices. Configure the same Firebase project and sign in to the same account on every device.','Der Code verbindet Geräte. Auf jedem Gerät dasselbe Firebase-Projekt konfigurieren und dasselbe Konto verwenden.'],
 copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
 copied:['Код скопирован','Код скопійовано','Code copied','Code kopiert'],
 connectCode:['Подключить другое устройство','Підключити інший пристрій','Connect another device','Anderes Gerät verbinden'],
@@ -267,20 +267,79 @@ sync_ok:['Синхронизировано ({p})','Синхронізовано 
 sync_saved:['Сохранено в облаке ({p})','Збережено в хмарі ({p})','Saved in cloud ({p})','In Cloud gespeichert ({p})'],
 sync_err:['Ошибка облака: {e}','Помилка хмари: {e}','Cloud error: {e}','Cloud-Fehler: {e}'],
 sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...'],
-sync_not_found:['Код не найден, сохраняю текущие данные...','Код не знайдено, зберігаю поточні дані...','Code not found, saving current data...','Code nicht gefunden, speichere aktuelle Daten...']};
+sync_not_found:['В облаке пока нет данных. Добавьте операцию для первой синхронизации.','У хмарі поки немає даних. Додайте операцію для першої синхронізації.','There is no cloud data yet. Add an item to start syncing.','Noch keine Cloud-Daten vorhanden. Füge einen Eintrag hinzu, um die Synchronisierung zu starten.'],
+backupTitle:['Резервная копия (JSON)','Резервна копія (JSON)','Backup (JSON)','Backup (JSON)'],
+exportJson:['Скачать резервную копию','Завантажити резервну копію','Export backup','Backup exportieren'],
+importJson:['Восстановить из файла','Відновити з файлу','Import backup','Backup importieren'],
+backupOk:['Резервная копия восстановлена.','Резервну копію відновлено.','Backup restored.','Backup wiederhergestellt.'],
+backupErr:['Неверный файл резервной копии.','Невірний файл резервної копії.','Invalid backup file.','Ungültige Backup-Datei.'],
+fbCfgLabel:['Firebase config (JSON)','Firebase config (JSON)','Firebase config (JSON)','Firebase config (JSON)'],
+fbCfgPh:['{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}'],
+saveFbCfg:['Сохранить конфиг облака','Зберегти конфіг хмари','Save cloud config','Cloud-Konfig speichern'],
+fbCfgSaved:['Конфиг облака сохранён.','Конфіг хмари збережено.','Cloud config saved.','Cloud-Konfig gespeichert.'],
+fbCfgHelp:['Нужны apiKey, projectId и refreshToken Firebase Authentication. На всех устройствах должен быть один аккаунт Firebase.','Потрібні apiKey, projectId та refreshToken Firebase Authentication. На всіх пристроях має бути один акаунт Firebase.','Provide apiKey, projectId and a Firebase Authentication refreshToken. Use the same Firebase account on every device.','apiKey, projectId und ein Firebase-Authentication-refreshToken sind nötig. Auf allen Geräten dasselbe Firebase-Konto verwenden.'],
+syncNoConfig:['Облако не настроено. Добавьте конфигурацию Firebase.','Хмару не налаштовано. Додайте конфігурацію Firebase.','Cloud is not configured. Add Firebase configuration.','Cloud ist nicht konfiguriert. Firebase-Konfiguration hinzufügen.'],
+syncConflict:['Обнаружены изменения на другом устройстве. Ничего не перезаписано.','Виявлено зміни на іншому пристрої. Нічого не перезаписано.','Changes from another device detected. Nothing was overwritten.','Änderungen auf einem anderen Gerät erkannt. Nichts wurde überschrieben.'],
+syncKeepLocal:['Оставить данные этого устройства','Залишити дані цього пристрою','Keep this device data','Daten dieses Geräts behalten'],
+syncUseCloud:['Заменить данными из облака','Замінити даними з хмари','Replace with cloud data','Durch Cloud-Daten ersetzen'],
+syncAuthError:['Не удалось войти в Firebase. Проверьте refreshToken и настройки Authentication.','Не вдалося увійти у Firebase. Перевірте refreshToken та налаштування Authentication.','Firebase sign-in failed. Check refreshToken and Authentication settings.','Firebase-Anmeldung fehlgeschlagen. refreshToken und Authentication-Einstellungen prüfen.'],
+syncTooLarge:['Данные слишком большие для одного документа Firestore (лимит приложения — 800 КБ).','Дані завеликі для одного документа Firestore (ліміт застосунку — 800 КБ).','Data is too large for one Firestore document (app limit: 800 KB).','Daten sind für ein Firestore-Dokument zu groß (App-Limit: 800 KB).']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
 const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
+const CURRENCIES=['UAH','USD','EUR'];
+const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
+const safeId=v=>/^[a-zA-Z0-9_-]{1,64}$/.test(String(v||''))?String(v):uid();
+function normalizeState(input){
+  const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
+  const out={...JSON.parse(JSON.stringify(DEF)),...src};
+  out.lang=LG.includes(out.lang)?out.lang:'ru';
+  out.theme=['dark','purple','light'].includes(out.theme)?out.theme:'dark';
+  out.cur=CURRENCIES.includes(out.cur)?out.cur:'UAH';
+  out.pct=Number.isFinite(Number(out.pct))?Math.min(100,Math.max(0,Number(out.pct))):50;
+  out.goal=out.goal==null?null:(Number.isFinite(Number(out.goal))&&Number(out.goal)>=0?Number(out.goal):null);
+  out.rates={USD:41.5,EUR:45,...(out.rates&&typeof out.rates==='object'?out.rates:{})};
+  for(const c of ['USD','EUR'])if(!Number.isFinite(Number(out.rates[c]))||Number(out.rates[c])<=0)out.rates[c]=c==='USD'?41.5:45;else out.rates[c]=Number(out.rates[c]);
+  const cats=Array.isArray(src.cats)&&src.cats.length?src.cats:JSON.parse(JSON.stringify(DEF.cats));
+  out.cats=cats.filter(c=>c&&typeof c==='object').map(c=>{
+    const key=typeof c.key==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(c.key)?c.key:null;
+    const n=typeof c.n==='string'?c.n.trim().slice(0,60):'';
+    return { ...(key?{key}:{n:n||'Категория'}), m:c.m?1:0, k:typeof c.k==='string'?c.k.slice(0,1200):'' };
+  });
+  if(!out.cats.some(c=>c.key==='other'))out.cats.push({key:'other',m:0,k:''});
+  const catIds=new Set(out.cats.map(c=>c.key?'#'+c.key:c.n));
+  const usedTx=new Set();
+  out.tx=(Array.isArray(src.tx)?src.tx:[]).filter(t=>t&&typeof t==='object').map(t=>{
+    const d=String(t.d||'');const a=Number(t.a);const c=CURRENCIES.includes(t.c)?t.c:'UAH';
+    if(!validDate(d)||!Number.isFinite(a)||a===0)return null;
+    let id=safeId(t.id);while(usedTx.has(id))id=uid();usedTx.add(id);
+    const cat=typeof t.cat==='string'&&(t.cat==='#inc'||catIds.has(t.cat))?t.cat:'#other';
+    const fx=Number(t.fxRate);
+    return {id,d,a,c,fxRate:Number.isFinite(fx)&&fx>0?fx:out.rates[c],t:typeof t.t==='string'?t.t.slice(0,500):'',m:typeof t.m==='string'?t.m.slice(0,40):'',cat};
+  }).filter(Boolean);
+  const usedWish=new Set();
+  out.wishes=(Array.isArray(src.wishes)?src.wishes:[]).filter(w=>w&&typeof w==='object').map(w=>{
+    const price=Number(w.p),saved=Number(w.s),d=String(w.d||''),c=CURRENCIES.includes(w.c)?w.c:'UAH';
+    if(!String(w.n||'').trim()||!Number.isFinite(price)||price<=0||!validDate(d))return null;
+    let id=safeId(w.id);while(usedWish.has(id))id=uid();usedWish.add(id);
+    return {id,n:String(w.n).trim().slice(0,120),p:price,c,d,s:Number.isFinite(saved)?Math.min(price,Math.max(0,saved)):0};
+  }).filter(Boolean);
+  out.cxs=Array.isArray(out.cxs)?out.cxs.filter(x=>['BTC','ETH','USDT','BNB','SOL','USDC','XRP','DOGE','ADA','TRX'].includes(x)):['BTC'];
+  out.cx=out.cx&&typeof out.cx==='object'?out.cx:{};
+  out.v=2;
+  return out;
+}
 
 function loadLocal(){
   try{
     const x=localStorage.getItem('fin');
     if(x){
       const j=JSON.parse(x);
-      if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
-      return Object.assign({},JSON.parse(JSON.stringify(DEF)),j);
+      if(!j||typeof j!=='object'||Array.isArray(j))return JSON.parse(JSON.stringify(DEF));
+      if(!j.v){j.lang=j.lang||'ru';(Array.isArray(j.cats)?j.cats:[]).forEach(c=>{if(c&&RK[c.n]){c.key=RK[c.n];delete c.n}});(Array.isArray(j.tx)?j.tx:[]).forEach(t=>{if(t&&RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
+      return normalizeState(j);
     }
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF));
@@ -289,150 +348,188 @@ let S=loadLocal();S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
 
 let SYNC_KEY = '';
 try { SYNC_KEY = localStorage.getItem('stashly_sync_key') || ''; } catch(e){}
-if (!SYNC_KEY) {
-  SYNC_KEY = 'st-' + uid() + '-' + uid();
-  try { localStorage.setItem('stashly_sync_key', SYNC_KEY); } catch(e){}
+const makeSyncKey=()=>{
+  const bytes=new Uint8Array(24);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+  return 'st-'+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+};
+const validSyncKey=k=>/^[a-zA-Z0-9_-]{8,128}$/.test(String(k||''));
+if(!validSyncKey(SYNC_KEY))SYNC_KEY=makeSyncKey();
+try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}
+const cloudTsKey=k=>'stashly_last_cloud_ts_'+k;
+const localTsKey=k=>'stashly_last_local_ts_'+k;
+const readTs=k=>{try{const n=Number(localStorage.getItem(k)||0);return Number.isFinite(n)&&n>0?n:0}catch(e){return 0}};
+let SYNC_STATUS='idle',SYNC_MSG_KEY='syncNoConfig',SYNC_MSG_PARAMS={};
+let pushTimer=null,pollTimer=null,lastCloudTs=readTs(cloudTsKey(SYNC_KEY)),lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));
+let SYNC_CONFLICT=null,SYNC_RUNNING=false,PUSH_QUEUED=false,PENDING_EXPECTED_REMOTE=undefined;
+let firebaseToken='',firebaseTokenExpires=0,firebaseUid='';
+
+function getFirebaseConfig(){
+  try{
+    const raw=localStorage.getItem('stashly_fb_cfg')||'';
+    if(!raw)return null;
+    const cfg=JSON.parse(raw);
+    if(validateFirebaseConfig(cfg))return cfg;
+  }catch(e){}
+  return null;
 }
-
-let SYNC_STATUS = 'ok';
-let SYNC_MSG_KEY = 'sync_init';
-let SYNC_MSG_PARAMS = {};
-let pushTimer = null, pollTimer = null, lastCloudTs = 0;
-
-// Цепочка бесплатных JSON/KV провайдеров с CORS (с автофолбэком)
-const PROVIDERS = [
-  {
-    name: 'ntfy',
-    get: async (key) => {
-      const r = await fetch('https://ntfy.sh/stashly_' + encodeURIComponent(key) + '/json?poll=1&since=all', {cache:'no-store'});
-      if (!r.ok) throw new Error('ntfy ' + r.status);
-      const txt = await r.text();
-      const lines = txt.trim().split('\n').filter(Boolean);
-      for (let i = lines.length - 1; i >= 0; i--) {
-        try {
-          const ev = JSON.parse(lines[i]);
-          if (ev.event === 'message' && ev.message) {
-            const parsed = JSON.parse(ev.message);
-            if (parsed && parsed.payload) return parsed;
-          }
-        } catch(e){}
-      }
-      return null;
-    },
-    put: async (key, wrap) => {
-      const r = await fetch('https://ntfy.sh/stashly_' + encodeURIComponent(key), {
-        method: 'POST',
-        body: JSON.stringify(wrap)
-      });
-      if (!r.ok) throw new Error('ntfy-put ' + r.status);
-    }
+function validateFirebaseConfig(cfg){
+  return !!(cfg&&typeof cfg==='object'&&typeof cfg.apiKey==='string'&&cfg.apiKey.trim()&&typeof cfg.projectId==='string'&&/^[a-zA-Z0-9-]+$/.test(cfg.projectId)&&typeof cfg.refreshToken==='string'&&cfg.refreshToken.trim().length>20);
+}
+async function fetchTimed(url,options={},timeout=10000){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+  try{return await fetch(url,{...options,signal:controller.signal,cache:'no-store'});}
+  finally{clearTimeout(timer)}
+}
+async function getFirebaseAuth(cfg){
+  if(firebaseToken&&Date.now()<firebaseTokenExpires-60000)return{token:firebaseToken,uid:firebaseUid};
+  const body=new URLSearchParams({grant_type:'refresh_token',refresh_token:cfg.refreshToken});
+  const r=await fetchTimed('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(cfg.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok||!data.id_token||!data.user_id)throw new Error('firebase-auth '+(data.error&&data.error.message||r.status));
+  firebaseToken=data.id_token;firebaseUid=data.user_id;firebaseTokenExpires=Date.now()+Math.max(60,Number(data.expires_in)||3600)*1000;
+  if(data.refresh_token&&data.refresh_token!==cfg.refreshToken){
+    try{localStorage.setItem('stashly_fb_cfg',JSON.stringify({...cfg,refreshToken:data.refresh_token}))}catch(e){}
+  }
+  return{token:firebaseToken,uid:firebaseUid};
+}
+const FIRESTORE={
+  async get(key){
+    const cfg=getFirebaseConfig();if(!cfg)throw new Error('no-firebase-config');
+    const auth=await getFirebaseAuth(cfg);
+    const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/stashly_sync/'+encodeURIComponent(key);
+    const r=await fetchTimed(url,{headers:{Authorization:'Bearer '+auth.token}});
+    if(r.status===404)return null;
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error('firestore-get '+r.status+' '+(j.error&&j.error.message||''));
+    const f=j.fields||{},owner=f.ownerUid&&f.ownerUid.stringValue||'';
+    if(owner&&owner!==auth.uid)throw new Error('sync-account-mismatch');
+    const payload=f.payload&&f.payload.stringValue;
+    if(typeof payload!=='string')throw new Error('cloud-payload-missing');
+    return{updatedAt:Number(f.updatedAt&&f.updatedAt.integerValue||0)||Date.parse(j.updateTime||'')||Date.now(),payload,updateTime:j.updateTime||'',ownerUid:owner};
   },
-  {
-    name: 'keyvalue',
-    get: async (key) => {
-      const r = await fetch('https://api.restful-api.dev/objects/' + encodeURIComponent(key), {cache:'no-store'});
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('kv ' + r.status);
-      const j = await r.json();
-      return j && j.data ? j.data : null;
-    },
-    put: async (key, wrap) => {
-      const r = await fetch('https://api.restful-api.dev/objects/' + encodeURIComponent(key), {
-        method: 'PUT',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({name: key, data: wrap})
-      });
-      if (!r.ok) throw new Error('kv-put ' + r.status);
-    }
+  async put(key,wrap,expectedUpdateTime,ownerUid){
+    const cfg=getFirebaseConfig();if(!cfg)throw new Error('no-firebase-config');
+    const auth=await getFirebaseAuth(cfg);
+    const bytes=new TextEncoder().encode(wrap.payload).length;
+    if(bytes>800000)throw new Error('payload-too-large');
+    const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/stashly_sync/'+encodeURIComponent(key);
+    const precondition=expectedUpdateTime?'?currentDocument.updateTime='+encodeURIComponent(expectedUpdateTime):'?currentDocument.exists=false';
+    const fields={ownerUid:{stringValue:ownerUid||auth.uid},updatedAt:{integerValue:String(wrap.updatedAt)},payload:{stringValue:wrap.payload},schemaVersion:{integerValue:'3'}};
+    const r=await fetchTimed(base+precondition,{method:'PATCH',headers:{Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},body:JSON.stringify({fields})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const msg=j.error&&j.error.message||'';if(r.status===409||/FAILED_PRECONDITION|precondition/i.test(msg))throw new Error('sync-precondition-failed');throw new Error('firestore-put '+r.status+' '+msg)}
+    return j;
   }
-];
-
-let ACTIVE_PROVIDER = PROVIDERS[0].name;
-
+};
+let ACTIVE_PROVIDER='firestore';
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
-
 function updateSyncDot(){
-  const dot=document.getElementById('syncDot');
-  const txt=tr(SYNC_MSG_KEY, SYNC_MSG_PARAMS);
+  const dot=document.getElementById('syncDot'),txt=tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS);
   if(dot){dot.className='sync-dot '+(SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':'');dot.title=txt}
-  const st=document.getElementById('cloudStatusText');
-  if(st)st.textContent=txt;
+  const st=document.getElementById('cloudStatusText');if(st)st.textContent=txt;
 }
-
-function saveLocal(){
-  try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}
+function setSyncStatus(status,key,params={}){SYNC_STATUS=status;SYNC_MSG_KEY=key;SYNC_MSG_PARAMS=params;updateSyncDot()}
+function saveLocal(){try{localStorage.setItem('fin',JSON.stringify(S));return true}catch(e){return false}}
+function storeSyncTimestamps(){try{localStorage.setItem(cloudTsKey(SYNC_KEY),String(lastCloudTs));localStorage.setItem(localTsKey(SYNC_KEY),String(lastLocalChangeTs))}catch(e){}}
+function hasLocalData(){return !!((S.tx&&S.tx.length)||(S.wishes&&S.wishes.length)||S.goal!==null||JSON.stringify(S.cats)!==JSON.stringify(DEF.cats)||S.theme!==DEF.theme||S.cur!==DEF.cur||S.lang!==DEF.lang||S.pct!==DEF.pct||!!S.rman||(S.cxs||[]).join(',')!==DEF.cxs.join(','))}
+function localIsDirty(){return lastLocalChangeTs>lastCloudTs||(!lastCloudTs&&hasLocalData())}
+function setConflict(remote){SYNC_CONFLICT={remote:remote||null};setSyncStatus('err','syncConflict');render()}
+function applyRemote(remote){
+  const parsed=JSON.parse(remote.payload);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('invalid-cloud-data');
+  const previous=S,next=normalizeState(parsed);S=next;
+  if(!saveLocal()){S=previous;throw new Error('local-storage-full')}
+  lastCloudTs=Number(remote.updatedAt)||Date.now();lastLocalChangeTs=lastCloudTs;storeSyncTimestamps();
+  if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
+  SYNC_CONFLICT=null;render();
 }
-
-async function pullFromCloud(forceApply=false){
-  if(!SYNC_KEY)return;
-  SYNC_STATUS='busy';SYNC_MSG_KEY='sync_busy';SYNC_MSG_PARAMS={};updateSyncDot();
-  let lastErr='net';
-  for(const pr of PROVIDERS){
-    try{
-      const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
-      const wrap = await Promise.race([
-        pr.get(SYNC_KEY),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))
-      ]);
-      clearTimeout(tm);
-      ACTIVE_PROVIDER=pr.name;
-      if(!wrap){
-        SYNC_STATUS='ok';SYNC_MSG_KEY='sync_not_found';SYNC_MSG_PARAMS={};updateSyncDot();
-        await pushToCloud(true);
-        return;
-      }
-      if(wrap && wrap.payload && (forceApply || (wrap.updatedAt||0) > lastCloudTs)){
-        lastCloudTs = wrap.updatedAt || Date.now();
-        const parsed = JSON.parse(wrap.payload);
-        S = Object.assign({},JSON.parse(JSON.stringify(DEF)),parsed);
-        S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
-        if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
-        saveLocal();
-        render();
-      }
-      SYNC_STATUS='ok';SYNC_MSG_KEY='sync_ok';SYNC_MSG_PARAMS={p:ACTIVE_PROVIDER};updateSyncDot();
+async function writeLocalToCloud(expectedRemote){
+  const remote=await FIRESTORE.get(SYNC_KEY);
+  if(expectedRemote!==undefined){
+    const expectedTime=expectedRemote&&expectedRemote.updateTime||'';
+    const actualTime=remote&&remote.updateTime||'';
+    if(expectedTime!==actualTime){setConflict(remote);return false;}
+  }else if(remote&&remote.updatedAt>lastCloudTs){
+    if(localIsDirty()){setConflict(remote);return false;}
+    applyRemote(remote);setSyncStatus('ok','sync_ok',{p:'firestore'});return true;
+  }else if(!remote&&lastCloudTs>0){setConflict(null);return false;}
+  const snapshotLocalTs=lastLocalChangeTs;
+  const ts=Math.max(Date.now(),lastCloudTs+1,(remote&&remote.updatedAt||0)+1);
+  const payload=JSON.stringify(S);
+  if(new TextEncoder().encode(payload).length>800000)throw new Error('payload-too-large');
+  await FIRESTORE.put(SYNC_KEY,{updatedAt:ts,payload},remote&&remote.updateTime||null,firebaseUid);
+  const changedDuringUpload=lastLocalChangeTs>snapshotLocalTs;
+  lastCloudTs=ts;
+  lastLocalChangeTs=changedDuringUpload?Math.max(Date.now(),ts+1):ts;
+  storeSyncTimestamps();
+  SYNC_CONFLICT=null;setSyncStatus('ok','sync_saved',{p:'firestore'});
+  if(changedDuringUpload)PUSH_QUEUED=true;
+  return true;
+}
+async function pullFromCloud(){
+  if(SYNC_RUNNING)return;
+  if(pushTimer){clearTimeout(pushTimer);pushTimer=null;}
+  if(!getFirebaseConfig()){setSyncStatus('idle','syncNoConfig');return;}
+  SYNC_RUNNING=true;setSyncStatus('busy','sync_busy');
+  try{
+    const remote=await FIRESTORE.get(SYNC_KEY);
+    if(!remote){
+      if(lastCloudTs>0){if(localIsDirty())setConflict(null);else setSyncStatus('err','sync_err',{e:'cloud-document-missing'});}
+      else if(hasLocalData())await writeLocalToCloud(null);
+      else setSyncStatus('ok','sync_not_found');
       return;
-    }catch(e){lastErr=e.message||'err'}
-  }
-  SYNC_STATUS='err';SYNC_MSG_KEY='sync_err';SYNC_MSG_PARAMS={e:lastErr};updateSyncDot();
-}
-
-async function pushToCloud(immediate=false){
-  saveLocal();
-  const doPush=async()=>{
-    SYNC_STATUS='busy';SYNC_MSG_KEY='sync_busy';SYNC_MSG_PARAMS={};updateSyncDot();
-    const ts=Date.now();
-    const wrap={updatedAt:ts,payload:JSON.stringify(S)};
-    let lastErr='net';
-    for(const pr of PROVIDERS){
-      try{
-        await Promise.race([
-          pr.put(SYNC_KEY, wrap),
-          new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))
-        ]);
-        ACTIVE_PROVIDER=pr.name;
-        lastCloudTs=ts;
-        SYNC_STATUS='ok';SYNC_MSG_KEY='sync_saved';SYNC_MSG_PARAMS={p:ACTIVE_PROVIDER};updateSyncDot();
-        return;
-      }catch(e){lastErr=e.message||'err'}
     }
-    SYNC_STATUS='err';SYNC_MSG_KEY='sync_err';SYNC_MSG_PARAMS={e:lastErr};updateSyncDot();
-  };
-  if(pushTimer)clearTimeout(pushTimer);
-  if(immediate)await doPush();
-  else pushTimer=setTimeout(doPush,700);
+    if(remote.updatedAt>lastCloudTs){
+      if(localIsDirty())setConflict(remote);
+      else{applyRemote(remote);setSyncStatus('ok','sync_ok',{p:'firestore'});}
+    }else if(localIsDirty()){
+      await writeLocalToCloud(remote);
+    }else setSyncStatus('ok','sync_ok',{p:'firestore'});
+  }catch(e){
+    if(String(e.message).startsWith('firebase-auth'))setSyncStatus('err','sync_err',{e:tr('syncAuthError')});
+    else setSyncStatus('err','sync_err',{e:e.message||'network'});
+  }finally{
+    SYNC_RUNNING=false;
+    if(PUSH_QUEUED&&!SYNC_CONFLICT){PUSH_QUEUED=false;const expected=PENDING_EXPECTED_REMOTE;PENDING_EXPECTED_REMOTE=undefined;pushToCloud(true,expected)}
+  }
 }
-
-const save=()=>{pushToCloud(false)};
-
+async function pushToCloud(immediate=false,expectedRemote){
+  if(pushTimer){clearTimeout(pushTimer);pushTimer=null;}
+  const run=async()=>{
+    pushTimer=null;
+    if(SYNC_RUNNING){PUSH_QUEUED=true;if(expectedRemote!==undefined)PENDING_EXPECTED_REMOTE=expectedRemote;return;}
+    if(SYNC_CONFLICT&&expectedRemote===undefined)return;
+    if(!getFirebaseConfig()){setSyncStatus('idle','syncNoConfig');return;}
+    SYNC_RUNNING=true;setSyncStatus('busy','sync_busy');
+    try{await writeLocalToCloud(expectedRemote);}
+    catch(e){
+      if(e.message==='payload-too-large')setSyncStatus('err','sync_err',{e:tr('syncTooLarge')});
+      else if(e.message==='sync-precondition-failed'){
+        try{const latest=await FIRESTORE.get(SYNC_KEY);setConflict(latest)}catch(readErr){setSyncStatus('err','sync_err',{e:readErr.message||'conflict-check-failed'})}
+      }else if(String(e.message).startsWith('firebase-auth'))setSyncStatus('err','sync_err',{e:tr('syncAuthError')});
+      else setSyncStatus('err','sync_err',{e:e.message||'network'});
+    }finally{
+      SYNC_RUNNING=false;
+      if(PUSH_QUEUED&&!SYNC_CONFLICT){PUSH_QUEUED=false;const expected=PENDING_EXPECTED_REMOTE;PENDING_EXPECTED_REMOTE=undefined;pushToCloud(true,expected)}
+    }
+  };
+  if(immediate)await run();else pushTimer=setTimeout(run,700);
+}
+const save=()=>{
+  lastLocalChangeTs=Math.max(Date.now(),lastLocalChangeTs+1);storeSyncTimestamps();
+  if(!saveLocal()){setSyncStatus('err','sync_err',{e:'local-storage-full'});return;}
+  pushToCloud(false);
+};
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
-const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c)=>a*r(c)/r(S.cur);
+const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
 const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
 const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
 const MCC={};[['food',[5411,5422,5441,5451,5462,5499]],['cafe',[5812,5813,5814]],['transport',[4111,4121,4131,4789,5541,5542,7523]],['comms',[4814,4899]],['health',[5912,8011,8021,8062,8099]],['fun',[5816,7832,7841,7993,7994]],['shop',[5311,5651,5691,5732,5942,5999]],['housing',[4900]]].forEach(([k,a])=>a.forEach(m=>MCC[m]='#'+k));
 const guess=(t,a,m)=>{if(a>0)return'#inc';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return cid(c);const n=MCC[m];return n&&S.cats.some(c=>cid(c)===n)?n:'#other'};
-function pd(v){if(v instanceof Date&&!isNaN(v)){v=new Date(v.getTime()+432e5);return iso(v.getFullYear(),v.getMonth()+1,v.getDate())}v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?!\d)/);if(m)return iso(+m[3],+m[2],+m[1]);m=v.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return iso(+m[1],+m[2],+m[3]);m=v.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2})(?!\d)/);return m?iso(2000+ +m[3],+m[2],+m[1]):null}
+function pd(v){let out=null;if(v instanceof Date&&!isNaN(v)){const z=new Date(v.getTime()+432e5);out=iso(z.getFullYear(),z.getMonth()+1,z.getDate())}else{v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?!\d)/);if(m)out=iso(+m[3],+m[2],+m[1]);else{m=v.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)out=iso(+m[1],+m[2],+m[3]);else{m=v.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2})(?!\d)/);if(m)out=iso(2000+ +m[3],+m[2],+m[1])}}}return validDate(out)?out:null}
 function pnb(v){if(typeof v==='number')return v;let s=String(v==null?'':v).replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-').trim();if(!s)return null;
 s=s.replace(/\b(?:EUR|USD|UAH|GBP|CHF|PLN)\b|[€$₴£]|грн\.?/gi,' ').trim();
 const m=s.match(/\d[\d ,.']*/);if(!m)return null;
@@ -440,8 +537,8 @@ const neg=/^\(.*\)$|^-|-\s*$|-\s*\d|\b(?:S|DR)$/i.test(s);
 const n=m[0].replace(/[ ']/g,'').replace(/[.,]+$/,''),c=n.lastIndexOf(','),d=n.lastIndexOf('.');let dec=null;
 if(c>-1&&d>-1)dec=c>d?',':'.';else if(c>-1||d>-1){const sp=c>-1?',':'.';if(n.split(sp).length-1===1&&!/^\d{1,3}[.,]\d{3}$/.test(n))dec=sp}
 const x=parseFloat(dec?n.replace(dec==='.'?/,/g:/\./g,'').replace(dec,'.'):n.replace(/[.,]/g,''));
-return isNaN(x)?null:neg?-Math.abs(x):x}
-function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return isNaN(n)?null:n}
+return !Number.isFinite(x)?null:neg?-Math.abs(x):x}
+function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return Number.isFinite(n)?n:null}
 const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':/uah|грн|₴|грив/i.test(v)?'UAH':null;
 function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.split('\n')[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];const R=[];let w=[],c='',q=0;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
@@ -450,7 +547,7 @@ const now=new Date();let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0
 const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0;const W_OPEN={};
 let P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7);
 function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,man=0;
-for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
+for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
 const recOf=s=>Math.max(0,(s.inc-s.man)*(S.pct/100)/s.k);
@@ -492,7 +589,7 @@ h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
 h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
 if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
 return h}
-const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)} · ${t.a>0?tr('income1'):`<select data-a=cat data-id=${t.id}>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id=${t.id}>✕</button></div></div>`;
+const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
@@ -502,10 +599,11 @@ h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
-return cloudCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
-+dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
+let fbRaw='';try{fbRaw=localStorage.getItem('stashly_fb_cfg')||''}catch(e){}
+const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div>${conflictCard}<label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button><details data-k=fbcfg ${DO.fbcfg?'open':''} style="margin-top:12px"><summary>${tr('fbCfgLabel')}</summary><p class=mu>${tr('fbCfgHelp')}</p><label>${tr('fbCfgLabel')}<input type=password id=in_fbcfg autocomplete=off value="${esc(fbRaw)}" placeholder="${esc(tr('fbCfgPh'))}"></label><button data-a=savefbcfg style="width:100%">${tr('saveFbCfg')}</button></details></div>`;
+const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
+return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
 +`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
@@ -515,7 +613,7 @@ const card=w=>{const left=Math.max(0,w.p-w.s),[y,m,dd]=w.d.split('-').map(Number
 if(left<=0)st=`<p class=pos><b>${tr('done')}</b></p>`;
 else if(days<=0)st=`<p class=neg><b>${tr('over')}</b> ${tr('overT',{a:fc(left,w.c)})}</p>`;
 else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>${tr('left',{a:fc(left,w.c),d:days})}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>${tr('perDay')}</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>${tr('perWeek')}</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
-return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id=${w.id}>✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id=w_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id=${w.id}>${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id=${w.id}>${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id=ws_${w.id} placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id=${w.id}>${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
+return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id="${esc(w.id)}">✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id="w_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id="${esc(w.id)}">${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id="${esc(w.id)}">${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id="ws_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id="${esc(w.id)}">${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
 const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
 return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
 const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:perCtl()}</div>`;
@@ -593,7 +691,7 @@ for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextCon
 let r=parseMono(pg,[]);if(!r.rows.length)r=parseGen(pg,[]);return r}
 function addTx(L,log,found,name){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
 for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
-S.tx.push({id:uid(),d:x.d,a:x.a,c:x.c,t:x.t,m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
+S.tx.push({id:uid(),d:x.d,a:x.a,c:CURRENCIES.includes(x.c)?x.c:'UAH',fxRate:r(CURRENCIES.includes(x.c)?x.c:'UAH'),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
 if(last)P=last.slice(0,7);MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60)};save()}
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
@@ -613,19 +711,37 @@ IMP={name:f.name,log:[]}}
 catch(e){IMP={name:f.name,err:tr('fErr',{e:e.message}),log:[]}}render()}
 function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
 p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.h+i+2,x=w.map(String).join(' ').slice(0,80);
-if(!d){log.push({k:'date',x,p:ln,u:'ln'});return}if(!a){log.push({k:'amt',x,p:ln,u:'ln'});return}
+if(!validDate(d)){log.push({k:'date',x,p:ln,u:'ln'});return}if(!Number.isFinite(a)||a===0){log.push({k:'amt',x,p:ln,u:'ln'});return}
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
 addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
-A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
+A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
 if(a==='copykey'){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SYNC_KEY).catch(()=>{});
   const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
   MSG=tr('copied');render();return
 }
-if(a==='syncnow'){pullFromCloud(true);return}
+if(a==='syncnow'){pullFromCloud();return}
+if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
+if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
+if(a==='savefbcfg'){
+  const raw=($('#in_fbcfg').value||'').trim();
+  try{
+    if(!raw){localStorage.removeItem('stashly_fb_cfg');firebaseToken='';firebaseTokenExpires=0;firebaseUid='';setSyncStatus('idle','syncNoConfig')}
+    else{const cfg=JSON.parse(raw);if(!validateFirebaseConfig(cfg))throw new Error('invalid');localStorage.setItem('stashly_fb_cfg',JSON.stringify(cfg));firebaseToken='';firebaseTokenExpires=0;firebaseUid='';MSG=tr('fbCfgSaved');pullFromCloud()}
+  }catch(err){MSG=tr('backupErr')}
+  render();return
+}
+if(a==='expjson'){
+  const blob=new Blob([JSON.stringify({syncKey:SYNC_KEY,data:S},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),aEl=document.createElement('a');
+  aEl.href=url;aEl.download='stashly-backup-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
+  document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return
+}
 if(a==='setkey'){
   const k=($('#in_synckey').value||'').trim();
-  if(k){SYNC_KEY=k;try{localStorage.setItem('stashly_sync_key',k)}catch(e){}lastCloudTs=0;MSG=tr('sync_connecting',{k});render();pullFromCloud(true)}
+  if(k&&validSyncKey(k)){SYNC_KEY=k;try{localStorage.setItem('stashly_sync_key',k)}catch(e){}lastCloudTs=readTs(cloudTsKey(k));lastLocalChangeTs=readTs(localTsKey(k));SYNC_CONFLICT=null;MSG=tr('sync_connecting',{k});render();pullFromCloud()}
+  else{MSG=tr('backupErr');render()}
   return
 }
 if(a==='theme'){switchTheme(b);return}
@@ -645,21 +761,36 @@ else if(a==='nbu'){S.rman=0;fetchRates(1)}
 else if(a==='imp')doImport();
 else if(a==='delwish')S.wishes=S.wishes.filter(w=>w.id!==b.dataset.id);
 else if(a==='wtog'){W_OPEN[b.dataset.id]=!W_OPEN[b.dataset.id];render();return}
-else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n||n<=0)MSG=tr('eAmt');else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
-else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!n)MSG=tr('eAmt');else if(w)w.s=Math.max(0,w.s+n)}
-else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=dget('w_d');if(!n||!(p>0)||!d)MSG=tr('eGoal');else S.wishes.push({id:uid(),n,p,c,d,s:0})}
+else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)MSG=tr('eAmt');else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
+else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)MSG=tr('eAmt');else if(w)w.s=Math.min(w.p,Math.max(0,w.s+n))}
+else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=dget('w_d');if(!n||!Number.isFinite(p)||p<=0||!validDate(d)||!CURRENCIES.includes(c))MSG=tr('eGoal');else S.wishes.push({id:uid(),n,p,c,d,s:0})}
 else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
-if(!d||!n)MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,t,cat:guess(t,x)});P=d.slice(0,7)}}
-save();render()});
-A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;if(a==='dp'&&!el.dataset.wid)return;
+if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=d.slice(0,7)}}
+if(JSON.stringify(S)!==beforeState)save();render()});
+A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
+if(a==='impjson'){
+  const f=el.files&&el.files[0];if(!f)return;
+  f.text().then(txt=>{
+    const parsed=JSON.parse(txt);
+    const nextData=parsed&&parsed.data?parsed.data:parsed;
+    if(!nextData||!Array.isArray(nextData.tx))throw new Error('bad');
+    S=normalizeState(nextData);
+    if(parsed.syncKey&&validSyncKey(parsed.syncKey)){SYNC_KEY=String(parsed.syncKey);try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;}
+    if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
+    lastLocalChangeTs=Math.max(Date.now(),lastLocalChangeTs+1);storeSyncTimestamps();
+    if(!saveLocal())throw new Error('storage');
+    pushToCloud(false);MSG=tr('backupOk');render();
+  }).catch(()=>{MSG=tr('backupErr');render()});
+  return
+}
 if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.value)w.d=el.value}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
-save();render()});
+if(JSON.stringify(S)!==beforeState)save();render()});
 A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
 render();fetchRates();pullFromCloud(false);
 pollTimer=setInterval(()=>{if(document.visibilityState==='visible')pullFromCloud(false)},20000);
