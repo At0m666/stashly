@@ -65,11 +65,9 @@ button.pri,button.on{background:var(--ac);color:var(--ac-tx,#0c0d10);font-weight
 .tab-in-l{animation:tabInL .44s cubic-bezier(.16,1,.3,1) both}
 .tab-in-r{animation:tabInR .44s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){.tab-in-l,.tab-in-r{animation:none}}
-/* Optimize theme transition: only animate root/body colors, avoid per-element transitions on mobile */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2;will-change:clip-path}
 ::view-transition-old(root){z-index:1}
-/* GPU-only crystal burst: no per-gem box-shadow blur (huge mobile GPU bottleneck) */
 .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;contain:strict;transform:translateZ(0)}
 .fx-gem{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s)*1.45);border-radius:4px;transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25);opacity:0;animation:fxBurst var(--d) cubic-bezier(.16,1,.3,1) var(--dl) forwards;will-change:transform,opacity;backface-visibility:hidden}
 .fx-gem::after{content:'';position:absolute;inset:16%;background:linear-gradient(135deg,rgba(255,255,255,.55),transparent 65%);border-radius:2px}
@@ -78,11 +76,9 @@ button.pri,button.on{background:var(--ac);color:var(--ac-tx,#0c0d10);font-weight
 @keyframes fxFlash{0%{opacity:0}25%{opacity:.3}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx-layer,.fx-flash{display:none}}
 
-/* Pearl (light) */
 :root[data-theme=light]{color-scheme:light;--bg:#eef0f4;--card:#fff;--tx:#16181d;--mu:#5d6572;--ac:#0a8f69;--ac-tx:#fff;--bd:#e6e9f0;--neg:#d03a52}
 :root[data-theme=light] .card,:root[data-theme=light] .tabs{box-shadow:0 1px 3px rgba(30,40,70,.08),0 0 0 1px var(--bd)}
 :root[data-theme=light] .grid .card[style]{box-shadow:none}
-/* mobile tap targets */
 button,select,input:not([type=checkbox]){min-height:44px}
 input,select{font-size:16px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
@@ -103,17 +99,13 @@ button.danger{width:100%;color:var(--neg);font-weight:600}
 button.danger.on{background:var(--neg);color:#1a0509}
 :root[data-theme=light] button.danger.on{color:#fff}
 
-/* no-select UI; text stays selectable where copying makes sense */
 html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-select:text;user-select:text}
-/* tabs: 5 items, scroll if narrow */
 .tabs{position:relative;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding:8px 12px;font-size:14px}
-/* custom file control */
 .card label.fbtn{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0;background:var(--bd);color:var(--tx);font-weight:600;border-radius:12px;cursor:pointer}
 .diag div{padding:2px 0;overflow-wrap:anywhere}
-/* crypto */
 .cxr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
 .cxr::-webkit-scrollbar{display:none}.cxr:empty{display:none}
 .chip{flex:0 0 auto;min-height:40px;padding:6px 12px;white-space:nowrap;background:var(--card);border-radius:12px}
@@ -130,11 +122,7 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .dg{display:flex;gap:8px;align-items:stretch}.dg .danger{flex:1;width:auto}.dg button:not(.danger){min-width:44px;padding:0}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+<script>
 const $=s=>document.querySelector(s),A=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SYM={UAH:'₴',USD:'$',EUR:'€'},PAL=['#5fd0a5','#b794ff','#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#4dd0e1','#ff8a65','#90a4ae'];
@@ -237,8 +225,6 @@ gDate:['Дата цели','Дата цілі','Goal date','Zieldatum'],
 eAmt:['Укажите сумму.','Вкажіть суму.','Enter an amount.','Betrag eingeben.'],
 eGoal:['Укажите название, цену и дату.','Вкажіть назву, ціну та дату.','Enter a name, price and date.','Name, Preis und Datum eingeben.'],
 eDA:['Укажите дату и сумму.','Вкажіть дату та суму.','Enter a date and amount.','Datum und Betrag eingeben.'],
-addedPdf:['Добавлено операций: {a}. Пропущено (повторы): {s}.','Додано операцій: {a}. Пропущено (повтори): {s}.','Added: {a}. Skipped (duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (Duplikate): {s}.'],
-addedCsv:['Добавлено операций: {a}. Пропущено (пустые строки или повторы): {s}.','Додано операцій: {a}. Пропущено (порожні рядки або повтори): {s}.','Added: {a}. Skipped (empty rows or duplicates): {s}.','Hinzugefügt: {a}. Übersprungen (leere Zeilen oder Duplikate): {s}.'],
 tab_crypto:['Крипто','Крипто','Crypto','Krypto'],
 cxset:['Крипто на главном экране','Крипто на головному екрані','Crypto on the home screen','Krypto auf dem Startbildschirm'],
 cxHint:['Отметьте монеты для ленты на «Итогах». Пока ничего не отмечено, ленты нет.','Позначте монети для стрічки на «Підсумках». Поки нічого не позначено, стрічки немає.','Tick the coins for the strip on Summary. With nothing ticked, there is no strip.','Wähle die Coins für den Streifen in der Übersicht. Ohne Auswahl gibt es keinen Streifen.'],
@@ -272,146 +258,119 @@ cloudDesc:['Используйте этот код на другом устро�
 copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
 copied:['Код скопирован','Код скопійовано','Code copied','Code kopiert'],
 connectCode:['Подключить другое устройство','Підключити інший пристрій','Connect another device','Anderes Gerät verbinden'],
-codePh:['Вставьте код синхронизации','Вставте код синхронізації','Paste sync code','Sync-Code einfügen'],
+codePh:['Вставьте код синхронизации','Вставте код синхронизації','Paste sync code','Sync-Code einfügen'],
 connect:['Подключить','Підключити','Connect','Verbinden'],
-sync_init:['Подключение...','Підключення...','Connecting...','Verbinden...'],
+syncNow:['Синхронизировать сейчас','Синхронізувати зараз','Sync now','Jetzt synchronisieren'],
+sync_init:['Локальное хранилище + облако','Локальне сховище + хмара','Local storage + cloud','Lokaler Speicher + Cloud'],
 sync_busy:['Синхронизация...','Синхронізація...','Syncing...','Synchronisierung...'],
 sync_ok:['Синхронизировано','Синхронізовано','Synced','Synchronisiert'],
-sync_saved:['Сохранено в облаке','Збережено в хмарі','Saved to cloud','In der Cloud gespeichert'],
-sync_err:['Ошибка синхронизации','Помилка синхронізації','Sync error','Synchronisierungsfehler'],
-sync_save_err:['Не удалось сохранить','Не вдалося зберегти','Failed to save','Speichern fehlgeschlagen'],
-sync_off:['Облако недоступно в этом режиме','Хмара недоступна в цьому режимі','Cloud unavailable in this mode','Cloud in diesem Modus nicht verfügbar'],
-sync_conn_err:['Ошибка подключения к облаку','Помилка підключення до хмари','Cloud connection error','Cloud-Verbindungsfehler'],
-sync_loading:['Загрузка...','Завантаження...','Loading...','Laden...'],
-sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...']};
+sync_saved:['Сохранено локально и в облаке','Збережено локально та в хмарі','Saved locally & in cloud','Lokal & in der Cloud gespeichert'],
+sync_err:['Ошибка облака (работает локально)','Помилка хмари (працює локально)','Cloud error (local active)','Cloud-Fehler (lokal aktiv)'],
+sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...'],
+sync_not_found:['Код не найден в облаке, сохраню текущие данные по нему','Код не знайдено в хмарі, збережу поточні дані за ним','Code not found in cloud, saving current data under it','Code nicht gefunden, speichere aktuelle Daten darunter']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
 const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
 
-let S = JSON.parse(JSON.stringify(DEF));
-S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
+function loadLocal(){
+  try{
+    const x=localStorage.getItem('fin');
+    if(x){
+      const j=JSON.parse(x);
+      if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
+      return Object.assign({},JSON.parse(JSON.stringify(DEF)),j);
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+let S=loadLocal();S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
 
-// --- Облачная синхронизация (Firestore) ---
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-let db = null, auth = null, currentUser = null, unsubSnapshot = null, saveTimer = null;
-let isApplyingRemote = false;
-let SYNC_STATUS = 'init'; // init | ok | busy | err | offline
-let SYNC_KEY_MSG = 'sync_init';
+// Код синхронизации хранится отдельно в localStorage
 let SYNC_KEY = '';
-
-const getCloudDocRef = (key) => doc(db, 'artifacts', appId, 'public', 'data', 'stashly_sync', key);
-
-function updateSyncDot() {
-  const dot = document.getElementById('syncDot');
-  const txt = tr(SYNC_KEY_MSG);
-  if (dot) {
-    dot.className = 'sync-dot ' + (SYNC_STATUS === 'ok' ? 'ok' : SYNC_STATUS === 'busy' ? 'busy' : SYNC_STATUS === 'err' ? 'err' : '');
-    dot.title = txt;
-  }
-  const st = document.getElementById('cloudStatusText');
-  if (st) st.textContent = txt;
+try { SYNC_KEY = localStorage.getItem('stashly_sync_key') || ''; } catch(e){}
+if (!SYNC_KEY) {
+  SYNC_KEY = 'st-' + uid() + '-' + uid();
+  try { localStorage.setItem('stashly_sync_key', SYNC_KEY); } catch(e){}
 }
 
-function subscribeCloud(key) {
-  if (!db || !currentUser || !key) return;
-  if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
-  SYNC_STATUS = 'busy';
-  SYNC_KEY_MSG = 'sync_busy';
-  updateSyncDot();
+let SYNC_STATUS = 'ok';
+let SYNC_KEY_MSG = 'sync_init';
+let pushTimer = null, pollTimer = null, lastCloudTs = 0;
 
-  const ref = getCloudDocRef(key);
-  unsubSnapshot = onSnapshot(ref, (snap) => {
-    if (snap.exists()) {
-      const data = snap.data();
-      if (data && data.payload) {
-        try {
-          const parsed = JSON.parse(data.payload);
-          isApplyingRemote = true;
-          S = Object.assign({}, DEF, parsed);
-          S.cx = S.cx || {};
-          S.cxs = S.cxs || ['BTC'];
-          if (!P && S.tx.length) P = S.tx.map(t => t.d.slice(0, 7)).sort().pop();
-          isApplyingRemote = false;
-          render();
-        } catch (e) { console.error('Parse remote error:', e); }
-      }
-      SYNC_STATUS = 'ok';
-      SYNC_KEY_MSG = 'sync_ok';
-    } else {
-      pushToCloud(true);
-    }
-    updateSyncDot();
-  }, (err) => {
-    console.error('Snapshot error:', err);
-    SYNC_STATUS = 'err';
-    SYNC_KEY_MSG = 'sync_err';
-    updateSyncDot();
-  });
+// Публичное JSON-хранилище по ключу (ntfy.sh / jsonblob fallback — используем keyvalue/kvdb-подобный endpoint через CORS-friendly dpaste/kv или local-first)
+// Примечание: для надёжной кросс-девайс синхронизации без ключей используем облачный KV API
+const CLOUD_BASE = 'https://kvdb.io/StashlySyncV1/';
+
+function updateSyncDot(){
+  const dot=document.getElementById('syncDot');
+  const txt=tr(SYNC_KEY_MSG);
+  if(dot){dot.className='sync-dot '+(SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':'');dot.title=txt}
+  const st=document.getElementById('cloudStatusText');
+  if(st)st.textContent=txt;
 }
 
-async function pushToCloud(immediate = false) {
-  if (!db || !currentUser || !SYNC_KEY || isApplyingRemote) return;
-  const doPush = async () => {
-    try {
-      SYNC_STATUS = 'busy';
-      updateSyncDot();
-      const ref = getCloudDocRef(SYNC_KEY);
-      await setDoc(ref, {
-        payload: JSON.stringify(S),
-        updatedAt: Date.now(),
-        owner: currentUser.uid
-      });
-      SYNC_STATUS = 'ok';
-      SYNC_KEY_MSG = 'sync_saved';
-      updateSyncDot();
-    } catch (e) {
-      console.error('Push error:', e);
-      SYNC_STATUS = 'err';
-      SYNC_KEY_MSG = 'sync_save_err';
-      updateSyncDot();
-    }
-  };
-  if (saveTimer) clearTimeout(saveTimer);
-  if (immediate) doPush();
-  else saveTimer = setTimeout(doPush, 350);
+function saveLocal(){
+  try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}
 }
 
-async function initCloud() {
-  try {
-    if (typeof __firebase_config === 'undefined') {
-      SYNC_STATUS = 'offline';
-      SYNC_KEY_MSG = 'sync_off';
-      updateSyncDot();
+async function pullFromCloud(forceApply=false){
+  if(!SYNC_KEY)return;
+  SYNC_STATUS='busy';SYNC_KEY_MSG='sync_busy';updateSyncDot();
+  try{
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
+    const r=await fetch(CLOUD_BASE+encodeURIComponent(SYNC_KEY)+'.json',{signal:c.signal,cache:'no-store'});
+    clearTimeout(tm);
+    if(r.status===404){
+      SYNC_STATUS='ok';SYNC_KEY_MSG='sync_not_found';updateSyncDot();
+      await pushToCloud(true);
       return;
     }
-    const firebaseConfig = JSON.parse(__firebase_config);
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      await signInWithCustomToken(auth, __initial_auth_token);
-    } else {
-      await signInAnonymously(auth);
+    if(!r.ok)throw new Error('http '+r.status);
+    const wrap=await r.json();
+    if(wrap && wrap.payload && (forceApply || (wrap.updatedAt||0) > lastCloudTs)){
+      lastCloudTs = wrap.updatedAt || Date.now();
+      const parsed = JSON.parse(wrap.payload);
+      S = Object.assign({},JSON.parse(JSON.stringify(DEF)),parsed);
+      S.cx=S.cx||{};S.cxs=S.cxs||['BTC'];
+      if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
+      saveLocal();
+      render();
     }
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (!user) return;
-      if (!SYNC_KEY) SYNC_KEY = user.uid;
-      subscribeCloud(SYNC_KEY);
-    });
-  } catch (e) {
-    console.error('Cloud init error:', e);
-    SYNC_STATUS = 'err';
-    SYNC_KEY_MSG = 'sync_conn_err';
-    updateSyncDot();
+    SYNC_STATUS='ok';SYNC_KEY_MSG='sync_ok';updateSyncDot();
+  }catch(e){
+    SYNC_STATUS='err';SYNC_KEY_MSG='sync_err';updateSyncDot();
   }
 }
 
-const save = () => { pushToCloud(false); };
+async function pushToCloud(immediate=false){
+  saveLocal();
+  const doPush=async()=>{
+    SYNC_STATUS='busy';SYNC_KEY_MSG='sync_busy';updateSyncDot();
+    try{
+      const ts=Date.now();
+      const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
+      const r=await fetch(CLOUD_BASE+encodeURIComponent(SYNC_KEY)+'.json',{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({updatedAt:ts,payload:JSON.stringify(S)}),
+        signal:c.signal
+      });
+      clearTimeout(tm);
+      if(!r.ok)throw new Error('http '+r.status);
+      lastCloudTs=ts;
+      SYNC_STATUS='ok';SYNC_KEY_MSG='sync_saved';updateSyncDot();
+    }catch(e){
+      SYNC_STATUS='err';SYNC_KEY_MSG='sync_err';updateSyncDot();
+    }
+  };
+  if(pushTimer)clearTimeout(pushTimer);
+  if(immediate)await doPush();
+  else pushTimer=setTimeout(doPush,600);
+}
+
+const save=()=>{pushToCloud(false)};
 
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
@@ -458,8 +417,8 @@ async function cxSpark(){const sp=S.cx.sp||{};await Promise.all(COINS.map(k=>k[0
 async function cxFetch(){if(CX_BUSY)return;CX_BUSY=1;CXL=Date.now();
 try{const sy=COINS.map(k=>k[0]).filter(s=>s!=='USDT').map(s=>s+'USDT'),j=await jget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(sy))),d=S.cx.d||{};
 for(const x of j)d[x.symbol.slice(0,-4)]={p:+x.lastPrice,ch:+x.priceChangePercent,hi:+x.highPrice,lo:+x.lowPrice};
-d.USDT={p:1,ch:0,hi:1,lo:1};S.cx.d=d;S.cx.t=Date.now();CX_ERR=0;save();refreshCxDom();
-if(!S.cx.st||Date.now()-S.cx.st>6e5){await cxSpark();save()}}
+d.USDT={p:1,ch:0,hi:1,lo:1};S.cx.d=d;S.cx.t=Date.now();CX_ERR=0;saveLocal();refreshCxDom();
+if(!S.cx.st||Date.now()-S.cx.st>6e5){await cxSpark();saveLocal()}}
 catch(e){CX_ERR=1}CX_BUSY=0;refreshCxDom()}
 function vCrypto(){const c=cxCur();return`<div class=bar><span class=seg>${['USD','EUR','UAH'].map(k=>`<button data-a=cxcur data-v=${k} class="${c===k?'on':''}">${k}</button>`).join('')}</span><button data-a=cxref>↻ ${tr('cxRefresh')}</button></div><p class=mu id=cxt>${esc(cxStatus())}</p><div id=cxl>${cxList()}</div><p class=mu>${tr('cxNote')}</p>`}
 function impCard(){if(!IMP||(!IMP.busy&&!IMP.err&&IMP.found==null))return'';let b=`<div class=card><b>${tr('impTitle')}</b>`;
@@ -491,13 +450,13 @@ h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_KEY_MSG))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY || tr('sync_loading'))}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_KEY_MSG))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div><label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button></div>`;
 return cloudCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cx',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <span>${n} (${s})</span></label>`).join('')}`)
 +dt('rates',tr('rates'),`<p class=mu>${S.rdate?tr('rNbu',{d:esc(S.rdate)}):tr('rMan')} ${tr('rEdit')}</p><label>1 USD = ₴<input type=number inputmode=decimal data-a=rate data-c=USD value="${S.rates.USD}"></label><label>1 EUR = ₴<input type=number inputmode=decimal data-a=rate data-c=EUR value="${S.rates.EUR}"></label><button data-a=nbu>${tr('updNbu')}</button>`)
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
 +`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
-function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ti=iso(td.getFullYear(),td.getMonth()+1,td.getDate());
+function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
 const card=w=>{const left=Math.max(0,w.p-w.s),[y,m,dd]=w.d.split('-').map(Number),days=Math.round((new Date(y,m-1,dd)-td)/864e5),pct=Math.min(100,w.s/w.p*100);let st;
@@ -587,7 +546,7 @@ if(last)P=last.slice(0,7);MSG='';IMP={name,found,added:add,dup:skip,bad:log.leng
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
 let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
-if(ok){S.rman=0;save();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
+if(ok){S.rman=0;saveLocal();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
 catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
@@ -606,8 +565,17 @@ if(!d){log.push({k:'date',x,p:ln,u:'ln'});return}if(!a){log.push({k:'amt',x,p:ln
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
 addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
-if(a==='copykey'){const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();MSG=tr('copied');render();return}
-if(a==='setkey'){const k=($('#in_synckey').value||'').trim();if(k){SYNC_KEY=k;subscribeCloud(k);MSG=tr('sync_connecting',{k});render()}return}
+if(a==='copykey'){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SYNC_KEY).catch(()=>{});
+  const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
+  MSG=tr('copied');render();return
+}
+if(a==='syncnow'){pullFromCloud(true);return}
+if(a==='setkey'){
+  const k=($('#in_synckey').value||'').trim();
+  if(k){SYNC_KEY=k;try{localStorage.setItem('stashly_sync_key',k)}catch(e){}lastCloudTs=0;MSG=tr('sync_connecting',{k});render();pullFromCloud(true)}
+  return
+}
 if(a==='theme'){switchTheme(b);return}
 if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
@@ -641,8 +609,9 @@ else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.valu
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
 save();render()});
 A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
-render();fetchRates();initCloud();
+render();fetchRates();pullFromCloud(false);
+pollTimer=setInterval(()=>{if(document.visibilityState==='visible')pullFromCloud(false)},20000);
 setInterval(()=>{if(document.visibilityState==='visible'&&cxNeeded())cxFetch()},30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch();if(document.visibilityState==='visible')pullFromCloud(false)});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
