@@ -121,8 +121,9 @@ diff:['Разница','Різниця','Difference','Differenz'],
 byCat:['Траты по категориям','Витрати за категоріями','Spending by category','Ausgaben nach Kategorie'],
 noExp:['Расходов за этот период нет.','Витрат за цей період немає.','No expenses in this period.','Keine Ausgaben in diesem Zeitraum.'],
 save:['Откладывание','Заощадження','Savings','Sparen'],
+pct:['Процент от остатка, %','Відсоток від залишку, %','Share of the remainder, %','Anteil vom Rest, %'],
 recM:['Рекомендуется в месяц:','Рекомендовано на місяць:','Recommended per month:','Empfohlen pro Monat:'],
-recNote:['Это 50% от дохода за вычетом обязательных трат (галочки в настройках).','Це 50% доходу за вирахуванням обов’язкових витрат (позначки в налаштуваннях).','That is 50% of income minus essential spending (checkboxes in Settings).','Das sind 50 % der Einnahmen abzüglich Pflichtausgaben (Häkchen in den Einstellungen).'],
+recNote:['Это {p}% от дохода за вычетом обязательных трат (галочки в настройках).','Це {p}% доходу за вирахуванням обов’язкових витрат (позначки в налаштуваннях).','That is {p}% of income minus essential spending (checkboxes in Settings).','Das sind {p} % der Einnahmen abzüglich Pflichtausgaben (Häkchen in den Einstellungen).'],
 myGoal:['Моя сумма в месяц, ','Моя сума на місяць, ','My amount per month, ','Mein Betrag pro Monat, '],
 takeRec:['Взять рекомендуемую','Взяти рекомендовану','Use recommended','Empfohlenen übernehmen'],
 leftM:['Останется после откладывания','Залишиться після заощадження','Left after saving','Bleibt nach dem Sparen'],
@@ -208,7 +209,7 @@ const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
 function load(){try{const x=localStorage.getItem('fin');if(x){const j=JSON.parse(x);
 if(!j.v){j.lang=j.lang||'ru';(j.cats||[]).forEach(c=>{if(RK[c.n]){c.key=RK[c.n];delete c.n}});(j.tx||[]).forEach(t=>{if(RK[t.cat])t.cat='#'+RK[t.cat]});j.v=2}
 return Object.assign({},DEF,j)}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
@@ -234,7 +235,7 @@ function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,ma
 for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
-const recOf=s=>Math.max(0,(s.inc-s.man)*.5/s.k);
+const recOf=s=>Math.max(0,(s.inc-s.man)*(S.pct/100)/s.k);
 function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
 const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
 return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
@@ -243,7 +244,7 @@ const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>$
 function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
 let h=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class=big>${fmt(s.inc-s.exp)}</div></div></div>`;
 h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
-h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote')}</p><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
+h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
 if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
 return h}
 const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)} · ${t.a>0?tr('income1'):`<select data-a=cat data-id=${t.id}>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id=${t.id}>✕</button></div></div>`;
@@ -369,7 +370,7 @@ save();render()});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='period'){if(el.value)P=el.value}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
-else if(a==='cur')S.cur=el.value;else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
+else if(a==='cur')S.cur=el.value;else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.value)w.d=el.value}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
