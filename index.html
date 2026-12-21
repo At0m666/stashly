@@ -3,8 +3,7 @@
 <meta name="claude:search" content="Личный учёт доходов и трат, цели-хотелки с расчётом сколько откладывать в день и в неделю: загрузка выписки банка из CSV или Excel, категории трат, итоги за месяц и за год, рекомендуемая сумма откладывания. Валюты гривна, доллар, евро. Две тёмные темы: Obsidian и Amethyst. Похоже на бюджет-трекер.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#140c25"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#111;--card:#1b1b1b;--tx:#ececec;--mu:#999;--ac:#5fd0a5;--bd:#2d2d2d;--neg:#ff8a80}
-:root[data-theme=purple]{--bg:#140c25;--card:#1f1538;--tx:#eee8ff;--mu:#a99bd0;--ac:#b794ff;--bd:#33265c;--neg:#ff9ec4}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);color-scheme:dark}
 html{background:var(--bg)}*{box-sizing:border-box}
 body{margin:0 auto;max-width:640px;padding:12px;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -76,7 +75,7 @@ button.pri,button.on{background:var(--ac);color:var(--ac-tx,#0c0d10);font-weight
 @keyframes fxFlash{0%{opacity:0}25%{opacity:.3}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx-layer,.fx-flash{display:none}}
 
-:root[data-theme=light]{color-scheme:light;--bg:#eef0f4;--card:#fff;--tx:#16181d;--mu:#5d6572;--ac:#0a8f69;--ac-tx:#fff;--bd:#e6e9f0;--neg:#d03a52}
+:root[data-theme=light]{color-scheme:light;--bg:#eef0f4;--card:#fff;--tx:#16181d;--mu:#5d6572;--ac:#077a58;--ac-tx:#fff;--bd:#e6e9f0;--neg:#b3243c}
 :root[data-theme=light] .card,:root[data-theme=light] .tabs{box-shadow:0 1px 3px rgba(30,40,70,.08),0 0 0 1px var(--bd)}
 :root[data-theme=light] .grid .card[style]{box-shadow:none}
 button,select,input:not([type=checkbox]){min-height:44px}
@@ -257,10 +256,11 @@ ePdfM:['модуль PDF не загрузился','модуль PDF не за�
 ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
 eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.'],
 cloudTitle:['Облако и синхронизация','Хмара та синхронізація','Cloud & Sync','Cloud & Synchronisierung'],
-cloudDesc:['Войдите с одной почтой на всех устройствах, данные синхронизируются сами. Нового пользователя приложение зарегистрирует автоматически.','Увійдіть з однією поштою на всіх пристроях, дані синхронізуються самі. Нового користувача застосунок зареєструє автоматично.','Sign in with the same email on every device and your data syncs automatically. New users are registered automatically.','Melde dich auf allen Geräten mit derselben E-Mail an, die Daten werden automatisch synchronisiert. Neue Nutzer werden automatisch registriert.'],
+cloudDesc:['Войдите с одной почтой на всех устройствах, данные синхронизируются сами. Нет аккаунта — нажмите «Создать аккаунт».','Увійдіть з однією поштою на всіх пристроях, дані синхронізуються самі. Немає акаунта — натисніть «Створити акаунт».','Sign in with the same email on every device and your data syncs automatically. No account yet? Tap “Create account”.','Melde dich auf allen Geräten mit derselben E-Mail an, die Daten werden automatisch synchronisiert. Noch kein Konto? Tippe auf „Konto erstellen“.'],
 email:['Почта','Пошта','Email','E-Mail'],
 pass:['Пароль','Пароль','Password','Passwort'],
-signin:['Войти или создать аккаунт','Увійти або створити акаунт','Sign in or create account','Anmelden oder Konto erstellen'],
+signin:['Войти','Увійти','Sign in','Anmelden'],
+signup:['Создать аккаунт','Створити акаунт','Create account','Konto erstellen'],
 forgot:['Забыли пароль?','Забули пароль?','Forgot password?','Passwort vergessen?'],
 signout:['Выйти','Вийти','Sign out','Abmelden'],
 soWarn:['Не все изменения успели сохраниться в облако. Если выйти сейчас, они пропадут.','Не всі зміни встигли зберегтися в хмарі. Якщо вийти зараз, вони зникнуть.','Some changes are not saved to the cloud yet. Signing out now will discard them.','Nicht alle Änderungen sind in der Cloud gespeichert. Beim Abmelden gehen sie verloren.'],
@@ -272,6 +272,9 @@ aWeak:['Пароль слишком короткий (минимум 6 симв�
 aEmail:['Неверный адрес почты.','Невірна адреса пошти.','Invalid email address.','Ungültige E-Mail-Adresse.'],
 aMany:['Слишком много попыток. Попробуйте позже.','Забагато спроб. Спробуйте пізніше.','Too many attempts. Try later.','Zu viele Versuche. Später erneut versuchen.'],
 aCreds:['Неверный пароль.','Невірний пароль.','Wrong password.','Falsches Passwort.'],
+aLogin:['Неверная почта или пароль.','Невірна пошта або пароль.','Wrong email or password.','Falsche E-Mail oder falsches Passwort.'],
+aExists:['Эта почта уже зарегистрирована. Нажмите «Войти».','Ця пошта вже зареєстрована. Натисніть «Увійти».','This email is already registered. Tap “Sign in”.','Diese E-Mail ist schon registriert. Tippe auf „Anmelden“.'],
+syncBig:['Данные занимают больше 500 КБ из 800 КБ лимита облака. Сделайте резервную копию и удалите старые операции.','Дані займають понад 500 КБ з 800 КБ ліміту хмари. Зробіть резервну копію та видаліть старі операції.','Data exceeds 500 KB of the 800 KB cloud limit. Export a backup and delete old transactions.','Die Daten überschreiten 500 KB des 800-KB-Cloud-Limits. Backup exportieren und alte Umsätze löschen.'],
 aNet:['Нет связи с интернетом.','Немає зв’язку з інтернетом.','No internet connection.','Keine Internetverbindung.'],
 aReset:['Письмо для сброса пароля отправлено.','Лист для скидання пароля надіслано.','Password reset email sent.','E-Mail zum Zurücksetzen gesendet.'],
 copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
@@ -385,9 +388,6 @@ let SYNC_CONFLICT=null,SYNC_RUNNING=false,PUSH_QUEUED=false,PENDING_EXPECTED_REM
 let firebaseToken='',firebaseTokenExpires=0,firebaseUid='';
 
 function getFirebaseConfig(){const a=getAuthStore();return a?{apiKey:FB_API_KEY,projectId:FB_PROJECT,refreshToken:a.refreshToken}:null}
-function validateFirebaseConfig(cfg){
-  return !!(cfg&&typeof cfg==='object'&&typeof cfg.apiKey==='string'&&cfg.apiKey.trim()&&typeof cfg.projectId==='string'&&/^[a-zA-Z0-9-]+$/.test(cfg.projectId)&&typeof cfg.refreshToken==='string'&&cfg.refreshToken.trim().length>20);
-}
 async function fetchTimed(url,options={},timeout=10000){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
   try{return await fetch(url,{...options,signal:controller.signal,cache:'no-store'});}
@@ -434,7 +434,6 @@ const FIRESTORE={
     return j;
   }
 };
-let ACTIVE_PROVIDER='firestore';
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.ru)[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 function updateSyncDot(){
   const dot=document.getElementById('syncDot'),txt=tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS);
@@ -450,12 +449,13 @@ function setConflict(remote){SYNC_CONFLICT={remote:remote||null};setSyncStatus('
 function applyRemote(remote){
   const parsed=JSON.parse(remote.payload);
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('invalid-cloud-data');
-  const previous=S,next=normalizeState(parsed);S=next;
+  const previous=S,next=normalizeState(parsed);next.cx=previous.cx||{};S=next;
   if(!saveLocal()){S=previous;throw new Error('local-storage-full')}
   lastCloudTs=Number(remote.updatedAt)||Date.now();lastLocalChangeTs=lastCloudTs;storeSyncTimestamps();
   if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
   SYNC_CONFLICT=null;render();
 }
+const cloudState=()=>{const o={...S};delete o.cx;return o};
 async function writeLocalToCloud(expectedRemote){
   const remote=await FIRESTORE.get(SYNC_KEY);
   if(expectedRemote!==undefined){
@@ -468,14 +468,14 @@ async function writeLocalToCloud(expectedRemote){
   }else if(!remote&&lastCloudTs>0){setConflict(null);return false;}
   const snapshotLocalTs=lastLocalChangeTs;
   const ts=Math.max(Date.now(),lastCloudTs+1,(remote&&remote.updatedAt||0)+1);
-  const payload=JSON.stringify(S);
-  if(new TextEncoder().encode(payload).length>800000)throw new Error('payload-too-large');
+  const payload=JSON.stringify(cloudState()),bytes=new TextEncoder().encode(payload).length;
+  if(bytes>800000)throw new Error('payload-too-large');
   await FIRESTORE.put(SYNC_KEY,{updatedAt:ts,payload},remote&&remote.updateTime||null,firebaseUid);
   const changedDuringUpload=lastLocalChangeTs>snapshotLocalTs;
   lastCloudTs=ts;
   lastLocalChangeTs=changedDuringUpload?Math.max(Date.now(),ts+1):ts;
   storeSyncTimestamps();
-  SYNC_CONFLICT=null;setSyncStatus('ok','sync_saved',{p:'firestore'});
+  SYNC_CONFLICT=null;if(bytes>5e5)setSyncStatus('ok','syncBig');else setSyncStatus('ok','sync_saved',{p:'firestore'});
   if(changedDuringUpload)PUSH_QUEUED=true;
   return true;
 }
@@ -535,7 +535,7 @@ const save=()=>{
 };
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
-const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
+const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>c===S.cur?a:a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
 const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
 const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
 const MCC={};[['food',[5411,5422,5441,5451,5462,5499]],['cafe',[5812,5813,5814]],['transport',[4111,4121,4131,4789,5541,5542,7523]],['comms',[4814,4899]],['health',[5912,8011,8021,8062,8099]],['fun',[5816,7832,7841,7993,7994]],['shop',[5311,5651,5691,5732,5942,5999]],['housing',[4900]]].forEach(([k,a])=>a.forEach(m=>MCC[m]='#'+k));
@@ -549,7 +549,7 @@ const n=m[0].replace(/[ ']/g,'').replace(/[.,]+$/,''),c=n.lastIndexOf(','),d=n.l
 if(c>-1&&d>-1)dec=c>d?',':'.';else if(c>-1||d>-1){const sp=c>-1?',':'.';if(n.split(sp).length-1===1&&!/^\d{1,3}[.,]\d{3}$/.test(n))dec=sp}
 const x=parseFloat(dec?n.replace(dec==='.'?/,/g:/\./g,'').replace(dec,'.'):n.replace(/[.,]/g,''));
 return !Number.isFinite(x)?null:neg?-Math.abs(x):x}
-function pn(v){if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/[\s\u00a0]/g,'').replace(',','.').replace(/[^\d.\-+]/g,''));return Number.isFinite(n)?n:null}
+function pn(v){const n=pnb(v);return Number.isFinite(n)?n:null}
 const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':/uah|грн|₴|грив/i.test(v)?'UAH':null;
 function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.split('\n')[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];const R=[];let w=[],c='',q=0;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
@@ -561,7 +561,7 @@ function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,ma
 for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
-const recOf=s=>Math.max(0,(s.inc-s.man)*(S.pct/100)/s.k);
+const recOf=s=>Math.max(0,Math.min((s.inc-s.man)*(S.pct/100),s.inc-s.exp)/s.k);
 function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
 const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
 return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
@@ -609,14 +609,15 @@ h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
+const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr('rNbu',{d:S.rdate}):'';return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${['USD','EUR'].map(c=>`<label>1 ${c} = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${S.rates[c]}"></label>`).join('')}<button data-a=nbu>${tr('updNbu')}</button>`)};
+const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`);
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
-let fbRaw='';try{fbRaw=localStorage.getItem('stashly_fb_cfg')||''}catch(e){}
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
 const au=getAuthStore();
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password value="${esc(AUTH_PW)}"></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
 return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
++ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
 +`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
@@ -701,9 +702,14 @@ async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.
 const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=[];
 for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pg.push(tc.items.filter(i=>typeof i.str==='string').map(tok).filter(i=>i.t))}
 let r=parseMono(pg,[]);if(!r.rows.length)r=parseGen(pg,[]);return r}
-function addTx(L,log,found,name){const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
+const RH_K='stashly_rh';let RH={};try{RH=JSON.parse(localStorage.getItem(RH_K)||'{}')||{}}catch(e){}
+async function nbuAt(c,d){const k=c+'|'+d;if(RH[k])return RH[k];try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json&valcode='+c+'&date='+d.replace(/-/g,''),{signal:ctl.signal})).json();clearTimeout(tm);const x=j&&j[0]&&+j[0].rate;if(x>0){RH[k]=x;return x}}catch(e){}return null}
+async function rhFill(L){const need=[...new Set(L.filter(x=>x.c&&x.c!=='UAH'&&CURRENCIES.includes(x.c)&&!RH[x.c+'|'+x.d]).map(x=>x.c+'|'+x.d))];
+for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(k=>{const[c,d]=k.split('|');return nbuAt(c,d)}));
+try{localStorage.setItem(RH_K,JSON.stringify(RH))}catch(e){}}
+async function addTx(L,log,found,name){await rhFill(L);const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
 for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
-S.tx.push({id:uid(),d:x.d,a:x.a,c:CURRENCIES.includes(x.c)?x.c:'UAH',fxRate:r(CURRENCIES.includes(x.c)?x.c:'UAH'),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
+S.tx.push({id:uid(),d:x.d,a:x.a,c:CURRENCIES.includes(x.c)?x.c:'UAH',fxRate:(c=>c==='UAH'?1:(RH[c+'|'+x.d]||r(c)))(CURRENCIES.includes(x.c)?x.c:'UAH'),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
 if(last)P=last.slice(0,7);MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60)};save()}
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
@@ -712,7 +718,7 @@ if(ok){S.rman=0;saveLocal();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpt
 catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
-if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60)};else addTx(r.rows,r.log,r.found,f.name);render();return}
+if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60)};else await addTx(r.rows,r.log,r.found,f.name);render();return}
 let rows;
 if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
@@ -721,19 +727,18 @@ const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x))),fp=(L,ex)=>{for
 PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i)};
 IMP={name:f.name,log:[]}}
 catch(e){IMP={name:f.name,err:tr('fErr',{e:e.message}),log:[]}}render()}
-function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
+async function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
 p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.h+i+2,x=w.map(String).join(' ').slice(0,80);
 if(!validDate(d)){log.push({k:'date',x,p:ln,u:'ln'});return}if(!Number.isFinite(a)||a===0){log.push({k:'amt',x,p:ln,u:'ln'});return}
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
-addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
+const nm=(IMP&&IMP.name)||'';PEND=null;IMP={name:nm,busy:1,log:[]};render();await addTx(L,log,found,nm);render()}
 async function idt(m,body){const r=await fetchTimed('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+encodeURIComponent(FB_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);return j}
-const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS|INVALID_PASSWORD|INVALID_LOGIN/.test(m)?tr('aCreds'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
-async function doSignIn(){
-if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;AUTH_PW=pw;
+const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS/.test(m)?tr('aExists'):/INVALID_PASSWORD|INVALID_LOGIN|EMAIL_NOT_FOUND/.test(m)?tr('aLogin'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
+async function doSignIn(mode){
+if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;AUTH_PW='';
 if(!em||!pw){AUTH_MSG=tr('aFill');render();return}
 AUTH_BUSY=1;AUTH_MSG=tr('sync_busy');render();
-try{const body={email:em,password:pw,returnSecureToken:true};let j;
-try{j=await idt('signInWithPassword',body)}catch(e){if(!/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/.test(e.message))throw e;j=await idt('signUp',body)}
+try{const body={email:em,password:pw,returnSecureToken:true};const j=await idt(mode==='up'?'signUp':'signInWithPassword',body);
 firebaseToken=j.idToken;firebaseUid=j.localId;firebaseTokenExpires=Date.now()+(+j.expiresIn||3600)*1000;
 localStorage.setItem('stashly_auth',JSON.stringify({email:j.email||em,refreshToken:j.refreshToken}));
 const ow=localStorage.getItem('stashly_owner');
@@ -743,7 +748,7 @@ SYNC_KEY=j.localId;localStorage.setItem('stashly_sync_key',SYNC_KEY);
 lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
 catch(e){AUTH_MSG=authMsg(e.message)}
 AUTH_BUSY=0;render()}
-async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW=$('#in_pw').value||'';if(!em){AUTH_MSG=tr('aFill');render();return}
+async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW='';if(!em){AUTH_MSG=tr('aFill');render();return}
 try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});AUTH_MSG=tr('aReset')}catch(e){AUTH_MSG=authMsg(e.message)}render()}
 function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();PEND=null;IMP=null;P=iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7)}
 async function doSignOut(){
@@ -759,16 +764,11 @@ wipeData();lastCloudTs=0;lastLocalChangeTs=0;
 SYNC_KEY=makeSyncKey();try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}
 SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
 setSyncStatus('idle','syncNoConfig');render()}
-A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='signout')SO_CONFIRM=0;if(a!=='signin'&&a!=='forgot')AUTH_MSG='';
-if(a==='copykey'){
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SYNC_KEY).catch(()=>{});
-  const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
-  MSG=tr('copied');render();return
-}
+A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='signout')SO_CONFIRM=0;if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
 if(a==='syncnow'){pullFromCloud();return}
 if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
 if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
-if(a==='signin'){doSignIn();return}
+if(a==='signin'||a==='signup'){doSignIn(a==='signup'?'up':'in');return}
 if(a==='forgot'){doForgot();return}
 if(a==='signout'){doSignOut();return}
 if(a==='expjson'){
@@ -820,13 +820,12 @@ if(a==='impjson'){
 if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
-else if(a==='wdate'){const w=S.wishes.find(w=>w.id===el.dataset.id);if(w&&el.value)w.d=el.value}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
 if(JSON.stringify(S)!==beforeState)save();render()});
 A.addEventListener('toggle',e=>{const d=e.target,k=d.dataset&&d.dataset.k;if(k)DO[k]=d.open},true);
 render();fetchRates();pullFromCloud(false);
-pollTimer=setInterval(()=>{if(document.visibilityState==='visible')pullFromCloud(false)},20000);
+pollTimer=setInterval(()=>{if(document.visibilityState==='visible')pullFromCloud(false)},60000);
 setInterval(()=>{if(document.visibilityState==='visible'&&cxNeeded())cxFetch()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch();if(document.visibilityState==='visible')pullFromCloud(false)});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
