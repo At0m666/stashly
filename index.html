@@ -53,6 +53,11 @@ button.pri,button.on{background:var(--ac);color:var(--ac-tx,#0c0d10);font-weight
 .seg button:first-child,.seg button:last-child{border-radius:12px}
 .tx{border-bottom:1px solid var(--bd)}
 .pb{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ac)}
+.pb.over i{background:var(--neg)}
+.lim-row{margin-top:8px;font-size:13px}.lim-h{display:flex;justify-content:space-between;gap:8px}
+.flt-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.flt-row input{flex:1 1 180px;min-width:0}.flt-row select{flex:0 1 auto}
+.warn-box{background:rgba(255,183,77,.12);border:1px solid rgba(255,183,77,.4);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.bal-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .wh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .w-sub{display:flex;gap:6px;align-items:center;margin-top:6px}
 .w-mini{padding:4px 9px;font-size:12px;border-radius:9px;background:var(--bd);color:var(--mu);border:0}
@@ -149,6 +154,18 @@ year:['Год','Рік','Year','Jahr'],
 inc:['Доходы','Доходи','Income','Einnahmen'],
 exp:['Расходы','Витрати','Expenses','Ausgaben'],
 diff:['Разница','Різниця','Difference','Differenz'],
+cardBal:['Баланс карты','Баланс картки','Card balance','Kartensaldo'],
+balDiff:['Расхождение с выпиской: {d}','Розбіжність із випискою: {d}','Statement diff: {d}','Auszug-Differenz: {d}'],
+reconcile:['Сверить баланс','Звірити баланс','Reconcile','Abgleichen'],
+balOffsetLbl:['Поправка баланса (UAH)','Поправка балансу (UAH)','Balance offset (UAH)','Saldo-Korrektur (UAH)'],
+stmtRange:['Диапазон: {a} — {b} · операций: {n}','Діапазон: {a} — {b} · операцій: {n}','Range: {a} — {b} · tx: {n}','Zeitraum: {a} — {b} · Umsätze: {n}'],
+impOverlap:['Внимание: диапазон файла ({a} — {b}) пересекается с уже загруженными данными.','Увага: діапазон файлу ({a} — {b}) перетинається з уже завантаженими даними.','Warning: file range ({a} — {b}) overlaps existing data.','Hinweis: Zeitraum ({a} — {b}) überschneidet bestehende Daten.'],
+impGap:['Внимание: между существующими данными и файлом есть разрыв в датах.','Увага: між наявними датами та файлом є розрив.','Warning: date gap between existing data and file.','Hinweis: Datumslücke zwischen Bestand und Datei.'],
+searchPh:['Поиск по описанию или MCC…','Пошук за описом або MCC…','Search description or MCC…','Suche nach Text oder MCC…'],
+fAll:['Все','Усі','All','Alle'],
+fCat:['Все категории','Усі категорії','All categories','Alle Kategorien'],
+limitLbl:['Лимит (UAH)','Ліміт (UAH)','Limit (UAH)','Limit (UAH)'],
+etaGoal:['Оценка срока по темпу откладывания: ~{m} мес.','Оцінка строку за темпом заощадження: ~{m} міс.','Est. time at current saving pace: ~{m} mo.','Geschätzte Dauer bei Sparrate: ~{m} Mon.'],
 byCat:['Траты по категориям','Витрати за категоріями','Spending by category','Ausgaben nach Kategorie'],
 noExp:['Расходов за этот период нет.','Витрат за цей період немає.','No expenses in this period.','Keine Ausgaben in diesem Zeitraum.'],
 save:['Откладывание','Заощадження','Savings','Sparen'],
@@ -180,14 +197,14 @@ type:['Тип','Тип','Type','Typ'],
 expense:['Расход','Витрата','Expense','Ausgabe'],
 amount:['Сумма','Сума','Amount','Betrag'],
 add:['Добавить','Додати','Add','Hinzufügen'],
-noOps:['За этот месяц операций нет. Загрузите выписку или добавьте операцию.','За цей місяць операцій немає. Завантажте виписку або додайте операцію.','No transactions this month. Upload a statement or add one.','Keine Umsätze in diesem Monat. Lade einen Auszug hoch oder füge einen Umsatz hinzu.'],
+noOps:['Операций по выбранным условиям нет.','Операцій за вибраними умовами немає.','No matching transactions.','Keine passenden Umsätze.'],
 rates:['Курсы к гривне','Курси до гривні','Rates to hryvnia','Kurse zur Hrywnja'],
 rNbu:['Курс НБУ на {d}.','Курс НБУ на {d}.','NBU rate as of {d}.','NBU-Kurs vom {d}.'],
 rMan:['Курсы введены вручную.','Курси введено вручну.','Rates entered manually.','Kurse manuell eingegeben.'],
 rEdit:['Можно изменить вручную.','Можна змінити вручну.','You can edit them.','Du kannst sie ändern.'],
 updNbu:['Обновить с НБУ','Оновити з НБУ','Update from NBU','Von NBU aktualisieren'],
 cats:['Категории','Категорії','Categories','Kategorien'],
-catHint:['Галочка — обязательные траты (учитываются в рекомендации). В поле — слова для автоматического определения категории, через запятую.','Позначка — обов’язкові витрати (враховуються в рекомендації). У полі — слова для автоматичного визначення категорії, через кому.','Checked = essential spending (used in the recommendation). The field holds keywords for auto-detecting the category, comma-separated.','Häkchen = Pflichtausgaben (zählen für die Empfehlung). Im Feld stehen Stichwörter zur automatischen Kategorisierung, durch Komma getrennt.'],
+catHint:['Галочка — обязательные траты. В поле — ключевые слова через запятую.','Позначка — обов’язкові витрати. У полі — ключові слова через кому.','Checked = essential. Keywords comma-separated.','Häkchen = Pflicht. Stichwörter durch Komma.'],
 mand:['обяз.','обов.','must','Pflicht'],
 newCat:['Новая категория','Нова категорія','New category','Neue Kategorie'],
 reapply:['Определить категории заново','Визначити категорії заново','Re-detect categories','Kategorien neu zuordnen'],
@@ -229,15 +246,15 @@ eGoal:['Укажите название, цену и дату.','Вкажіть 
 eDA:['Укажите дату и сумму.','Вкажіть дату та суму.','Enter a date and amount.','Datum und Betrag eingeben.'],
 tab_crypto:['Крипто','Крипто','Crypto','Krypto'],
 cxset:['Крипто на главном экране','Крипто на головному екрані','Crypto on the home screen','Krypto auf dem Startbildschirm'],
-cxHint:['Отметьте монеты для ленты на «Итогах». Пока ничего не отмечено, ленты нет.','Позначте монети для стрічки на «Підсумках». Поки нічого не позначено, стрічки немає.','Tick the coins for the strip on Summary. With nothing ticked, there is no strip.','Wähle die Coins für den Streifen in der Übersicht. Ohne Auswahl gibt es keinen Streifen.'],
+cxHint:['Отметьте монеты для ленты на «Итогах».','Позначте монети для стрічки на «Підсумках».','Tick coins for the strip on Summary.','Coins für den Streifen wählen.'],
 cxUpd:['Обновлено в {t}','Оновлено о {t}','Updated at {t}','Aktualisiert um {t}'],
 cxOff:['Нет связи. Данные от {t}','Немає зв’язку. Дані від {t}','Offline. Data from {t}','Keine Verbindung. Daten von {t}'],
 cxLoad:['Загружаем курсы…','Завантажуємо курси…','Loading rates…','Kurse werden geladen…'],
-cxFail:['Не удалось получить курсы. Нужен интернет.','Не вдалося отримати курси. Потрібен інтернет.','Could not fetch rates. Internet needed.','Kurse nicht abrufbar. Internet nötig.'],
+cxFail:['Не удалось получить курсы.','Не вдалося отримати курси.','Could not fetch rates.','Kurse nicht abrufbar.'],
 cxRefresh:['Обновить','Оновити','Refresh','Aktualisieren'],
-cxHi:['Макс. 24ч','Макс. 24г','24h high','24-Std.-Hoch'],
-cxLo:['Мин. 24ч','Мін. 24г','24h low','24-Std.-Tief'],
-cxNote:['Курсы Binance, обновление каждые 30 секунд. USDT считается как 1 USD, гривна и евро — по курсу НБУ.','Курси Binance, оновлення кожні 30 секунд. USDT вважається як 1 USD, гривня та євро — за курсом НБУ.','Binance rates, refreshed every 30 seconds. USDT is treated as 1 USD; hryvnia and euro use the NBU rate.','Binance-Kurse, alle 30 Sekunden aktualisiert. USDT gilt als 1 USD; Hrywnja und Euro nach NBU-Kurs.'],
+cxHi:['Макс. 24ч','Макс. 24г','24h high','24h-Hoch'],
+cxLo:['Мин. 24ч','Мін. 24г','24h low','24h-Tief'],
+cxNote:['Курсы Binance, обновление каждые 30 сек.','Курси Binance, оновлення кожні 30 сек.','Binance rates, every 30s.','Binance-Kurse, alle 30 Sek.'],
 choose:['Выбрать файл','Вибрати файл','Choose file','Datei wählen'],
 noFile:['Файл не выбран','Файл не вибрано','No file selected','Keine Datei ausgewählt'],
 impTitle:['Результат импорта','Результат імпорту','Import result','Importergebnis'],
@@ -250,70 +267,59 @@ pg:['стр.','стор.','page','Seite'],
 ln:['строка','рядок','row','Zeile'],
 rOk:['Курсы обновлены по данным НБУ.','Курси оновлено за даними НБУ.','Rates updated from NBU.','Kurse von der NBU aktualisiert.'],
 rEmpty:['НБУ не вернул курсы.','НБУ не повернув курси.','NBU returned no rates.','Die NBU hat keine Kurse geliefert.'],
-rFail:['Не удалось получить курсы НБУ. Нужен интернет. Остаётся прежний курс.','Не вдалося отримати курси НБУ. Потрібен інтернет. Лишається попередній курс.','Could not fetch NBU rates. Internet needed. Keeping the previous rate.','NBU-Kurse nicht abrufbar. Internet nötig. Der bisherige Kurs bleibt.'],
+rFail:['Не удалось получить курсы НБУ.','Не вдалося отримати курси НБУ.','Could not fetch NBU rates.','NBU-Kurse nicht abrufbar.'],
 fErr:['Не удалось прочитать файл: {e}','Не вдалося прочитати файл: {e}','Could not read the file: {e}','Datei konnte nicht gelesen werden: {e}'],
 ePdfM:['модуль PDF не загрузился','модуль PDF не завантажився','PDF module failed to load','PDF-Modul nicht geladen'],
 ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
-eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.'],
+eXls:['Библиотека Excel не загрузилась.','Бібліотека Excel не завантажилась.','Excel library failed to load.','Excel-Bibliothek nicht geladen.'],
 cloudTitle:['Облако и синхронизация','Хмара та синхронізація','Cloud & Sync','Cloud & Synchronisierung'],
-cloudDesc:['Войдите с одной почтой на всех устройствах, данные синхронизируются сами. Нет аккаунта — нажмите «Создать аккаунт».','Увійдіть з однією поштою на всіх пристроях, дані синхронізуються самі. Немає акаунта — натисніть «Створити акаунт».','Sign in with the same email on every device and your data syncs automatically. No account yet? Tap “Create account”.','Melde dich auf allen Geräten mit derselben E-Mail an, die Daten werden automatisch synchronisiert. Noch kein Konto? Tippe auf „Konto erstellen“.'],
+cloudDesc:['Войдите с одной почтой на всех устройствах.','Увійдіть з однією поштою на всіх пристроях.','Sign in with the same email on every device.','Auf allen Geräten mit derselben E-Mail anmelden.'],
 email:['Почта','Пошта','Email','E-Mail'],
 pass:['Пароль','Пароль','Password','Passwort'],
 signin:['Войти','Увійти','Sign in','Anmelden'],
 signup:['Создать аккаунт','Створити акаунт','Create account','Konto erstellen'],
 forgot:['Забыли пароль?','Забули пароль?','Forgot password?','Passwort vergessen?'],
 signout:['Выйти','Вийти','Sign out','Abmelden'],
-soWarn:['Не все изменения успели сохраниться в облако. Если выйти сейчас, они пропадут.','Не всі зміни встигли зберегтися в хмарі. Якщо вийти зараз, вони зникнуть.','Some changes are not saved to the cloud yet. Signing out now will discard them.','Nicht alle Änderungen sind in der Cloud gespeichert. Beim Abmelden gehen sie verloren.'],
+soWarn:['Не все изменения успели сохраниться в облако.','Не всі зміни встигли зберегтися в хмарі.','Some changes are not saved to the cloud yet.','Nicht alle Änderungen sind in der Cloud gespeichert.'],
 soGo:['Всё равно выйти','Все одно вийти','Sign out anyway','Trotzdem abmelden'],
-soHint:['При выходе данные с устройства удаляются, в облаке они остаются. Другая почта — другие данные.','Під час виходу дані з пристрою видаляються, у хмарі вони залишаються. Інша пошта — інші дані.','Signing out clears this device; your data stays in the cloud. Another email means separate data.','Beim Abmelden werden die Gerätedaten gelöscht, in der Cloud bleiben sie erhalten. Andere E-Mail bedeutet andere Daten.'],
+soHint:['При выходе данные с устройства удаляются, в облаке остаются.','Під час виходу дані з пристрою видаляються, у хмарі залишаються.','Signing out clears this device; cloud stays.','Beim Abmelden werden Gerätedaten gelöscht.'],
 signedAs:['Вы вошли как {e}','Ви увійшли як {e}','Signed in as {e}','Angemeldet als {e}'],
 aFill:['Введите почту и пароль.','Введіть пошту та пароль.','Enter email and password.','E-Mail und Passwort eingeben.'],
-aWeak:['Пароль слишком короткий (минимум 6 символов).','Пароль закороткий (мінімум 6 символів).','Password too short (min 6 characters).','Passwort zu kurz (mindestens 6 Zeichen).'],
-aEmail:['Неверный адрес почты.','Невірна адреса пошти.','Invalid email address.','Ungültige E-Mail-Adresse.'],
-aMany:['Слишком много попыток. Попробуйте позже.','Забагато спроб. Спробуйте пізніше.','Too many attempts. Try later.','Zu viele Versuche. Später erneut versuchen.'],
+aWeak:['Пароль слишком короткий (минимум 6 символов).','Пароль закороткий.','Password too short (min 6).','Passwort zu kurz.'],
+aEmail:['Неверный адрес почты.','Невірна адреса пошти.','Invalid email.','Ungültige E-Mail.'],
+aMany:['Слишком много попыток.','Забагато спроб.','Too many attempts.','Zu viele Versuche.'],
 aCreds:['Неверный пароль.','Невірний пароль.','Wrong password.','Falsches Passwort.'],
-aLogin:['Неверная почта или пароль.','Невірна пошта або пароль.','Wrong email or password.','Falsche E-Mail oder falsches Passwort.'],
-aExists:['Эта почта уже зарегистрирована. Нажмите «Войти».','Ця пошта вже зареєстрована. Натисніть «Увійти».','This email is already registered. Tap “Sign in”.','Diese E-Mail ist schon registriert. Tippe auf „Anmelden“.'],
-syncBig:['Данные занимают больше 500 КБ из 800 КБ лимита облака. Сделайте резервную копию и удалите старые операции.','Дані займають понад 500 КБ з 800 КБ ліміту хмари. Зробіть резервну копію та видаліть старі операції.','Data exceeds 500 KB of the 800 KB cloud limit. Export a backup and delete old transactions.','Die Daten überschreiten 500 KB des 800-KB-Cloud-Limits. Backup exportieren und alte Umsätze löschen.'],
-aNet:['Нет связи с интернетом.','Немає зв’язку з інтернетом.','No internet connection.','Keine Internetverbindung.'],
-aReset:['Письмо для сброса пароля отправлено.','Лист для скидання пароля надіслано.','Password reset email sent.','E-Mail zum Zurücksetzen gesendet.'],
-copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
-copied:['Код скопирован','Код скопійовано','Code copied','Code kopiert'],
-connectCode:['Подключить другое устройство','Підключити інший пристрій','Connect another device','Anderes Gerät verbinden'],
-codePh:['Вставьте код синхронизации','Вставте код синхронизації','Paste sync code','Sync-Code einfügen'],
-connect:['Подключить','Підключити','Connect','Verbinden'],
+aLogin:['Неверная почта или пароль.','Невірна пошта або пароль.','Wrong email or password.','Falsche E-Mail oder Passwort.'],
+aExists:['Эта почта уже зарегистрирована.','Ця пошта вже зареєстрована.','Email already registered.','E-Mail bereits registriert.'],
+syncBig:['Данные занимают больше 500 КБ из 800 КБ.','Дані займають понад 500 КБ з 800 КБ.','Data exceeds 500 KB of 800 KB.','Daten über 500 KB von 800 KB.'],
+aNet:['Нет связи с интернетом.','Немає зв’язку.','No internet connection.','Keine Verbindung.'],
+aReset:['Письмо для сброса пароля отправлено.','Лист надіслано.','Reset email sent.','Reset-E-Mail gesendet.'],
 syncNow:['Синхронизировать сейчас','Синхронізувати зараз','Sync now','Jetzt synchronisieren'],
-sync_init:['Локальное хранилище + облако','Локальне сховище + хмара','Local storage + cloud','Lokaler Speicher + Cloud'],
 sync_busy:['Синхронизация...','Синхронізація...','Syncing...','Synchronisierung...'],
 sync_ok:['Синхронизировано ({p})','Синхронізовано ({p})','Synced ({p})','Synchronisiert ({p})'],
 sync_saved:['Сохранено в облаке ({p})','Збережено в хмарі ({p})','Saved in cloud ({p})','In Cloud gespeichert ({p})'],
 sync_err:['Ошибка облака: {e}','Помилка хмари: {e}','Cloud error: {e}','Cloud-Fehler: {e}'],
-sync_connecting:['Подключаюсь к {k}...','Підключаюсь до {k}...','Connecting to {k}...','Verbinde mit {k}...'],
-sync_not_found:['В облаке пока нет данных. Добавьте операцию для первой синхронизации.','У хмарі поки немає даних. Додайте операцію для першої синхронізації.','There is no cloud data yet. Add an item to start syncing.','Noch keine Cloud-Daten vorhanden. Füge einen Eintrag hinzu, um die Synchronisierung zu starten.'],
+sync_not_found:['В облаке пока нет данных.','У хмарі поки немає даних.','No cloud data yet.','Noch keine Cloud-Daten.'],
 backupTitle:['Резервная копия (JSON)','Резервна копія (JSON)','Backup (JSON)','Backup (JSON)'],
 exportJson:['Скачать резервную копию','Завантажити резервну копію','Export backup','Backup exportieren'],
 importJson:['Восстановить из файла','Відновити з файлу','Import backup','Backup importieren'],
 backupOk:['Резервная копия восстановлена.','Резервну копію відновлено.','Backup restored.','Backup wiederhergestellt.'],
-backupErr:['Неверный файл резервной копии.','Невірний файл резервної копії.','Invalid backup file.','Ungültige Backup-Datei.'],
-fbCfgLabel:['Firebase config (JSON)','Firebase config (JSON)','Firebase config (JSON)','Firebase config (JSON)'],
-fbCfgPh:['{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":"...","projectId":"...","refreshToken":"..."}'],
-saveFbCfg:['Сохранить конфиг облака','Зберегти конфіг хмари','Save cloud config','Cloud-Konfig speichern'],
-fbCfgSaved:['Конфиг облака сохранён.','Конфіг хмари збережено.','Cloud config saved.','Cloud-Konfig gespeichert.'],
-fbCfgHelp:['Нужны apiKey, projectId и refreshToken Firebase Authentication. На всех устройствах должен быть один аккаунт Firebase.','Потрібні apiKey, projectId та refreshToken Firebase Authentication. На всіх пристроях має бути один акаунт Firebase.','Provide apiKey, projectId and a Firebase Authentication refreshToken. Use the same Firebase account on every device.','apiKey, projectId und ein Firebase-Authentication-refreshToken sind nötig. Auf allen Geräten dasselbe Firebase-Konto verwenden.'],
-syncNoConfig:['Войдите, чтобы включить синхронизацию.','Увійдіть, щоб увімкнути синхронізацію.','Sign in to enable sync.','Melde dich an, um die Synchronisierung zu aktivieren.'],
-syncConflict:['Обнаружены изменения на другом устройстве. Ничего не перезаписано.','Виявлено зміни на іншому пристрої. Нічого не перезаписано.','Changes from another device detected. Nothing was overwritten.','Änderungen auf einem anderen Gerät erkannt. Nichts wurde überschrieben.'],
-syncKeepLocal:['Оставить данные этого устройства','Залишити дані цього пристрою','Keep this device data','Daten dieses Geräts behalten'],
-syncUseCloud:['Заменить данными из облака','Замінити даними з хмари','Replace with cloud data','Durch Cloud-Daten ersetzen'],
-syncAuthError:['Сессия истекла. Выйдите и войдите заново.','Сесія закінчилась. Вийдіть і увійдіть заново.','Session expired. Sign out and sign in again.','Sitzung abgelaufen. Abmelden und neu anmelden.'],
-syncTooLarge:['Данные слишком большие для одного документа Firestore (лимит приложения — 800 КБ).','Дані завеликі для одного документа Firestore (ліміт застосунку — 800 КБ).','Data is too large for one Firestore document (app limit: 800 KB).','Daten sind für ein Firestore-Dokument zu groß (App-Limit: 800 KB).']};
+backupErr:['Неверный файл резервной копии.','Невірний файл резервної копиї.','Invalid backup file.','Ungültige Backup-Datei.'],
+syncNoConfig:['Войдите, чтобы включить синхронизацию.','Увійдіть для синхронізації.','Sign in to enable sync.','Anmelden für Sync.'],
+syncConflict:['Обнаружены изменения на другом устройстве.','Виявлено зміни на іншому пристрої.','Changes on another device detected.','Konflikt erkannt.'],
+syncKeepLocal:['Оставить данные этого устройства','Залишити локальні дані','Keep local','Lokal behalten'],
+syncUseCloud:['Заменить данными из облака','Замінити хмарними','Use cloud','Cloud nutzen'],
+syncAuthError:['Сессия истекла. Войдите заново.','Сесія закінчилась.','Session expired.','Sitzung abgelaufen.'],
+syncTooLarge:['Превышен лимит документа Firestore (800 КБ).','Перевищено ліміт 800 КБ.','Firestore limit exceeded (800 KB).','Limit 800 KB überschritten.']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k}))};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,balOffset:0,stmtAnchor:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
 const CURRENCIES=['UAH','USD','EUR'];
 const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
 const safeId=v=>/^[a-zA-Z0-9_-]{1,64}$/.test(String(v||''))?String(v):uid();
+const normDesc=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 function normalizeState(input){
   const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
   const out={...JSON.parse(JSON.stringify(DEF)),...src};
@@ -322,15 +328,21 @@ function normalizeState(input){
   out.cur=CURRENCIES.includes(out.cur)?out.cur:'UAH';
   out.pct=Number.isFinite(Number(out.pct))?Math.min(100,Math.max(0,Number(out.pct))):50;
   out.goal=out.goal==null?null:(Number.isFinite(Number(out.goal))&&Number(out.goal)>=0?Number(out.goal):null);
+  out.balOffset=Number.isFinite(Number(src.balOffset))?Math.max(-1e12,Math.min(1e12,Number(src.balOffset))):0;
+  const sa=src.stmtAnchor;
+  if(sa&&typeof sa==='object'&&Number.isFinite(Number(sa.balance))&&CURRENCIES.includes(sa.currency)&&validDate(sa.date)){
+    out.stmtAnchor={balance:Number(sa.balance),currency:sa.currency,date:sa.date,source:String(sa.source||'').slice(0,120)};
+  }else out.stmtAnchor=null;
   out.rates={USD:41.5,EUR:45,...(out.rates&&typeof out.rates==='object'?out.rates:{})};
   for(const c of ['USD','EUR'])if(!Number.isFinite(Number(out.rates[c]))||Number(out.rates[c])<=0)out.rates[c]=c==='USD'?41.5:45;else out.rates[c]=Number(out.rates[c]);
   const cats=Array.isArray(src.cats)&&src.cats.length?src.cats:JSON.parse(JSON.stringify(DEF.cats));
   out.cats=cats.filter(c=>c&&typeof c==='object').map(c=>{
     const key=typeof c.key==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(c.key)?c.key:null;
     const n=typeof c.n==='string'?c.n.trim().slice(0,60):'';
-    return { ...(key?{key}:{n:n||'Категория'}), m:c.m?1:0, k:typeof c.k==='string'?c.k.slice(0,1200):'' };
+    const lim=c.limit==null||c.limit===''?null:(Number.isFinite(Number(c.limit))&&Number(c.limit)>0?Number(c.limit):null);
+    return { ...(key?{key}:{n:n||'Категория'}), m:c.m?1:0, k:typeof c.k==='string'?c.k.slice(0,1200):'', limit:lim };
   });
-  if(!out.cats.some(c=>c.key==='other'))out.cats.push({key:'other',m:0,k:''});
+  if(!out.cats.some(c=>c.key==='other'))out.cats.push({key:'other',m:0,k:'',limit:null});
   const catIds=new Set(out.cats.map(c=>c.key?'#'+c.key:c.n));
   const usedTx=new Set();
   out.tx=(Array.isArray(src.tx)?src.tx:[]).filter(t=>t&&typeof t==='object').map(t=>{
@@ -443,7 +455,7 @@ function updateSyncDot(){
 function setSyncStatus(status,key,params={}){SYNC_STATUS=status;SYNC_MSG_KEY=key;SYNC_MSG_PARAMS=params;updateSyncDot()}
 function saveLocal(){try{localStorage.setItem('fin',JSON.stringify(S));return true}catch(e){return false}}
 function storeSyncTimestamps(){try{localStorage.setItem(cloudTsKey(SYNC_KEY),String(lastCloudTs));localStorage.setItem(localTsKey(SYNC_KEY),String(lastLocalChangeTs))}catch(e){}}
-function hasLocalData(){return !!((S.tx&&S.tx.length)||(S.wishes&&S.wishes.length)||S.goal!==null||JSON.stringify(S.cats)!==JSON.stringify(DEF.cats))}
+function hasLocalData(){return !!((S.tx&&S.tx.length)||(S.wishes&&S.wishes.length)||S.goal!==null||S.balOffset||S.stmtAnchor||JSON.stringify(S.cats)!==JSON.stringify(DEF.cats))}
 function localIsDirty(){return lastLocalChangeTs>lastCloudTs||(!lastCloudTs&&hasLocalData())}
 function setConflict(remote){SYNC_CONFLICT={remote:remote||null};setSyncStatus('err','syncConflict');render()}
 function applyRemote(remote){
@@ -455,7 +467,11 @@ function applyRemote(remote){
   if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
   SYNC_CONFLICT=null;render();
 }
-const cloudState=()=>{const o={...S};delete o.cx;return o};
+const cloudState=()=>({
+  tx:S.tx,wishes:S.wishes,rates:S.rates,rdate:S.rdate,rman:S.rman,
+  goal:S.goal,balOffset:S.balOffset,stmtAnchor:S.stmtAnchor,
+  theme:S.theme,cur:S.cur,cxc:S.cxc,lang:S.lang,v:2,pct:S.pct,cxs:S.cxs,cats:S.cats
+});
 async function writeLocalToCloud(expectedRemote){
   const remote=await FIRESTORE.get(SYNC_KEY);
   if(expectedRemote!==undefined){
@@ -538,8 +554,19 @@ const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>c===S.cur?a:a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
 const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
 const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
+function coverageRange(){
+  if(!S.tx.length)return{minDate:null,maxDate:null,count:0};
+  let minDate=S.tx[0].d,maxDate=S.tx[0].d;
+  for(const t of S.tx){if(t.d<minDate)minDate=t.d;if(t.d>maxDate)maxDate=t.d}
+  return{minDate,maxDate,count:S.tx.length};
+}
+function totalBalance(){
+  let sum=0;
+  for(const t of S.tx)sum+=conv(t.a,t.c,t);
+  return sum+(Number(S.balOffset)||0)/r(S.cur);
+}
 const MCC={};[['food',[5411,5422,5441,5451,5462,5499]],['cafe',[5812,5813,5814]],['transport',[4111,4121,4131,4789,5541,5542,7523]],['comms',[4814,4899]],['health',[5912,8011,8021,8062,8099]],['fun',[5816,7832,7841,7993,7994]],['shop',[5311,5651,5691,5732,5942,5999]],['housing',[4900]]].forEach(([k,a])=>a.forEach(m=>MCC[m]='#'+k));
-const guess=(t,a,m)=>{if(a>0)return'#inc';const l=t.toLowerCase();for(const c of S.cats)if(c.k.split(',').some(w=>(w=w.trim())&&l.includes(w)))return cid(c);const n=MCC[m];return n&&S.cats.some(c=>cid(c)===n)?n:'#other'};
+const guess=(t,a,m)=>{if(a>0)return'#inc';const l=normDesc(t);for(const c of S.cats)if(c.k.split(',').some(w=>(w=normDesc(w))&&l.includes(w)))return cid(c);const n=MCC[m];return n&&S.cats.some(c=>cid(c)===n)?n:'#other'};
 function pd(v){let out=null;if(v instanceof Date&&!isNaN(v)){const z=new Date(v.getTime()+432e5);out=iso(z.getFullYear(),z.getMonth()+1,z.getDate())}else{v=String(v);let m=v.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})(?!\d)/);if(m)out=iso(+m[3],+m[2],+m[1]);else{m=v.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)out=iso(+m[1],+m[2],+m[3]);else{m=v.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{2})(?!\d)/);if(m)out=iso(2000+ +m[3],+m[2],+m[1])}}}return validDate(out)?out:null}
 function pnb(v){if(typeof v==='number')return v;let s=String(v==null?'':v).replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-').trim();if(!s)return null;
 s=s.replace(/\b(?:EUR|USD|UAH|GBP|CHF|PLN)\b|[€$₴£]|грн\.?/gi,' ').trim();
@@ -555,6 +582,7 @@ function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.spl
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
 if(c||w.length){w.push(c);R.push(w)}return R.filter(x=>x.some(y=>String(y).trim()))}
 const now=new Date();let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
+let OPS_Q='',OPS_TYPE='all',OPS_CAT='all';
 const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0;const W_OPEN={};
 let P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7);
 function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,man=0;
@@ -564,7 +592,11 @@ return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
 const recOf=s=>Math.max(0,Math.min((s.inc-s.man)*(S.pct/100),s.inc-s.exp)/s.k);
 function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
 const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
-return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`}
+const limits=S.cats.filter(c=>c.limit>0).map(c=>{
+  const id=cid(c),spent=by[id]||0,limInCur=c.limit/r(S.cur),pct=Math.min(100,spent/limInCur*100),over=spent>limInCur;
+  return`<div class=lim-row><div class=lim-h><span class="${over?'neg':''}">${esc(CN(c))}</span><span class="${over?'neg':'mu'}">${fmt(spent)} / ${fmt(limInCur)}</span></div><div class="pb ${over?'over':''}" style="margin:4px 0"><i style="width:${pct}%"></i></div></div>`;
+}).join('');
+return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits}
 const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
 const cxCur=()=>S.cxc||S.cur,cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>V==='crypto'||(V==='sum'&&S.cxs.length>0);
 const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const mn=Math.min(...a),mx=Math.max(...a),sp=mx-mn||1;return`<svg class=spk width=64 height=26 viewBox="0 0 64 26"><polyline class="${up?'su':'sd'}" points="${a.map((v,i)=>(i/(a.length-1)*64).toFixed(1)+','+(25-(v-mn)/sp*23).toFixed(1)).join(' ')}"/></svg>`};
@@ -581,9 +613,21 @@ d.USDT={p:1,ch:0,hi:1,lo:1};S.cx.d=d;S.cx.t=Date.now();CX_ERR=0;saveLocal();refr
 if(!S.cx.st||Date.now()-S.cx.st>6e5){await cxSpark();saveLocal()}}
 catch(e){CX_ERR=1}CX_BUSY=0;refreshCxDom()}
 function vCrypto(){const c=cxCur();return`<div class=bar><span class=seg>${['USD','EUR','UAH'].map(k=>`<button data-a=cxcur data-v=${k} class="${c===k?'on':''}">${k}</button>`).join('')}</span><button data-a=cxref>↻ ${tr('cxRefresh')}</button></div><p class=mu id=cxt>${esc(cxStatus())}</p><div id=cxl>${cxList()}</div><p class=mu>${tr('cxNote')}</p>`}
+function checkRangeOverlap(minD,maxD){
+  const cov=coverageRange();
+  if(!cov.count||!minD||!maxD)return[];
+  const w=[];
+  if(minD<=cov.maxDate&&maxD>=cov.minDate)w.push(tr('impOverlap',{a:cov.minDate,b:cov.maxDate}));
+  const gapDays=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+  if(minD>cov.maxDate&&gapDays(cov.maxDate,minD)>31)w.push(tr('impGap'));
+  if(maxD<cov.minDate&&gapDays(maxD,cov.minDate)>31)w.push(tr('impGap'));
+  return w;
+}
 function impCard(){if(!IMP||(!IMP.busy&&!IMP.err&&IMP.found==null))return'';let b=`<div class=card><b>${tr('impTitle')}</b>`;
 if(IMP.busy)b+=`<p class=mu>${tr('impBusy')}</p>`;else{if(IMP.err)b+=`<p class=neg>${esc(IMP.err)}</p>`;
 if(IMP.found!=null)b+=`<p class=sel>${tr('impSum',{f:IMP.found,a:IMP.added,d:IMP.dup,e:IMP.bad})}</p>`;
+if(IMP.minDate&&IMP.maxDate)b+=`<p class=mu>${esc(tr('stmtRange',{a:IMP.minDate,b:IMP.maxDate,n:IMP.found||0}))}</p>`;
+if(IMP.warns&&IMP.warns.length)b+=IMP.warns.map(x=>`<div class=warn-box>${esc(x)}</div>`).join('');
 if(IMP.log.length)b+=`<details data-k=implog ${DO.implog?'open':''}><summary>${tr('impLog')} (${IMP.log.length})</summary><div class="mu diag sel">${IMP.log.map(x=>`<div>${esc(tr('rs_'+x.k))} (${tr(x.u||'ln')} ${x.p}): ${esc(x.x)}</div>`).join('')}</div></details>`}
 return b+'</div>'}
 const mname=m=>{const t=new Intl.DateTimeFormat(loc(),{month:'long'}).format(new Date(2000,m-1,1));return t[0].toUpperCase()+t.slice(1)};
@@ -594,20 +638,42 @@ const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFull
 const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
-function vSum(){const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-let h=`<div id=cxr class=cxr>${cxRibbon()}</div><div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`;
-h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
-h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
-if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
-return h}
-const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
+function vSum(){
+  const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
+  const bal=totalBalance(),cov=coverageRange();
+  let recBlock='';
+  if(S.stmtAnchor){
+    const anchorInCur=conv(S.stmtAnchor.balance,S.stmtAnchor.currency);
+    const diff=bal-anchorInCur;
+    if(Math.abs(diff)>=0.01){
+      recBlock=`<div class=warn-box>${esc(tr('balDiff',{d:(diff>0?'+':'')+fmt(diff)}))} <button data-a=reconcile style="margin-left:6px;padding:4px 10px;min-height:32px">${tr('reconcile')}</button></div>`;
+    }
+  }
+  let h=`<div id=cxr class=cxr>${cxRibbon()}</div>`;
+  h+=`<div class=card><div class=bal-top><span class=mu>${tr('cardBal')}</span><span class=mu>${cov.count?esc(tr('stmtRange',{a:cov.minDate,b:cov.maxDate,n:cov.count})):tr('noData')}</span></div><div class="big ${bal>=0?'pos':'neg'}">${fmt(bal)}</div>${recBlock}</div>`;
+  h+=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`;
+  h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
+  h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
+  if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
+  return h;
+}
+const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)}${t.m?' · MCC '+esc(t.m):''} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
 h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
 h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
-const L=S.tx.filter(t=>t.d.startsWith(P)).sort((a,b)=>b.d.localeCompare(a.d));
+const q=normDesc(OPS_Q);
+const L=S.tx.filter(t=>{
+  if(!t.d.startsWith(P))return false;
+  if(OPS_TYPE==='exp'&&t.a>=0)return false;
+  if(OPS_TYPE==='inc'&&t.a<=0)return false;
+  if(OPS_CAT!=='all'&&t.cat!==OPS_CAT)return false;
+  if(q&&!normDesc(t.t).includes(q)&&!String(t.m||'').toLowerCase().includes(q))return false;
+  return true;
+}).sort((a,b)=>b.d.localeCompare(a.d));
+h+=`<div class=flt-row><input type=search data-a=opsq value="${esc(OPS_Q)}" placeholder="${esc(tr('searchPh'))}"><select data-a=opstype><option value=all ${OPS_TYPE==='all'?'selected':''}>${tr('fAll')}</option><option value=exp ${OPS_TYPE==='exp'?'selected':''}>${tr('expense')}</option><option value=inc ${OPS_TYPE==='inc'?'selected':''}>${tr('income1')}</option></select><select data-a=opscat><option value=all ${OPS_CAT==='all'?'selected':''}>${tr('fCat')}</option>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${OPS_CAT===cid(c)?'selected':''}>${esc(CN(c))}</option>`).join('')}</select></div>`;
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
 const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr('rNbu',{d:S.rdate}):'';return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${['USD','EUR'].map(c=>`<label>1 ${c} = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${S.rates[c]}"></label>`).join('')}<button data-a=nbu>${tr('updNbu')}</button>`)};
 const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`);
@@ -616,17 +682,21 @@ const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}
 const au=getAuthStore();
 const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
-return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
+const balCard=`<div class=card><label>${tr('balOffsetLbl')}<input type=number inputmode=decimal data-a=baloff value="${Number(S.balOffset)||0}"></label></div>`;
+return cloudCard+backupCard+balCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
++ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit||''}" placeholder="${esc(tr('limitLbl'))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
 +`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
+const recMonth=recOf(stats());
 const card=w=>{const left=Math.max(0,w.p-w.s),[y,m,dd]=w.d.split('-').map(Number),days=Math.round((new Date(y,m-1,dd)-td)/864e5),pct=Math.min(100,w.s/w.p*100);let st;
 if(left<=0)st=`<p class=pos><b>${tr('done')}</b></p>`;
 else if(days<=0)st=`<p class=neg><b>${tr('over')}</b> ${tr('overT',{a:fc(left,w.c)})}</p>`;
 else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>${tr('left',{a:fc(left,w.c),d:days})}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>${tr('perDay')}</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>${tr('perWeek')}</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
-return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id="${esc(w.id)}">✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}<div class=bar><input type=number inputmode=decimal id="w_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id="${esc(w.id)}">${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id="${esc(w.id)}">${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id="ws_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id="${esc(w.id)}">${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
+let eta='';
+if(left>0&&recMonth>0){const leftCur=conv(left,w.c);const mo=Math.max(1,Math.ceil(leftCur/recMonth));eta=`<p class=mu>${esc(tr('etaGoal',{m:mo}))}</p>`;}
+return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id="${esc(w.id)}">✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}${eta}<div class=bar><input type=number inputmode=decimal id="w_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id="${esc(w.id)}">${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id="${esc(w.id)}">${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id="ws_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id="${esc(w.id)}">${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
 const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
 return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
 const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:perCtl()}</div>`;
@@ -668,7 +738,8 @@ const fixTxt=s=>s.replace(/(\p{L})\s*([’'ʼ`´])\s*(?=\p{L})/gu,'$1$2').replac
 function lineStr(a){a.sort((p,q)=>p.x-q.x);let o='',p=null;for(const i of a){if(!i.t){if(o&&!/\s$/.test(o))o+=' ';p=null;continue}
 if(p&&o&&!/\s$/.test(o)&&!/^\s/.test(i.s)&&i.x-(p.x+p.w)>Math.max(1,i.h*.18))o+=' ';o+=i.s;p=i}return o}
 function toLines(it){const ls=[];for(const i of it.slice().sort((a,b)=>b.y-a.y||a.x-b.x)){const l=ls.find(l=>Math.abs(l.y-i.y)<Math.max(1.5,i.h*.35));if(l)l.a.push(i);else ls.push({y:i.y,a:[i]})}return ls.map(l=>({y:l.y,t:fixTxt(lineStr(l.a))}))}
-function parseMono(pg,log){const out=[];let cur='UAH',found=0;const AM=/^[+-]?\d{1,3}(?: \d{3})*,\d{2}$|^[+-]?\d+,\d{2}$/;
+const BAL_RE=/остаток|залишок|balance|saldo|kontostand/i;
+function parseMono(pg,log){const out=[];let cur='UAH',found=0,stmtBalance=null,stmtDate=null;const AM=/^[+-]?\d{1,3}(?: \d{3})*,\d{2}$|^[+-]?\d+,\d{2}$/;
 pg.forEach((it,pi)=>{const hm=it.map(i=>i.t).join(' ').match(/карти\s*\(([A-Z]{3})\)/);if(hm)cur=hm[1];const an=[];
 for(const i of it){const m=i.t.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}:\d{2}))?$/);if(!m)continue;
 const tm=m[4]?i:it.find(j=>/^\d{2}:\d{2}$/.test(j.t)&&Math.abs(j.x-i.x)<40&&i.y-j.y>0&&i.y-j.y<25);
@@ -680,15 +751,49 @@ if(!am.length){if(!a.dt){found++;log.push({k:'amt',x:a.d,p:pi+1,u:'pg'})}return}
 found++;const v=pnb(am[0].t);if(!v){log.push({k:'amt',x:a.d,p:pi+1,u:'pg'});return}
 const mc=row.filter(i=>/^\d{4}$/.test(i.t)&&i.x<am[0].x).sort((u,v)=>u.x-v.x)[0],used=new Set(am);if(mc)used.add(mc);
 const t=toLines(row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.t)&&i.t!=='-')).map(l=>l.t).join(' ').trim();
-out.push({d:a.d,a:v,c:cur,t,m:mc?mc.t:''})})});
-return{rows:out,log,found}}
+out.push({d:a.d,a:v,c:cur,t,m:mc?mc.t:''});
+if(am.length>1){const bv=pnb(am[am.length-1].t);if(Number.isFinite(bv)){stmtBalance=bv;stmtDate=a.d;}}})});
+return{rows:out,log,found,stmtBalance:stmtBalance!=null?{balance:stmtBalance,currency:cur,date:stmtDate||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:'monobank'}:null}}
 function ld(t,cy){let m=t.match(/^(\d{4})-(\d{2})-(\d{2})(?!\d)\s*/);if(m&&+m[2]<13&&+m[3]<32)return{d:iso(+m[1],+m[2],+m[3]),r:t.slice(m[0].length)};
 m=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?\.?(?![\d,])\s*/);if(!m||!+m[1]||+m[1]>31||!+m[2]||+m[2]>12)return null;
 return{d:iso(m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):+cy,+m[2],+m[1]),r:t.slice(m[0].length)}}
-function parseGen(pg,log){const L=[];pg.forEach((it,pi)=>toLines(it).forEach(l=>L.push({t:l.t,p:pi+1})));
+function parseGen(pg,log){
+const L=[];pg.forEach((it,pi)=>toLines(it).forEach(l=>L.push({t:l.t,p:pi+1})));
 const all=L.map(l=>l.t).join('\n'),cy=(all.match(/\b\d{1,2}\.\d{1,2}\.(20\d{2})\b/)||[])[1]||String(now.getFullYear()),
-n=re=>(all.match(re)||[]).length,ce=n(/EUR|€/g),cu=n(/USD|\$/g),ch=n(/UAH|₴|грн/gi),cc=Math.max(ce,cu,ch)?(ce>=cu&&ce>=ch?'EUR':cu>=ch?'USD':'UAH'):S.cur,
-AE=/(?:^|\s)((?:[+\-−–]\s?)?\(?\d{1,3}(?:[.,' ]\d{3})*[.,]\d{2}\)?(?:\s?[+\-−–])?|(?:[+\-−–]\s?)?\(?\d+[.,]\d{2}\)?(?:\s?[+\-−–])?)(?:\s?(?:EUR|USD|UAH|€|\$|₴|грн\.?|CR|DR|[SH]))?\s*$/i,
+n=re=>(all.match(re)||[]).length,ce=n(/EUR|€/g),cu=n(/USD|\$/g),ch=n(/UAH|₴|грн/gi),cc=Math.max(ce,cu,ch)?(ce>=cu&&ce>=ch?'EUR':cu>=ch?'USD':'UAH'):S.cur;
+let stmtBalance=null,stmtDate=null;
+for(let i=L.length-1;i>=0;i--){
+  const line=L[i].t;
+  if(BAL_RE.test(line)){
+    const vals=[...line.matchAll(/[+\-−–]?\s*(?:\d{1,3}(?:[.,' ]\d{3})*|\d+)[,.]\d{2}/g)].map(m=>pnb(m[0])).filter(Number.isFinite);
+    if(vals.length){stmtBalance=vals[vals.length-1];const dm=pd(line);if(dm)stmtDate=dm;break;}
+  }
+}
+const tableRows=[],yearText=L.map(l=>l.t).join('\n'),defaultYear=+(yearText.match(/\b(20\d{2})\b/)||[])[1]||now.getFullYear();
+const moneyRe=/[+\-−–]?\s*(?:\d{1,3}(?:[.\s'’]\d{3})+|\d+)[,.]\d{2}\s*(?:EUR|USD|UAH|GBP|CHF|PLN|€|\$|₴|£)?/gi;
+for(const line of L){
+ const dm=line.t.match(/^\s*(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})\b\s*/);
+ if(!dm)continue;
+ const day=+dm[1],month=+dm[2],yr=dm[3].length===2?2000+ +dm[3]:+dm[3];
+ if(day<1||day>31||month<1||month>12)continue;
+ const rest=line.t.slice(dm[0].length),matches=[...rest.matchAll(moneyRe)];
+ if(!matches.length)continue;
+ const first=matches[0],raw=first[0].trim(),amount=pnb(raw);
+ if(!Number.isFinite(amount)||amount===0)continue;
+ const description=rest.slice(0,first.index).replace(/[|;•]+$/,'').trim();
+ if(!description||/^(betrag|saldo|kontostand|balance|summe|gesamt)$/i.test(description))continue;
+ const cm=raw.match(/EUR|USD|UAH|GBP|CHF|PLN|€|\$|₴|£/i);
+ const currency=cm?({'€':'EUR','$':'USD','₴':'UAH','£':'GBP'}[cm[0]]||cm[0].toUpperCase()):null;
+ const dIso=iso(yr||defaultYear,month,day);
+ tableRows.push({d:dIso,a:amount,c:currency||null,t:description.slice(0,300),m:''});
+ if(matches.length>1){const bv=pnb(matches[matches.length-1][0]);if(Number.isFinite(bv)){stmtBalance=bv;stmtDate=dIso;}}
+}
+const stmtAnchor=stmtBalance!=null?{balance:stmtBalance,currency:cc,date:stmtDate||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:'pdf'}:null;
+if(tableRows.length){
+ const seen=new Set(),unique=tableRows.filter(x=>{const k=x.d+'|'+x.a+'|'+normDesc(x.t);if(seen.has(k))return false;seen.add(k);return true});
+ return {rows:unique,log,found:unique.length,stmtBalance:stmtAnchor};
+}
+const AE=/(?:^|\s)((?:[+\-−–]\s?)?\(?\d{1,3}(?:[.,' ]\d{3})*[.,]\d{2}\)?(?:\s?[+\-−–])?|(?:[+\-−–]\s?)?\(?\d+[.,]\d{2}\)?(?:\s?[+\-−–])?)(?:\s?(?:EUR|USD|UAH|€|\$|₴|грн\.?|CR|DR|[SH]))?\s*$/i,
 BAL=/kontostand|saldo|[üu]bertrag|balance|остаток|залишок|zwischensumme|gesamtumsatz|\bsumme\b/i,STOP=/^(seite|page|sparkasse|iban|bic|blz|buchungstag|erl[aä]uterungen|betrag|datum|date|beschreibung)\b/i;
 const out=[];let cur=null,found=0;
 const push=()=>{if(!cur)return;found++;if(cur.a==null||cur.a===0)log.push({k:'amt',x:cur.t.trim().slice(0,80)||cur.d,p:cur.p,u:'pg'});else out.push({d:cur.d,a:cur.a,c:cc,t:cur.t.replace(/\s{2,}/g,' ').trim().slice(0,160),m:''});cur=null};
@@ -697,7 +802,7 @@ if(dd){if(BAL.test(dd.r)){push();continue}push();let r=dd.r;const d2=ld(r,cy);if
 if(!cur)continue;if(BAL.test(t)||STOP.test(t)){push();continue}
 if(cur.a==null){const m=t.match(AE);if(m){cur.a=pnb(m[0]);cur.t+=' '+t.slice(0,m.index);continue}}
 cur.t+=' '+t}
-push();return{rows:out,log,found}}
+push();return{rows:out,log,found,stmtBalance:stmtAnchor}}
 async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
 const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=[];
 for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pg.push(tc.items.filter(i=>typeof i.str==='string').map(tok).filter(i=>i.t))}
@@ -707,10 +812,23 @@ async function nbuAt(c,d){const k=c+'|'+d;if(RH[k])return RH[k];try{const ctl=ne
 async function rhFill(L){const need=[...new Set(L.filter(x=>x.c&&x.c!=='UAH'&&CURRENCIES.includes(x.c)&&!RH[x.c+'|'+x.d]).map(x=>x.c+'|'+x.d))];
 for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(k=>{const[c,d]=k.split('|');return nbuAt(c,d)}));
 try{localStorage.setItem(RH_K,JSON.stringify(RH))}catch(e){}}
-async function addTx(L,log,found,name){await rhFill(L);const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+t.t;ex[k]=(ex[k]||0)+1});const seen={};let add=0,skip=0,last='';
-for(const x of L){const k=x.d+'|'+x.a+'|'+x.c+'|'+x.t;seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
-S.tx.push({id:uid(),d:x.d,a:x.a,c:CURRENCIES.includes(x.c)?x.c:'UAH',fxRate:(c=>c==='UAH'?1:(RH[c+'|'+x.d]||r(c)))(CURRENCIES.includes(x.c)?x.c:'UAH'),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});add++;if(x.d>last)last=x.d}
-if(last)P=last.slice(0,7);MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60)};save()}
+async function addTx(L,log,found,name,stmtBalance){
+  await rhFill(L);
+  const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+normDesc(t.t);ex[k]=(ex[k]||0)+1});
+  const seen={};let add=0,skip=0,last='',minD='',maxD='';
+  for(const x of L){
+    if(!minD||x.d<minD)minD=x.d;if(!maxD||x.d>maxD)maxD=x.d;
+    const k=x.d+'|'+x.a+'|'+x.c+'|'+normDesc(x.t);seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
+    const cur=CURRENCIES.includes(x.c)?x.c:'UAH';
+    S.tx.push({id:uid(),d:x.d,a:x.a,c:cur,fxRate:cur==='UAH'?1:(RH[cur+'|'+x.d]||r(cur)),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});
+    add++;if(x.d>last)last=x.d;
+  }
+  if(last)P=last.slice(0,7);
+  if(stmtBalance&&Number.isFinite(stmtBalance.balance))S.stmtAnchor={...stmtBalance,source:name||stmtBalance.source||'statement'};
+  const warns=checkRangeOverlap(minD,maxD);
+  MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60),minDate:minD||null,maxDate:maxD||null,stmtBalance:stmtBalance||null,warns};
+  save();
+}
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
 let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
@@ -718,20 +836,29 @@ if(ok){S.rman=0;saveLocal();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpt
 catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
-if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60)};else await addTx(r.rows,r.log,r.found,f.name);render();return}
+if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
+else await addTx(r.rows,r.log,r.found,f.name,r.stmtBalance);render();return}
 let rows;
 if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
+let stmtBalance=null;
+for(let i=rows.length-1;i>=Math.max(0,rows.length-8);i--){
+  const line=rows[i].join(' ');
+  if(BAL_RE.test(line)){
+    const nums=rows[i].map(pnb).filter(Number.isFinite);
+    if(nums.length){stmtBalance={balance:nums[nums.length-1],currency:pc(line)||S.cur,date:pd(line)||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:f.name};break;}
+  }
+}
 let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date|datum|buchungstag/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
 const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x))),fp=(L,ex)=>{for(const re of L){const i=f1(re,ex);if(i>=0)return i}return-1};
-PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i)};
-IMP={name:f.name,log:[]}}
+PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i),stmtBalance};
+IMP={name:f.name,log:[],stmtBalance}}
 catch(e){IMP={name:f.name,err:tr('fErr',{e:e.message}),log:[]}}render()}
 async function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
 p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.h+i+2,x=w.map(String).join(' ').slice(0,80);
 if(!validDate(d)){log.push({k:'date',x,p:ln,u:'ln'});return}if(!Number.isFinite(a)||a===0){log.push({k:'amt',x,p:ln,u:'ln'});return}
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
-const nm=(IMP&&IMP.name)||'';PEND=null;IMP={name:nm,busy:1,log:[]};render();await addTx(L,log,found,nm);render()}
+const nm=(IMP&&IMP.name)||'',sb=p.stmtBalance||null;PEND=null;IMP={name:nm,busy:1,log:[],stmtBalance:sb};render();await addTx(L,log,found,nm,sb);render()}
 async function idt(m,body){const r=await fetchTimed('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+encodeURIComponent(FB_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);return j}
 const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS/.test(m)?tr('aExists'):/INVALID_PASSWORD|INVALID_LOGIN|EMAIL_NOT_FOUND/.test(m)?tr('aLogin'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
 async function doSignIn(mode){
@@ -771,6 +898,11 @@ if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(S
 if(a==='signin'||a==='signup'){doSignIn(a==='signup'?'up':'in');return}
 if(a==='forgot'){doForgot();return}
 if(a==='signout'){doSignOut();return}
+if(a==='reconcile'&&S.stmtAnchor){
+  const diffCur=conv(S.stmtAnchor.balance,S.stmtAnchor.currency)-totalBalance();
+  S.balOffset=(Number(S.balOffset)||0)+diffCur*r(S.cur);
+  save();render();return;
+}
 if(a==='expjson'){
   const blob=new Blob([JSON.stringify({syncKey:SYNC_KEY,data:S},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),aEl=document.createElement('a');
@@ -786,7 +918,7 @@ if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const 
 if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
-else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:''})}
+else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null})}
 else if(a==='recgoal')S.goal=recOf(stats())*r(S.cur);
 else if(a==='applycats')S.tx.forEach(t=>{if(t.a<0)t.cat=guess(t.t,t.a,t.m)});
 else if(a==='clear'){if(CLR){S.tx=[];CLR=0}else CLR=1}
@@ -801,6 +933,7 @@ else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$(
 else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
 if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=d.slice(0,7)}}
 if(JSON.stringify(S)!==beforeState)save();render()});
+A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;render();}});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='impjson'){
@@ -817,7 +950,11 @@ if(a==='impjson'){
   }).catch(()=>{MSG=tr('backupErr');render()});
   return
 }
-if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
+if(a==='opstype'){OPS_TYPE=el.value;render();return}
+if(a==='opscat'){OPS_CAT=el.value;render();return}
+if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n))}
+else if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n:null}
+else if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
