@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><title>Stashly</title>
+<html lang="ru" data-theme="purple"><head><meta charset="utf-8"><title>Stashly</title>
 <meta name="claude:search" content="Личный учёт доходов и трат, цели-хотелки с расчётом сколько откладывать в день и в неделю: загрузка выписки банка из CSV или Excel, категории трат, итоги за месяц и за год, рекомендуемая сумма откладывания. Валюты гривна, доллар, евро. Две тёмные темы: Obsidian и Amethyst. Похоже на бюджет-трекер.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#140c25"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -198,11 +198,20 @@ expense:['Расход','Витрата','Expense','Ausgabe'],
 amount:['Сумма','Сума','Amount','Betrag'],
 add:['Добавить','Додати','Add','Hinzufügen'],
 noOps:['Операций по выбранным условиям нет.','Операцій за вибраними умовами немає.','No matching transactions.','Keine passenden Umsätze.'],
-rates:['Курсы к гривне','Курси до гривні','Rates to hryvnia','Kurse zur Hrywnja'],
-rNbu:['Курс НБУ на {d}.','Курс НБУ на {d}.','NBU rate as of {d}.','NBU-Kurs vom {d}.'],
+cur_USD:['доллар США','долар США','US dollar','US-Dollar'],
+cur_EUR:['евро','євро','Euro','Euro'],
+cur_GBP:['фунт стерлингов','фунт стерлінгів','British pound','Britisches Pfund'],
+cur_PLN:['польский злотый','польський злотий','Polish złoty','Polnischer Złoty'],
+cur_CHF:['швейцарский франк','швейцарський франк','Swiss franc','Schweizer Franken'],
+cur_CAD:['канадский доллар','канадський долар','Canadian dollar','Kanadischer Dollar'],
+cur_JPY:['японская иена','японська єна','Japanese yen','Japanischer Yen'],
+cur_UAH:['гривна','гривня','Ukrainian hryvnia','Ukrainische Hrywnja'],
+rates:['Курсы валют','Курси валют','Exchange rates','Wechselkurse'],
+rNbu:['Курсы НБУ на {d}.','Курси НБУ на {d}.','NBU rates as of {d}.','NBU-Kurse vom {d}.'],
+rManualLbl:['Изменить вручную (к UAH)','Змінити вручну (до UAH)','Edit manually (vs UAH)','Manuell ändern (zu UAH)'],
 rMan:['Курсы введены вручную.','Курси введено вручну.','Rates entered manually.','Kurse manuell eingegeben.'],
 rEdit:['Можно изменить вручную.','Можна змінити вручну.','You can edit them.','Du kannst sie ändern.'],
-updNbu:['Обновить с НБУ','Оновити з НБУ','Update from NBU','Von NBU aktualisieren'],
+updNbu:['Обновить курсы','Оновити курси','Refresh rates','Kurse aktualisieren'],
 cats:['Категории','Категорії','Categories','Kategorien'],
 catHint:['Галочка — обязательные траты. В поле — ключевые слова через запятую.','Позначка — обов’язкові витрати. У полі — ключові слова через кому.','Checked = essential. Keywords comma-separated.','Häkchen = Pflicht. Stichwörter durch Komma.'],
 mand:['обяз.','обов.','must','Pflicht'],
@@ -315,8 +324,12 @@ const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,balOffset:0,stmtAnchor:null,theme:'dark',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27},goal:null,balOffset:0,stmtAnchor:null,theme:'purple',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
 const CURRENCIES=['UAH','USD','EUR'];
+const RATE_LIST=['USD','EUR','GBP','PLN','CHF','CAD','JPY','UAH'];
+const FX_DEF={USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27};
+const FX_SYM={UAH:'₴',USD:'$',EUR:'€',GBP:'£',PLN:'zł',CHF:'Fr',CAD:'C$',JPY:'¥'};
+let R_BASE=null;
 const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
 const safeId=v=>/^[a-zA-Z0-9_-]{1,64}$/.test(String(v||''))?String(v):uid();
 const normDesc=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -324,7 +337,7 @@ function normalizeState(input){
   const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
   const out={...JSON.parse(JSON.stringify(DEF)),...src};
   out.lang=LG.includes(out.lang)?out.lang:'ru';
-  out.theme=['dark','purple','light'].includes(out.theme)?out.theme:'dark';
+  out.theme=['dark','purple','light'].includes(out.theme)?out.theme:'purple';
   out.cur=CURRENCIES.includes(out.cur)?out.cur:'UAH';
   out.pct=Number.isFinite(Number(out.pct))?Math.min(100,Math.max(0,Number(out.pct))):50;
   out.goal=out.goal==null?null:(Number.isFinite(Number(out.goal))&&Number(out.goal)>=0?Number(out.goal):null);
@@ -333,8 +346,8 @@ function normalizeState(input){
   if(sa&&typeof sa==='object'&&Number.isFinite(Number(sa.balance))&&CURRENCIES.includes(sa.currency)&&validDate(sa.date)){
     out.stmtAnchor={balance:Number(sa.balance),currency:sa.currency,date:sa.date,source:String(sa.source||'').slice(0,120)};
   }else out.stmtAnchor=null;
-  out.rates={USD:41.5,EUR:45,...(out.rates&&typeof out.rates==='object'?out.rates:{})};
-  for(const c of ['USD','EUR'])if(!Number.isFinite(Number(out.rates[c]))||Number(out.rates[c])<=0)out.rates[c]=c==='USD'?41.5:45;else out.rates[c]=Number(out.rates[c]);
+  out.rates={...FX_DEF,...(out.rates&&typeof out.rates==='object'?out.rates:{})};
+  for(const c of Object.keys(FX_DEF))if(!Number.isFinite(Number(out.rates[c]))||Number(out.rates[c])<=0)out.rates[c]=FX_DEF[c];else out.rates[c]=Number(out.rates[c]);
   const cats=Array.isArray(src.cats)&&src.cats.length?src.cats:JSON.parse(JSON.stringify(DEF.cats));
   out.cats=cats.filter(c=>c&&typeof c==='object').map(c=>{
     const key=typeof c.key==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(c.key)?c.key:null;
@@ -675,7 +688,7 @@ const L=S.tx.filter(t=>{
 }).sort((a,b)=>b.d.localeCompare(a.d));
 h+=`<div class=flt-row><input type=search data-a=opsq value="${esc(OPS_Q)}" placeholder="${esc(tr('searchPh'))}"><select data-a=opstype><option value=all ${OPS_TYPE==='all'?'selected':''}>${tr('fAll')}</option><option value=exp ${OPS_TYPE==='exp'?'selected':''}>${tr('expense')}</option><option value=inc ${OPS_TYPE==='inc'?'selected':''}>${tr('income1')}</option></select><select data-a=opscat><option value=all ${OPS_CAT==='all'?'selected':''}>${tr('fCat')}</option>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${OPS_CAT===cid(c)?'selected':''}>${esc(CN(c))}</option>`).join('')}</select></div>`;
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
-const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr('rNbu',{d:S.rdate}):'';return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${['USD','EUR'].map(c=>`<label>1 ${c} = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${S.rates[c]}"></label>`).join('')}<button data-a=nbu>${tr('updNbu')}</button>`)};
+const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr('rNbu',{d:S.rdate}):'';const base=R_BASE||S.cur;const rows=RATE_LIST.filter(c=>c!==base).map(c=>{const v=r(base)/r(c);const dec=c==='JPY'?2:v>=100?1:v>=10?2:4;return`<tr><td><b>${c}</b> <span class=mu>(${esc(tr('cur_'+c))})</span></td><td>${nf(v,dec)} ${FX_SYM[c]||''}</td></tr>`}).join('');const tabs=`<div class="seg full" style="margin-bottom:8px">${['USD','EUR','UAH'].map(b=>`<button data-a=rbase data-v=${b} class="${base===b?'on':''}">1 ${b}</button>`).join('')}</div>`;const edits=`<details data-k=redit ${DO.redit?'open':''} style="margin:8px 0"><summary class=mu>${tr('rManualLbl')}</summary>${['USD','EUR','GBP','PLN','CHF','CAD','JPY'].map(c=>`<label>1 ${c} <span class=mu>(${esc(tr('cur_'+c))})</span> = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${+(r(c).toFixed(c==='JPY'?4:2))}"></label>`).join('')}</details>`;return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${tabs}<table>${rows}</table>${edits}<button data-a=nbu>${tr('updNbu')}</button>`)};
 const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`);
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
@@ -702,11 +715,11 @@ const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
 return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
 const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:perCtl()}</div>`;
 const MC={dark:'#0c0d10',purple:'#0f0a1c',light:'#eef0f4'};
-const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.dark};
+const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.purple};
 const FX={dark:{f:'rgba(124,240,194,.34),rgba(12,13,16,.6) 60%',g:['#272a34','#3f4454','#181a20','#7cf0c2'],e:'#090a0d'},purple:{f:'rgba(196,167,255,.62),rgba(108,59,214,.22) 55%',g:['#d8b4fe','#a855f7','#c4a7ff','#7c3aed'],e:'#3b0764'},light:{f:'rgba(255,226,160,.6),rgba(255,255,255,.35) 55%',g:['#fff3d1','#f7d98b','#e8ecff','#ffe3ee'],e:'#d9a84a'}};
 function playThemeFx(next,rc){
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-const ox=rc.left+rc.width/2,oy=rc.top+rc.height/2,f=FX[next]||FX.dark;
+const ox=rc.left+rc.width/2,oy=rc.top+rc.height/2,f=FX[next]||FX.purple;
 const flash=document.createElement('div');flash.className='fx-flash';
 flash.style.background='radial-gradient(circle at '+ox+'px '+oy+'px,'+f.f+',transparent 85%)';
 const layer=document.createElement('div');layer.className='fx-layer';
@@ -731,7 +744,7 @@ const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.dark}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
@@ -832,7 +845,7 @@ async function addTx(L,log,found,name,stmtBalance){
 }
 async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
 const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
-let ok=0;for(const x of j)if(x.cc==='USD'||x.cc==='EUR'){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
+let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
 if(ok){S.rman=0;saveLocal();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
 catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
@@ -916,7 +929,7 @@ if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
 if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
 if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(LANG_CUR[v])S.cur=LANG_CUR[v]}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(LANG_CUR[v]){S.cur=LANG_CUR[v];R_BASE=null}}else if(a==='rbase'){R_BASE=v;render();return}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
 else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null})}
@@ -956,7 +969,7 @@ if(a==='opscat'){OPS_CAT=el.value;render();return}
 if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n*r(S.cur)))}
 else if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n*r(S.cur):null}
 else if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
-else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
+else if(a==='cur'){S.cur=el.value;R_BASE=null}else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
 else if(a==='cat'){const t=S.tx.find(t=>t.id===el.dataset.id);if(t)t.cat=el.value}
 else if(a==='catm')S.cats[+el.dataset.i].m=el.checked?1:0;else if(a==='catk')S.cats[+el.dataset.i].k=el.value;
