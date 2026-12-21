@@ -124,6 +124,14 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .per{display:flex;gap:6px;flex:1 1 100%}.per select{flex:1;min-width:0}.per button{min-width:44px;padding:0}
 .card label .dp{display:flex;gap:6px;margin-top:3px}.card label .dp select{flex:1;min-width:0;margin-top:0;width:auto}
 .dg{display:flex;gap:8px;align-items:stretch}.dg .danger{flex:1;width:auto}.dg button:not(.danger){min-width:44px;padding:0}
+.priv .big,.priv .rr b,.priv .cxp b,.priv td.pos,.priv td.neg{filter:blur(7px);transition:filter .2s ease}
+.priv .big,.priv .rr b,.priv .cxp b{user-select:none;-webkit-user-select:none}
+.pin-ov{position:fixed;inset:0;background:var(--bg);z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.pin-dots{display:flex;gap:14px}.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac);display:block}.pin-dots i.f{background:var(--ac)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pin-pad button{height:60px;font-size:22px;font-weight:600;border-radius:16px}
+.top-btn{min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:4px 0;color:var(--tx)}
+.sw-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -206,6 +214,40 @@ cur_CHF:['швейцарский франк','швейцарський фран�
 cur_CAD:['канадский доллар','канадський долар','Canadian dollar','Kanadischer Dollar'],
 cur_JPY:['японская иена','японська єна','Japanese yen','Japanischer Yen'],
 cur_UAH:['гривна','гривня','Ukrainian hryvnia','Ukrainische Hrywnja'],
+uiTitle:['Интерфейс и удобство','Інтерфейс та зручність','Interface & display','Oberfläche & Komfort'],
+privLbl:['Скрыть суммы (режим приватности)','Приховати суми (режим приватності)','Hide amounts (privacy mode)','Beträge verbergen (Privatsphäre)'],
+billDayLbl:['Начало расчётного месяца (число)','Початок розрахункового місяця (число)','Billing month start day','Starttag des Abrechnungsmonats'],
+billDayHint:['Например, 1 или день зарплаты (1–28).','Наприклад, 1 або день зарплати (1–28).','e.g. 1 or payday (1–28).','z. B. 1 oder Zahltag (1–28).'],
+showCryptoLbl:['Показывать раздел «Крипто»','Показувати розділ «Крипто»','Show Crypto tab','Krypto-Tab anzeigen'],
+decLbl:['Округление сумм','Округлення сум','Amount decimals','Nachkommastellen'],
+decAuto:['Авто','Авто','Auto','Auto'],
+langCurLbl:['Менять валюту вместе с языком','Змінювати валюту разом із мовою','Switch currency with language','Währung mit Sprache wechseln'],
+rateSrcLbl:['Источник курсов','Джерело курсів','Exchange rate source','Kursquelle'],
+rsAuto:['Авто (НБУ → ЕЦБ)','Авто (НБУ → ЄЦБ)','Auto (NBU → ECB)','Auto (NBU → EZB)'],
+rsNbu:['Только НБУ','Лише НБУ','NBU only','Nur NBU'],
+rsEcb:['ЕЦБ (Frankfurter)','ЄЦБ (Frankfurter)','ECB (Frankfurter)','EZB (Frankfurter)'],
+rEcb:['Курсы ЕЦБ (Frankfurter) на {d}.','Курси ЄЦБ (Frankfurter) на {d}.','ECB (Frankfurter) rates as of {d}.','EZB-Kurse (Frankfurter) vom {d}.'],
+rEcbOk:['Курсы обновлены (ЕЦБ).','Курси оновлено (ЄЦБ).','Rates updated (ECB).','Kurse aktualisiert (EZB).'],
+exportCsv:['Экспорт в CSV','Експорт у CSV','Export CSV','Als CSV exportieren'],
+cloudSize:['Объём в облаке: {u} / 800 КБ','Обсяг у хмарі: {u} / 800 КБ','Cloud usage: {u} / 800 KB','Cloud-Speicher: {u} / 800 KB'],
+clearWish:['Удалить все цели','Видалити всі цілі','Delete all goals','Alle Ziele löschen'],
+clearWishConf:['Точно удалить все цели?','Точно видалити всі цілі?','Really delete all goals?','Wirklich alle Ziele löschen?'],
+resetSet:['Сбросить настройки','Скинути налаштування','Reset settings','Einstellungen zurücksetzen'],
+resetSetConf:['Сбросить язык, тему, курсы и категории?','Скинути мову, тему, курси та категорії?','Reset language, theme, rates & categories?','Sprache, Design, Kurse & Kategorien zurücksetzen?'],
+resetOk:['Настройки сброшены к стандартным.','Налаштування скинуто до стандартних.','Settings reset to defaults.','Einstellungen zurückgesetzt.'],
+pinTitle:['PIN-код при входе','PIN-код при вході','App PIN lock','PIN-Sperre'],
+pinHint:['Хранится только на этом устройстве.','Зберігається лише на цьому пристрої.','Stored only on this device.','Wird nur auf diesem Gerät gespeichert.'],
+pinSet:['Задать 4-значный PIN','Задати 4-значний PIN','Set 4-digit PIN','4-stellige PIN festlegen'],
+pinRemove:['Отключить PIN','Вимкнути PIN','Remove PIN','PIN entfernen'],
+pinEnter:['Введите PIN-код','Введіть PIN-код','Enter PIN','PIN eingeben'],
+pinBad:['Неверный PIN-код','Невірний PIN-код','Wrong PIN','Falsche PIN'],
+pinSaved:['PIN-код сохранён.','PIN-код збережено.','PIN saved.','PIN gespeichert.'],
+pinRemoved:['PIN-код отключён.','PIN-код вимкнено.','PIN removed.','PIN entfernt.'],
+pinNeed4:['Введите ровно 4 цифры.','Введіть рівно 4 цифри.','Enter exactly 4 digits.','Genau 4 Ziffern eingeben.'],
+aboutTitle:['О приложении','Про застосунок','About','Über die App'],
+updApp:['Обновить кеш и перезагрузить','Оновити кеш та перезавантажити','Refresh cache & reload','Cache leeren & neu laden'],
+swOn:['Офлайн-кеш активен','Офлайн-кеш активний','Offline cache active','Offline-Cache aktiv'],
+swOff:['Офлайн-кеш неактивен','Офлайн-кеш неактивний','Offline cache inactive','Offline-Cache inaktiv'],
 rates:['Курсы валют','Курси валют','Exchange rates','Wechselkurse'],
 rNbu:['Курсы НБУ на {d}.','Курси НБУ на {d}.','NBU rates as of {d}.','NBU-Kurse vom {d}.'],
 rManualLbl:['Изменить вручную (к UAH)','Змінити вручну (до UAH)','Edit manually (vs UAH)','Manuell ändern (zu UAH)'],
@@ -323,8 +365,8 @@ syncTooLarge:['Превышен лимит документа Firestore (800 К�
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'},LANG_CUR={ru:'UAH',uk:'UAH',en:'USD',de:'EUR'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
-const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27},goal:null,balOffset:0,stmtAnchor:null,theme:'purple',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
+const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'en'};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27},goal:null,balOffset:0,stmtAnchor:null,theme:'purple',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,privacy:false,billDay:1,showCrypto:true,decimals:'auto',langLinksCur:true,rateSrc:'auto',cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
 const CURRENCIES=['UAH','USD','EUR'];
 const RATE_LIST=['USD','EUR','GBP','PLN','CHF','CAD','JPY','UAH'];
 const FX_DEF={USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27};
@@ -336,10 +378,16 @@ const normDesc=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 function normalizeState(input){
   const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
   const out={...JSON.parse(JSON.stringify(DEF)),...src};
-  out.lang=LG.includes(out.lang)?out.lang:'ru';
+  out.lang=LG.includes(out.lang)?out.lang:'en';
   out.theme=['dark','purple','light'].includes(out.theme)?out.theme:'purple';
   out.cur=CURRENCIES.includes(out.cur)?out.cur:'UAH';
   out.pct=Number.isFinite(Number(out.pct))?Math.min(100,Math.max(0,Number(out.pct))):50;
+  out.privacy=!!src.privacy;
+  out.billDay=Number.isFinite(Number(src.billDay))?Math.min(28,Math.max(1,Math.round(Number(src.billDay)))):1;
+  out.showCrypto=src.showCrypto===undefined?true:!!src.showCrypto;
+  out.decimals=['auto',0,2,'0','2'].includes(src.decimals)?(src.decimals==='auto'?'auto':Number(src.decimals)):'auto';
+  out.langLinksCur=src.langLinksCur===undefined?true:!!src.langLinksCur;
+  out.rateSrc=['auto','nbu','ecb'].includes(src.rateSrc)?src.rateSrc:'auto';
   out.goal=out.goal==null?null:(Number.isFinite(Number(out.goal))&&Number(out.goal)>=0?Number(out.goal):null);
   out.balOffset=Number.isFinite(Number(src.balOffset))?Math.max(-1e12,Math.min(1e12,Number(src.balOffset))):0;
   const sa=src.stmtAnchor;
@@ -483,7 +531,7 @@ function applyRemote(remote){
 const cloudState=()=>({
   tx:S.tx,wishes:S.wishes,rates:S.rates,rdate:S.rdate,rman:S.rman,
   goal:S.goal,balOffset:S.balOffset,stmtAnchor:S.stmtAnchor,
-  theme:S.theme,cur:S.cur,cxc:S.cxc,lang:S.lang,v:2,pct:S.pct,cxs:S.cxs,cats:S.cats
+  theme:S.theme,cur:S.cur,cxc:S.cxc,lang:S.lang,v:2,pct:S.pct,privacy:!!S.privacy,billDay:S.billDay||1,showCrypto:S.showCrypto!==false,decimals:S.decimals||'auto',langLinksCur:S.langLinksCur!==false,rateSrc:S.rateSrc||'auto',rsrc:S.rsrc||'nbu',cxs:S.cxs,cats:S.cats
 });
 async function writeLocalToCloud(expectedRemote){
   const remote=await FIRESTORE.get(SYNC_KEY);
@@ -566,7 +614,7 @@ const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=
 const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>c===S.cur?a:a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
 const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
-const fmt=v=>nf(v,S.cur==='UAH'?0:2)+' '+SYM[S.cur];
+const fmt=v=>nf(v,S.decimals==='auto'?(S.cur==='UAH'?0:2):Number(S.decimals))+' '+SYM[S.cur];
 function coverageRange(){
   if(!S.tx.length)return{minDate:null,maxDate:null,count:0};
   let minDate=S.tx[0].d,maxDate=S.tx[0].d;
@@ -595,12 +643,19 @@ const pc=v=>/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|е
 function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.split('\n')[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];const R=[];let w=[],c='',q=0;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
 if(c||w.length){w.push(c);R.push(w)}return R.filter(x=>x.some(y=>String(y).trim()))}
-const now=new Date();let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
+const now=new Date();const APP_VER='3.2.0',PIN_KEY='stashly_pin';
+const getPinHash=()=>{try{return localStorage.getItem(PIN_KEY)||''}catch(e){return''}};
+let PIN_LOCKED=!!getPinHash(),PIN_BUF='',PIN_ERR='';
+async function hashPin(p){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stashly:'+p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of p)h=((h<<5)+h)+c.charCodeAt(0);return 'fb_'+String(h>>>0)}
+let CLR_W=0,CLR_S=0;
+let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
 let OPS_Q='',OPS_TYPE='all',OPS_CAT='all';
 const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0;const W_OPEN={};
 let P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7);
-function stats(){const pre=M==='m'?P:P.slice(0,4),by={},ms={};let inc=0,exp=0,man=0;
-for(const t of S.tx.filter(t=>t.d.startsWith(pre))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
+function periodBounds(p){const bd=Math.min(28,Math.max(1,Number(S.billDay)||1));if(bd===1)return[p+'-01',p+'-31'];const[y,m]=p.split('-').map(Number);const ny=m===12?y+1:y,nm=m===12?1:m+1;const prevD=new Date(ny,nm-1,bd-1);return[iso(y,m,bd),iso(prevD.getFullYear(),prevD.getMonth()+1,prevD.getDate())]}
+function inPeriod(d,p,mode){if(mode==='y')return d.startsWith(p.slice(0,4));const[a,b]=periodBounds(p);return d>=a&&d<=b}
+function stats(){const by={},ms={};let inc=0,exp=0,man=0;
+for(const t of S.tx.filter(t=>inPeriod(t.d,P,M))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
 const recOf=s=>Math.max(0,Math.min((s.inc-s.man)*(S.pct/100),s.inc-s.exp)/s.k);
@@ -612,10 +667,10 @@ const limits=S.cats.filter(c=>c.limit>0).map(c=>{
 }).join('');
 return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits}
 const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
-const cxCur=()=>S.cxc||S.cur,cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>V==='crypto'||(V==='sum'&&S.cxs.length>0);
+const cxCur=()=>S.cxc||S.cur,cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>S.showCrypto!==false&&(V==='crypto'||(V==='sum'&&S.cxs.length>0));
 const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const mn=Math.min(...a),mx=Math.max(...a),sp=mx-mn||1;return`<svg class=spk width=64 height=26 viewBox="0 0 64 26"><polyline class="${up?'su':'sd'}" points="${a.map((v,i)=>(i/(a.length-1)*64).toFixed(1)+','+(25-(v-mn)/sp*23).toFixed(1)).join(' ')}"/></svg>`};
 const cxStatus=()=>{const t=S.cx.t,ts=t?new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(t)):'';return!t?tr(CX_ERR?'cxFail':'cxLoad'):tr(CX_ERR?'cxOff':'cxUpd',{t:ts})};
-const cxRibbon=()=>{const c=cxCur(),d=S.cx.d||{};return COINS.filter(k=>S.cxs.includes(k[0])).map(([s])=>{const x=d[s],up=x&&x.ch>=0;return`<button class=chip data-a=cxgo data-v=${s}><b>${s}</b> ${x?nfp(cxP(x.p,c),c)+` <span class="${up?'pos':'neg'}">${up?'▲':'▼'}${nf(Math.abs(x.ch),1)}%</span>`:'…'}</button>`}).join('')};
+const cxRibbon=()=>{if(S.showCrypto===false)return'';const c=cxCur(),d=S.cx.d||{};return COINS.filter(k=>S.cxs.includes(k[0])).map(([s])=>{const x=d[s],up=x&&x.ch>=0;return`<button class=chip data-a=cxgo data-v=${s}><b>${s}</b> ${x?nfp(cxP(x.p,c),c)+` <span class="${up?'pos':'neg'}">${up?'▲':'▼'}${nf(Math.abs(x.ch),1)}%</span>`:'…'}</button>`}).join('')};
 const cxList=()=>{const c=cxCur(),d=S.cx.d||{};return COINS.map(([s,n])=>{const x=d[s],up=x&&x.ch>=0;return`<div class="card cxc" id=cx_${s}><div class=cxh data-a=cxtog data-v=${s}><div><b>${s}</b><div class=mu>${n}</div></div>${x?spark((S.cx.sp||{})[s],up):'<span></span>'}<div class=cxp><b class=sel>${x?nfp(cxP(x.p,c),c):'—'}</b><div class="${up?'pos':'neg'}">${x?(up?'▲ ':'▼ ')+nf(Math.abs(x.ch),2)+'%':''}</div></div></div>${CX_OPEN[s]&&x?`<div class=cxd><span class=mu>${tr('cxHi')}</span> <span class=sel>${nfp(cxP(x.hi,c),c)}</span><span class=mu> · ${tr('cxLo')}</span> <span class=sel>${nfp(cxP(x.lo,c),c)}</span></div>`:''}</div>`}).join('')};
 function refreshCxDom(){const a=$('#cxr');if(a){const l=a.scrollLeft;a.innerHTML=cxRibbon();a.scrollLeft=l}const b=$('#cxl');if(b)b.innerHTML=cxList();const t=$('#cxt');if(t)t.textContent=cxStatus()}
 async function jget(p){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000),x=await fetch(h+p,{signal:c.signal});clearTimeout(tm);if(x.ok)return await x.json()}catch(e){}}throw Error('net')}
@@ -654,17 +709,7 @@ const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',lig
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function vSum(){
   const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-  const bal=totalBalance(),cov=coverageRange();
-  let recBlock='';
-  if(S.stmtAnchor){
-    const anchorInCur=conv(S.stmtAnchor.balance,S.stmtAnchor.currency);
-    const diff=rawBalance()-anchorInCur;
-    if(Math.abs(diff)>=0.01){
-      recBlock=`<div class=warn-box>${esc(tr('balDiff',{d:(diff>0?'+':'')+fmt(diff)}))} <button data-a=reconcile style="margin-left:6px;padding:4px 10px;min-height:32px">${tr('reconcile')}</button></div>`;
-    }
-  }
   let h=`<div id=cxr class=cxr>${cxRibbon()}</div>`;
-  h+=`<div class=card><div class=bal-top><span class=mu>${tr('cardBal')}</span><span class=mu>${cov.count?esc(tr('stmtRange',{a:cov.minDate,b:cov.maxDate,n:cov.count})):tr('noData')}</span></div><div class="big ${bal>=0?'pos':'neg'}">${fmt(bal)}</div>${recBlock}</div>`;
   h+=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`;
   h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
   h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
@@ -680,7 +725,7 @@ h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const q=normDesc(OPS_Q);
 const L=S.tx.filter(t=>{
-  if(!t.d.startsWith(P))return false;
+  if(!inPeriod(t.d,P,'m'))return false;
   if(OPS_TYPE==='exp'&&t.a>=0)return false;
   if(OPS_TYPE==='inc'&&t.a<=0)return false;
   if(OPS_CAT!=='all'&&t.cat!==OPS_CAT)return false;
@@ -689,18 +734,23 @@ const L=S.tx.filter(t=>{
 }).sort((a,b)=>b.d.localeCompare(a.d));
 h+=`<div class=flt-row><input type=search data-a=opsq value="${esc(OPS_Q)}" placeholder="${esc(tr('searchPh'))}"><select data-a=opstype><option value=all ${OPS_TYPE==='all'?'selected':''}>${tr('fAll')}</option><option value=exp ${OPS_TYPE==='exp'?'selected':''}>${tr('expense')}</option><option value=inc ${OPS_TYPE==='inc'?'selected':''}>${tr('income1')}</option></select><select data-a=opscat><option value=all ${OPS_CAT==='all'?'selected':''}>${tr('fCat')}</option>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${OPS_CAT===cid(c)?'selected':''}>${esc(CN(c))}</option>`).join('')}</select></div>`;
 return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
-const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr('rNbu',{d:S.rdate}):'';const base=R_BASE||S.cur;const rows=RATE_LIST.filter(c=>c!==base).map(c=>{const v=r(base)/r(c);const dec=c==='JPY'?2:v>=100?1:v>=10?2:4;return`<tr><td><b>${c}</b> <span class=mu>(${esc(tr('cur_'+c))})</span></td><td>${nf(v,dec)} ${FX_SYM[c]||''}</td></tr>`}).join('');const tabs=`<div class="seg full" style="margin-bottom:8px">${['USD','EUR','UAH'].map(b=>`<button data-a=rbase data-v=${b} class="${base===b?'on':''}">1 ${b}</button>`).join('')}</div>`;const edits=`<details data-k=redit ${DO.redit?'open':''} style="margin:8px 0"><summary class=mu>${tr('rManualLbl')}</summary>${['USD','EUR','GBP','PLN','CHF','CAD','JPY'].map(c=>`<label>1 ${c} <span class=mu>(${esc(tr('cur_'+c))})</span> = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${+(r(c).toFixed(c==='JPY'?4:2))}"></label>`).join('')}</details>`;return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${tabs}<table>${rows}</table>${edits}<button data-a=nbu>${tr('updNbu')}</button>`)};
+const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr(S.rsrc==='ecb'?'rEcb':'rNbu',{d:S.rdate}):'';const base=R_BASE||S.cur;const rows=RATE_LIST.filter(c=>c!==base).map(c=>{const v=r(base)/r(c);const dec=c==='JPY'?2:v>=100?1:v>=10?2:4;return`<tr><td><b>${c}</b> <span class=mu>(${esc(tr('cur_'+c))})</span></td><td>${nf(v,dec)} ${FX_SYM[c]||''}</td></tr>`}).join('');const tabs=`<div class="seg full" style="margin-bottom:8px">${['USD','EUR','UAH'].map(b=>`<button data-a=rbase data-v=${b} class="${base===b?'on':''}">1 ${b}</button>`).join('')}</div>`;const edits=`<details data-k=redit ${DO.redit?'open':''} style="margin:8px 0"><summary class=mu>${tr('rManualLbl')}</summary>${['USD','EUR','GBP','PLN','CHF','CAD','JPY'].map(c=>`<label>1 ${c} <span class=mu>(${esc(tr('cur_'+c))})</span> = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${+(r(c).toFixed(c==='JPY'?4:2))}"></label>`).join('')}</details>`;const srcSel=`<label>${tr('rateSrcLbl')}<select data-a=ratesrc><option value=auto ${(S.rateSrc||'auto')==='auto'?'selected':''}>${tr('rsAuto')}</option><option value=nbu ${S.rateSrc==='nbu'?'selected':''}>${tr('rsNbu')}</option><option value=ecb ${S.rateSrc==='ecb'?'selected':''}>${tr('rsEcb')}</option></select></label>`;return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${srcSel}${tabs}<table>${rows}</table>${edits}<button data-a=nbu>${tr('updNbu')}</button>`)};
 const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`);
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
 const au=getAuthStore();
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
-const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
-const balOffVal=+(((Number(S.balOffset)||0)/r(S.cur)).toFixed(S.cur==='UAH'?0:2));
-const balCard=`<div class=card><label>${tr('balOffsetLbl',{c:S.cur})}<input type=number inputmode=decimal data-a=baloff value="${balOffVal}"></label></div>`;
-return cloudCard+backupCard+balCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
-+`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
+const cloudBytes=new TextEncoder().encode(JSON.stringify(cloudState())).length,cloudKb=(cloudBytes/1024).toFixed(1),cloudPct=Math.min(100,cloudBytes/800000*100);
+const cloudMeter=`<div class=lim-row style="margin:6px 0 8px"><div class=mu>${esc(tr('cloudSize',{u:cloudKb}))}</div><div class="pb ${cloudBytes>500000?'over':''}" style="margin:4px 0"><i style="width:${cloudPct}%"></i></div></div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p>${cloudMeter}<div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
+const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div><button data-a=expcsv style="width:100%;margin-top:8px">${tr('exportCsv')}</button></div>`;
+const uiCard=`<div class=card><b>${tr('uiTitle')}</b>`+`<label class=sw-row><span>${tr('privLbl')}</span><input type=checkbox data-a=setpriv ${S.privacy?'checked':''}></label>`+`<label class=sw-row><span>${tr('showCryptoLbl')}</span><input type=checkbox data-a=setshowcx ${S.showCrypto!==false?'checked':''}></label>`+`<label class=sw-row><span>${tr('langCurLbl')}</span><input type=checkbox data-a=setlangcur ${S.langLinksCur!==false?'checked':''}></label>`+`<label>${tr('decLbl')}${seg('dec',[['auto',tr('decAuto'),S.decimals==='auto'],[0,'0',Number(S.decimals)===0],[2,'0.00',Number(S.decimals)===2]])}</label>`+`<label>${tr('billDayLbl')}<input type=number inputmode=numeric data-a=billday min=1 max=28 value="${S.billDay||1}"></label><p class=mu>${tr('billDayHint')}</p>`+`</div>`;
+const hasPin=!!getPinHash();
+const pinCard=`<div class=card><b>🔒 ${tr('pinTitle')}</b><p class=mu>${tr('pinHint')}</p><div class=bar style="margin:6px 0 0"><input type=password inputmode=numeric maxlength=4 id=in_pin placeholder="0000" style="flex:1;min-width:0"><button data-a=pinset>${tr('pinSet')}</button></div>${hasPin?`<button data-a=pinrem style="width:100%;margin-top:8px">${tr('pinRemove')}</button>`:''}</div>`;
+const swActive=('serviceWorker' in navigator&&navigator.serviceWorker.controller)?tr('swOn'):tr('swOff');
+const aboutCard=`<div class=card><b>ℹ️ ${tr('aboutTitle')}</b><p class=mu>Stashly v${APP_VER} · ${esc(swActive)}</p><button data-a=updapp style="width:100%">${tr('updApp')}</button></div>`;
+return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
++uiCard+ratesCard()+(S.showCrypto!==false?cxSetCard():'')+pinCard+aboutCard+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
++`<div class="card dg"><button data-a=clearwish class="danger${CLR_W?' on':''}">${CLR_W?tr('clearWishConf'):tr('clearWish')}</button>${CLR_W?`<button data-a=clearwishno aria-label="${tr('cancel')}">✕</button>`:''}</div>`+`<div class="card dg"><button data-a=resetset class="danger${CLR_S?' on':''}">${CLR_S?tr('resetSetConf'):tr('resetSet')}</button>${CLR_S?`<button data-a=resetsetno aria-label="${tr('cancel')}">✕</button>`:''}</div>`+`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
@@ -743,9 +793,13 @@ if(!document.startViewTransition||rm){apply();fx();return}
 const x=rc.left+rc.width/2,y=rc.top+rc.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
-function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;syncMeta();
+function renderPin(){const dots=[0,1,2,3].map(i=>`<i class="${i<PIN_BUF.length?'f':''}"></i>`).join('');const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];A.innerHTML=`<div class=pin-ov><b class=brand>Stashly</b><div class=mu>${tr('pinEnter')}</div><div class=pin-dots>${dots}</div>${PIN_ERR?`<div class=neg>${esc(PIN_ERR)}</div>`:'<div style="height:20px"></div>'}<div class=pin-pad>${keys.map(k=>k?`<button data-a=pinkey data-v=${k}>${k}</button>`:'<span></span>').join('')}</div></div>`}
+function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);syncMeta();
+if(PIN_LOCKED&&getPinHash()){renderPin();return}
+if(S.showCrypto===false&&V==='crypto')V='sum';
+const visTabs=S.showCrypto!==false?TABS:TABS.filter(k=>k!=='crypto');
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select> <button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${TABS.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class=top-btn data-a=priv aria-label="${esc(tr('privLbl'))}">${S.privacy?'🙈':'👁'}</button><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
@@ -767,7 +821,7 @@ found++;const v=pnb(am[0].t);if(!v){log.push({k:'amt',x:a.d,p:pi+1,u:'pg'});retu
 const mc=row.filter(i=>/^\d{4}$/.test(i.t)&&i.x<am[0].x).sort((u,v)=>u.x-v.x)[0],used=new Set(am);if(mc)used.add(mc);
 const t=toLines(row.filter(i=>!used.has(i)&&i.x<am[0].x&&!/\*{3}/.test(i.t)&&i.t!=='-')).map(l=>l.t).join(' ').trim();
 out.push({d:a.d,a:v,c:cur,t,m:mc?mc.t:''});
-if(am.length>1){const bv=pnb(am[am.length-1].t);if(Number.isFinite(bv)){stmtBalance=bv;stmtDate=a.d;}}})});
+if(stmtBalance===null&&am.length>1){const bv=pnb(am[am.length-1].t);if(Number.isFinite(bv)){stmtBalance=bv;stmtDate=a.d;}}})});
 return{rows:out,log,found,stmtBalance:stmtBalance!=null?{balance:stmtBalance,currency:cur,date:stmtDate||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:'monobank'}:null}}
 function ld(t,cy){let m=t.match(/^(\d{4})-(\d{2})-(\d{2})(?!\d)\s*/);if(m&&+m[2]<13&&+m[3]<32)return{d:iso(+m[1],+m[2],+m[3]),r:t.slice(m[0].length)};
 m=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?\.?(?![\d,])\s*/);if(!m||!+m[1]||+m[1]>31||!+m[2]||+m[2]>12)return null;
@@ -801,7 +855,7 @@ for(const line of L){
  const currency=cm?({'€':'EUR','$':'USD','₴':'UAH','£':'GBP'}[cm[0]]||cm[0].toUpperCase()):null;
  const dIso=iso(yr||defaultYear,month,day);
  tableRows.push({d:dIso,a:amount,c:currency||null,t:description.slice(0,300),m:''});
- if(matches.length>1){const bv=pnb(matches[matches.length-1][0]);if(Number.isFinite(bv)){stmtBalance=bv;stmtDate=dIso;}}
+ if(matches.length>1){const bv=pnb(matches[matches.length-1][0]);if(Number.isFinite(bv)&&(stmtBalance===null||(stmtDate&&dIso>stmtDate))){stmtBalance=bv;stmtDate=dIso;}}
 }
 const stmtAnchor=stmtBalance!=null?{balance:stmtBalance,currency:cc,date:stmtDate||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:'pdf'}:null;
 if(tableRows.length){
@@ -844,11 +898,9 @@ async function addTx(L,log,found,name,stmtBalance){
   MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60),minDate:minD||null,maxDate:maxD||null,stmtBalance:stmtBalance||null,warns};
   save();
 }
-async function fetchRates(f){if(S.rman&&!f)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);
-const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);
-let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}
-if(ok){S.rman=0;saveLocal();if(f)MSG=tr('rOk');render()}else if(f){MSG=tr('rEmpty');render()}}
-catch(e){if(f){MSG=tr('rFail');render()}}}
+async function fetchNbu(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}if(!ok)throw new Error('empty');S.rsrc='nbu';}
+async function fetchEcb(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,PLN,CHF,CAD,JPY',{signal:c.signal})).json();clearTimeout(tm);if(!j||!j.rates)throw new Error('empty');const usdBase=Number(S.rates.USD)||FX_DEF.USD;for(const k of ['EUR','GBP','PLN','CHF','CAD','JPY'])if(j.rates[k]>0)S.rates[k]=usdBase/j.rates[k];S.rdate=j.date||'';S.rsrc='ecb';}
+async function fetchRates(f){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');render();}catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
 if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
@@ -906,7 +958,18 @@ wipeData();lastCloudTs=0;lastLocalChangeTs=0;
 SYNC_KEY=makeSyncKey();try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}
 SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
 setSyncStatus('idle','syncNoConfig');render()}
-A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='signout')SO_CONFIRM=0;if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
+A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='clearwish')CLR_W=0;if(a!=='resetset')CLR_S=0;if(a!=='signout')SO_CONFIRM=0;
+if(a==='pinkey'){PIN_ERR='';if(v==='⌫')PIN_BUF=PIN_BUF.slice(0,-1);else if(PIN_BUF.length<4)PIN_BUF+=v;if(PIN_BUF.length===4){hashPin(PIN_BUF).then(h=>{if(h===getPinHash()){PIN_LOCKED=false;PIN_BUF='';PIN_ERR=''}else{PIN_BUF='';PIN_ERR=tr('pinBad')}render()});return}render();return}
+if(a==='priv'){S.privacy=!S.privacy;save();render();return}
+if(a==='dec'){S.decimals=v==='auto'?'auto':Number(v);save();render();return}
+if(a==='expcsv'){const escC=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';const hdr=['Date','Type','Category','Amount','Currency','Description','MCC'].join(';');const rows=S.tx.slice().sort((x,y)=>y.d.localeCompare(x.d)).map(t=>[t.d,t.a>0?'income':'expense',escC(cl(t.cat)),t.a,t.c,escC(t.t||''),t.m||''].join(';'));const blob=new Blob(['\uFEFF'+hdr+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download='stashly-transactions-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.csv';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+if(a==='clearwish'){if(CLR_W){S.wishes=[];CLR_W=0;save()}else CLR_W=1;render();return}
+if(a==='clearwishno'){CLR_W=0;render();return}
+if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.lang=d.lang;S.theme=d.theme;S.cur=d.cur;S.pct=d.pct;S.privacy=d.privacy;S.billDay=d.billDay;S.showCrypto=d.showCrypto;S.decimals=d.decimals;S.langLinksCur=d.langLinksCur;S.rateSrc=d.rateSrc;S.cxs=d.cxs;S.cats=d.cats;S.rates=d.rates;S.rman=0;R_BASE=null;CLR_S=0;MSG=tr('resetOk');save()}else CLR_S=1;render();return}
+if(a==='resetsetno'){CLR_S=0;render();return}
+if(a==='pinset'){const pv=($('#in_pin').value||'').trim();if(!/^\d{4}$/.test(pv)){MSG=tr('pinNeed4');render();return}hashPin(pv).then(h=>{try{localStorage.setItem(PIN_KEY,h)}catch(e){}MSG=tr('pinSaved');render()});return}
+if(a==='pinrem'){try{localStorage.removeItem(PIN_KEY)}catch(e){}PIN_LOCKED=false;MSG=tr('pinRemoved');render();return}
+if(a==='updapp'){(async()=>{try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()})();return}if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
 if(a==='syncnow'){pullFromCloud();return}
 if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
 if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
@@ -930,7 +993,7 @@ if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
 if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
 if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(LANG_CUR[v]){S.cur=LANG_CUR[v];R_BASE=null}}else if(a==='rbase'){R_BASE=v;render();return}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(S.langLinksCur!==false&&LANG_CUR[v]){S.cur=LANG_CUR[v];R_BASE=null}}else if(a==='rbase'){R_BASE=v;render();return}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
 else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null})}
@@ -965,6 +1028,11 @@ if(a==='impjson'){
   }).catch(()=>{MSG=tr('backupErr');render()});
   return
 }
+if(a==='setpriv'){S.privacy=el.checked;save();render();return}
+if(a==='setshowcx'){S.showCrypto=el.checked;if(!S.showCrypto&&V==='crypto')V='sum';save();render();return}
+if(a==='setlangcur'){S.langLinksCur=el.checked;save();render();return}
+if(a==='billday'){const n=parseInt(el.value,10);S.billDay=Number.isFinite(n)?Math.min(28,Math.max(1,n)):1;save();render();return}
+if(a==='ratesrc'){S.rateSrc=el.value;S.rman=0;save();fetchRates(1);return}
 if(a==='opstype'){OPS_TYPE=el.value;render();return}
 if(a==='opscat'){OPS_CAT=el.value;render();return}
 if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n*r(S.cur)))}
