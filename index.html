@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru" data-theme="purple"><head><meta charset="utf-8"><title>Stashly</title>
 <meta name="claude:search" content="Личный учёт доходов и трат, цели-хотелки с расчётом сколько откладывать в день и в неделю: загрузка выписки банка из CSV или Excel, категории трат, итоги за месяц и за год, рекомендуемая сумма откладывания. Валюты гривна, доллар, евро. Две тёмные темы: Obsidian и Amethyst. Похоже на бюджет-трекер.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#140c25"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0f0a1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stashly"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);color-scheme:dark}
 html{background:var(--bg)}*{box-sizing:border-box}
@@ -132,6 +132,60 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .top-btn{min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:4px 0;color:var(--tx)}
 .sw-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
+.about-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.faq-btn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;background:var(--bd);color:var(--ac)}
+.faq-ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:9980;display:flex;align-items:center;justify-content:center;padding:16px}
+.faq-m{background:var(--card);border:1px solid var(--bd);border-radius:18px;width:100%;max-width:520px;max-height:82vh;overflow-y:auto;padding:16px}
+.faq-m h3{margin:0;font-size:18px}
+.faq-m details{border-bottom:1px solid var(--bd);padding:2px 0}
+.faq-m details:last-of-type{border:0}
+.faq-m details p{margin:0 0 10px;color:var(--mu);font-size:14px;line-height:1.5}
+.ed-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:6px 0}
+.ed-box label{display:block;margin:6px 0;color:var(--mu);font-size:13px}
+.ed-box input,.ed-box select{display:block;width:100%;margin-top:2px}
+.rec-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.rec-row:last-child{border:0}
+.top-exp{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.top-exp:last-child{border:0}
+.rr{display:inline-flex;align-items:center;gap:4px}
+.rr button{margin-left:0;min-width:36px;min-height:36px}
+.dg-in{display:flex;gap:8px;align-items:stretch;margin-top:8px}.dg-in .danger{flex:1;width:auto}.dg-in button:not(.danger){min-width:44px;padding:0}
+.sub-sec{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
+.compact .card{padding:11px;margin-bottom:7px;border-radius:14px}
+.compact .grid{gap:6px;margin-bottom:7px}.compact .grid .card{padding:9px}
+.compact .tx{padding:5px 0}
+.ui-row{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--bd)}
+.ui-row:last-child{border:0}
+.ui-row label{display:flex;align-items:center;gap:8px;margin:0;color:var(--tx);min-height:38px}
+.ui-row input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--ac)}
+.ui-mv{min-width:34px;min-height:34px;padding:0;font-size:14px}
+.acc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.acc-dot{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--bd)}
+.acc-dot.on{border-color:var(--tx);transform:scale(1.1)}
+.bar-row{margin:7px 0;font-size:13px}.bar-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}
+.ch-svg{width:100%;height:auto;display:block;margin-top:6px}
+.ch-leg{display:flex;gap:12px;font-size:12px;color:var(--mu);margin-top:4px}.ch-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.adv-in>details.card{background:var(--bg);border:1px solid var(--bd);margin:8px 0 0;padding:12px}
+html.modal-open,html.modal-open body{overflow:hidden}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-width:0;max-width:100%}
+.faq-ov,.pin-ov{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.faq-m{max-height:82vh;max-height:82dvh;-webkit-overflow-scrolling:touch}
+.rr{gap:6px}.rr button{min-width:40px;min-height:40px}
+.ui-row{grid-template-columns:1fr auto auto}
+@media(max-width:380px){
+  body{padding:8px}
+  .top{flex-wrap:wrap;gap:6px}
+  .top button,.top select{padding:6px 8px;font-size:14px}
+  .brand{font-size:20px}
+  .grid{gap:6px}.grid .card{padding:9px}.grid .big{font-size:15px}
+  .tabs button{padding:8px 4px;font-size:12px}
+}
+@media(min-width:768px){
+  body{max-width:820px;padding:18px 20px}
+  .grid{gap:12px}.grid .card{padding:16px}.grid .big{font-size:22px}
+  .tabs button{font-size:15px;padding:10px 14px}
+  .faq-m{max-width:580px;padding:20px}
+}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -244,10 +298,65 @@ pinBad:['Неверный PIN-код','Невірний PIN-код','Wrong PIN',
 pinSaved:['PIN-код сохранён.','PIN-код збережено.','PIN saved.','PIN gespeichert.'],
 pinRemoved:['PIN-код отключён.','PIN-код вимкнено.','PIN removed.','PIN entfernt.'],
 pinNeed4:['Введите ровно 4 цифры.','Введіть рівно 4 цифри.','Enter exactly 4 digits.','Genau 4 Ziffern eingeben.'],
+faqTitle:['Справка и FAQ','Довідка та FAQ','Help & FAQ','Hilfe & FAQ'],
+faqClose:['Закрыть','Закрити','Close','Schließen'],
+fq1q:['Что такое Stashly?','Що таке Stashly?','What is Stashly?','Was ist Stashly?'],
+fq1a:['Stashly — личный учёт доходов и расходов, целей-накоплений и курсов валют/крипто. Работает прямо в браузере и как PWA-приложение на телефоне.','Stashly — особистий облік доходів і витрат, цілей-накопичень та курсів валют/крипто. Працює прямо в браузері та як PWA-застосунок на телефоні.','Stashly is a personal income, expense, savings-goal and currency/crypto tracker that works in your browser and as a mobile PWA.','Stashly ist ein persönlicher Einnahmen-, Ausgaben-, Sparziel- und Währungs-/Krypto-Tracker für Browser und PWA.'],
+fq2q:['Какие выписки можно загрузить?','Які виписки можна завантажити?','Which statements can I import?','Welche Kontoauszüge werden unterstützt?'],
+fq2a:['Поддерживаются PDF, CSV и Excel (.xlsx/.xls). Повторы автоматически отсеиваются по дате, сумме, валюте и описанию.','Підтримуються PDF, CSV та Excel (.xlsx/.xls). Повтори автоматично відсіюються за датою, сумою, валютою та описом.','PDF, CSV and Excel (.xlsx/.xls) are supported. Duplicates are automatically skipped by date, amount, currency and description.','PDF, CSV und Excel (.xlsx/.xls) werden unterstützt. Duplikate werden automatisch erkannt.'],
+fq3q:['Где хранятся мои данные?','Де зберігаються мої дані?','Where is my data stored?','Wo werden meine Daten gespeichert?'],
+fq3a:['Без входа всё хранится только в вашем браузере (localStorage). После входа в аккаунт данные синхронизируются с вашим облаком (лимит 800 КБ). Доступны экспорт в JSON и CSV.','Без входу все зберігається лише у вашому браузері (localStorage). Після входу в акаунт дані синхронізуються з вашою хмарою (ліміт 800 КБ). Доступні експорт у JSON та CSV.','Without signing in, everything stays in your browser (localStorage). When signed in, data syncs to your cloud account (800 KB limit). JSON & CSV exports are available.','Ohne Anmeldung bleiben alle Daten lokal im Browser. Nach der Anmeldung wird mit der Cloud synchronisiert (800-KB-Limit). JSON- & CSV-Export sind verfügbar.'],
+fq4q:['Откуда берутся курсы валют и крипто?','Звідки беруться курси валют і крипто?','Where do exchange & crypto rates come from?','Woher stammen die Wechsel- & Kryptokurse?'],
+fq4a:['Курсы валют загружаются из НБУ, а в режиме «Авто» при сбое автоматически переключаются на ЕЦБ (Frankfurter). Крипто-котировки обновляются каждые 30 секунд с Binance.','Курси валют завантажуються з НБУ, а в режимі «Авто» за збою автоматично перемикаються на ЄЦБ (Frankfurter). Крипто-котирування оновлюються кожні 30 секунд з Binance.','FX rates come from NBU with automatic fallback to ECB (Frankfurter) in Auto mode. Crypto prices refresh every 30s from Binance.','Wechselkurse stammen von der NBU mit automatischem EZB-Fallback (Frankfurter). Kryptokurse werden alle 30 Sek. über Binance aktualisiert.'],
+fq5q:['Как работают расчётный месяц и «Откладывание»?','Як працюють розрахунковий місяць і «Заощадження»?','How do billing month & Savings work?','Wie funktionieren Abrechnungsmonat & Sparen?'],
+fq5a:['В настройках можно указать день начала расчётного месяца (1–28, например день зарплаты). Рекомендуемая сумма откладывания — заданный % от дохода за вычетом обязательных трат.','У налаштуваннях можна вказати день початку розрахункового місяця (1–28, наприклад день зарплати). Рекомендована сума заощадження — заданий % від доходу за вирахуванням обов’язкових витрат.','Set your billing start day (1–28, e.g. payday) in Settings. Recommended saving is your chosen % of income minus essential expenses.','Den Starttag (1–28, z. B. Zahltag) findest du in den Einstellungen. Der Sparvorschlag ist der gewählte % der Einnahmen abzüglich Pflichtausgaben.'],
+fq6q:['Как работают PIN-код и режим приватности?','Як працюють PIN-код і режим приватності?','How do PIN lock & privacy mode work?','Wie funktionieren PIN-Sperre & Privatsphäre?'],
+fq6a:['4-значный PIN хранится в виде SHA-256 хеша только на этом устройстве и не уходит в облако. Кнопка с глазом в шапке временно размывает суммы на экране.','4-значний PIN зберігається у вигляді SHA-256 хешу лише на цьому пристрої та не йде в хмару. Кнопка з оком у шапці тимчасово розмиває суми на екрані.','The 4-digit PIN is stored as a SHA-256 hash on this device only (never synced). The eye button in the header blurs all amounts.','Die 4-stellige PIN wird als SHA-256-Hash nur lokal gespeichert. Das Auge-Symbol oben macht alle Beträge unkenntlich.'],
+fq7q:['Как обновить приложение?','Як оновити застосунок?','How do I update the app?','Wie aktualisiere ich die App?'],
+fq7a:['Если после обновления вы видите старую версию интерфейса, нажмите «Обновить кеш и перезагрузить» в карточке «О приложении». Ваши данные при этом не удаляются.','Якщо після оновлення ви бачите стару версію інтерфейсу, натисніть «Оновити кеш та перезавантажити» у картці «Про застосунок». Ваші дані при цьому не видаляються.','If you still see an older version, tap «Refresh cache & reload» inside About. Your data is preserved.','Falls du noch eine ältere Version siehst, tippe unter «Über die App» auf «Cache leeren & neu laden». Deine Daten bleiben erhalten.'],
 aboutTitle:['О приложении','Про застосунок','About','Über die App'],
 updApp:['Обновить кеш и перезагрузить','Оновити кеш та перезавантажити','Refresh cache & reload','Cache leeren & neu laden'],
 swOn:['Офлайн-кеш активен','Офлайн-кеш активний','Offline cache active','Offline-Cache aktiv'],
 swOff:['Офлайн-кеш неактивен','Офлайн-кеш неактивний','Offline cache inactive','Offline-Cache inaktiv'],
+setCloud:['Облако и резервная копия','Хмара та резервна копія','Cloud & backup','Cloud & Backup'],
+setUi:['Внешний вид и язык','Зовнішній вигляд і мова','Appearance & language','Darstellung & Sprache'],
+setRates:['Курсы и период','Курси та період','Rates & billing period','Kurse & Zeitraum'],
+setCustom:['Конструктор экрана','Конструктор екрана','Screen builder','Ansicht anpassen'],
+uiWidgets:['Виджеты на «Итогах»','Віджети на «Підсумках»','Summary widgets','Widgets auf der Übersicht'],
+w_cxr:['Крипто-лента','Крипто-стрічка','Crypto strip','Krypto-Leiste'],
+w_kpi:['Доходы / Расходы / Разница','Доходи / Витрати / Різниця','Income / Expenses / Diff','Einnahmen / Ausgaben / Diff'],
+w_donut:['Траты по категориям','Витрати за категоріями','Spending by category','Ausgaben nach Kategorie'],
+w_topexp:['Топ трат и сравнение','Топ витрат і порівняння','Top expenses & comparison','Top-Ausgaben & Vergleich'],
+w_save:['Откладывание','Заощадження','Savings','Sparen'],
+w_daily:['Траты по дням месяца','Витрати за днями місяця','Daily spending chart','Tägliche Ausgaben'],
+w_cashflow:['Тренд за 6 месяцев','Тренд за 6 місяців','6-month trend','6-Monats-Trend'],
+w_goals:['Мини-прогресс целей','Міні-прогрес цілей','Goals progress','Sparziele-Fortschritt'],
+catStyleLbl:['Вид графика категорий','Вигляд графіка категорій','Category chart style','Kategorien-Ansicht'],
+cs_donut:['Бублик','Бублик','Donut','Ring'],
+cs_bars:['Столбики','Стовпчики','Bars','Balken'],
+cs_list:['Список','Список','List','Liste'],
+showWishLbl:['Показывать раздел «Цели»','Показувати розділ «Цілі»','Show Goals tab','Ziele-Tab anzeigen'],
+accentLbl:['Акцентный цвет','Акцентний колір','Accent color','Akzentfarbe'],
+accDef:['По теме','За темою','Theme','Design'],
+densLbl:['Плотность интерфейса','Щільність інтерфейсу','Interface density','Darstellungsdichte'],
+densNorm:['Обычно','Звичайно','Normal','Normal'],
+densComp:['Компактно','Компактно','Compact','Kompakt'],
+uiReset:['Сбросить вид по умолчанию','Скинути вигляд за замовчуванням','Reset layout to default','Ansicht zurücksetzen'],
+uiResetOk:['Вид экрана сброшен.','Вигляд екрана скинуто.','Layout reset to default.','Ansicht zurückgesetzt.'],
+maxDay:['Пик дня: {d} · {v}','Пік дня: {d} · {v}','Peak day: {d} · {v}','Höchsttag: {d} · {v}'],
+setAdv:['Расширенные настройки','Розширені налаштування','Advanced settings','Erweiterte Einstellungen'],
+setSec:['Безопасность и очистка','Безпека та очищення','Security & cleanup','Sicherheit & Daten'],
+saveBtn:['Сохранить','Зберегти','Save','Speichern'],
+editLbl:['Редактировать','Редагувати','Edit','Bearbeiten'],
+recTitle:['Регулярные платежи','Регулярні платежі','Recurring payments','Wiederkehrende Zahlungen'],
+recHint:['Шаблоны подписок и постоянных трат. Добавляются за выбранный месяц одним нажатием.','Шаблони підписок і постійних витрат. Додаються за вибраний місяць одним натисканням.','Templates for subscriptions & bills. Add to the current month with one tap.','Vorlagen für Abos & Fixkosten. Mit einem Tipp zum Monat hinzufügen.'],
+recNamePh:['Название (например, Аренда)','Назва (наприклад, Оренда)','Name (e.g. Rent)','Name (z. B. Miete)'],
+recAddMon:['+ В месяц','+ У місяць','+ Add','+ Buchen'],
+recEmpty:['Шаблонов пока нет.','Шаблонів поки немає.','No recurring items yet.','Noch keine Vorlagen.'],
+recAdded:['Операция добавлена за выбранный месяц.','Операцію додано за вибраний місяць.','Added to selected month.','Zum gewählten Monat hinzugefügt.'],
+topExpTitle:['Топ трат и сравнение','Топ витрат і порівняння','Top expenses & comparison','Top-Ausgaben & Vergleich'],
+vsPrev:['к пред. периоду:','до попер. періоду:','vs prev. period:','ggü. Vorperiode:'],
+noPrev:['Нет данных за прошлый период.','Немає даних за минулий період.','No previous period data.','Keine Daten zur Vorperiode.'],
 rates:['Курсы валют','Курси валют','Exchange rates','Wechselkurse'],
 rNbu:['Курсы НБУ на {d}.','Курси НБУ на {d}.','NBU rates as of {d}.','NBU-Kurse vom {d}.'],
 rManualLbl:['Изменить вручную (к UAH)','Змінити вручну (до UAH)','Edit manually (vs UAH)','Manuell ändern (zu UAH)'],
@@ -366,7 +475,11 @@ const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'en'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27},goal:null,balOffset:0,stmtAnchor:null,theme:'purple',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,privacy:false,billDay:1,showCrypto:true,decimals:'auto',langLinksCur:true,rateSrc:'auto',cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
+const UI_KEYS=['cxr','kpi','donut','topexp','save','daily','cashflow','goals'];
+const UI_DEF={order:[...UI_KEYS],show:{cxr:true,kpi:true,donut:true,topexp:true,save:true,daily:false,cashflow:false,goals:false},catStyle:'donut',accent:'',compact:false,showWish:true};
+const ACCENTS=['','#7cf0c2','#c4a7ff','#64b5f6','#ffb74d','#ff8f8f'];
+const normUi=u=>{const s=u&&typeof u==='object'?u:{};const ord=Array.isArray(s.order)?s.order.filter(k=>UI_KEYS.includes(k)):[];for(const k of UI_KEYS)if(!ord.includes(k))ord.push(k);const show={};for(const k of UI_KEYS)show[k]=s.show&&typeof s.show[k]==='boolean'?s.show[k]:UI_DEF.show[k];return{order:ord,show,catStyle:['donut','bars','list'].includes(s.catStyle)?s.catStyle:'donut',accent:ACCENTS.includes(s.accent)?s.accent:'',compact:!!s.compact,showWish:s.showWish===undefined?true:!!s.showWish}};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27},goal:null,balOffset:0,stmtAnchor:null,theme:'purple',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,privacy:false,billDay:1,showCrypto:true,decimals:'auto',langLinksCur:true,rateSrc:'auto',ui:JSON.parse(JSON.stringify(UI_DEF)),rec:[],cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
 const CURRENCIES=['UAH','USD','EUR'];
 const RATE_LIST=['USD','EUR','GBP','PLN','CHF','CAD','JPY','UAH'];
 const FX_DEF={USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,CAD:29.5,JPY:0.27};
@@ -388,6 +501,7 @@ function normalizeState(input){
   out.decimals=['auto',0,2,'0','2'].includes(src.decimals)?(src.decimals==='auto'?'auto':Number(src.decimals)):'auto';
   out.langLinksCur=src.langLinksCur===undefined?true:!!src.langLinksCur;
   out.rateSrc=['auto','nbu','ecb'].includes(src.rateSrc)?src.rateSrc:'auto';
+  out.ui=normUi(src.ui);
   out.goal=out.goal==null?null:(Number.isFinite(Number(out.goal))&&Number(out.goal)>=0?Number(out.goal):null);
   out.balOffset=Number.isFinite(Number(src.balOffset))?Math.max(-1e12,Math.min(1e12,Number(src.balOffset))):0;
   const sa=src.stmtAnchor;
@@ -420,6 +534,12 @@ function normalizeState(input){
     if(!String(w.n||'').trim()||!Number.isFinite(price)||price<=0||!validDate(d))return null;
     let id=safeId(w.id);while(usedWish.has(id))id=uid();usedWish.add(id);
     return {id,n:String(w.n).trim().slice(0,120),p:price,c,d,s:Number.isFinite(saved)?Math.min(price,Math.max(0,saved)):0};
+  }).filter(Boolean);
+  out.rec=(Array.isArray(src.rec)?src.rec:[]).filter(x=>x&&typeof x==='object').map(x=>{
+    const amt=Number(x.a),c=CURRENCIES.includes(x.c)?x.c:'UAH';
+    if(!String(x.n||'').trim()||!Number.isFinite(amt)||amt===0)return null;
+    const cat=typeof x.cat==='string'&&(x.cat==='#inc'||catIds.has(x.cat))?x.cat:(amt>0?'#inc':'#other');
+    return{id:safeId(x.id),n:String(x.n).trim().slice(0,120),a:amt,c,cat};
   }).filter(Boolean);
   out.cxs=Array.isArray(out.cxs)?out.cxs.filter(x=>['BTC','ETH','USDT','BNB','SOL','USDC','XRP','DOGE','ADA','TRX'].includes(x)):['BTC'];
   out.cx=out.cx&&typeof out.cx==='object'?out.cx:{};
@@ -531,7 +651,7 @@ function applyRemote(remote){
 const cloudState=()=>({
   tx:S.tx,wishes:S.wishes,rates:S.rates,rdate:S.rdate,rman:S.rman,
   goal:S.goal,balOffset:S.balOffset,stmtAnchor:S.stmtAnchor,
-  theme:S.theme,cur:S.cur,cxc:S.cxc,lang:S.lang,v:2,pct:S.pct,privacy:!!S.privacy,billDay:S.billDay||1,showCrypto:S.showCrypto!==false,decimals:S.decimals||'auto',langLinksCur:S.langLinksCur!==false,rateSrc:S.rateSrc||'auto',rsrc:S.rsrc||'nbu',cxs:S.cxs,cats:S.cats
+  theme:S.theme,cur:S.cur,cxc:S.cxc,lang:S.lang,v:2,pct:S.pct,privacy:!!S.privacy,billDay:S.billDay||1,showCrypto:S.showCrypto!==false,decimals:S.decimals||'auto',langLinksCur:S.langLinksCur!==false,rateSrc:S.rateSrc||'auto',rsrc:S.rsrc||'nbu',ui:normUi(S.ui),rec:S.rec||[],cxs:S.cxs,cats:S.cats
 });
 async function writeLocalToCloud(expectedRemote){
   const remote=await FIRESTORE.get(SYNC_KEY);
@@ -647,7 +767,7 @@ const now=new Date();const APP_VER='3.2.0',PIN_KEY='stashly_pin';
 const getPinHash=()=>{try{return localStorage.getItem(PIN_KEY)||''}catch(e){return''}};
 let PIN_LOCKED=!!getPinHash(),PIN_BUF='',PIN_ERR='';
 async function hashPin(p){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stashly:'+p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of p)h=((h<<5)+h)+c.charCodeAt(0);return 'fb_'+String(h>>>0)}
-let CLR_W=0,CLR_S=0;
+let CLR_W=0,CLR_S=0,FAQ_OPEN=0,TX_EDIT=null,W_EDIT=null;
 let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
 let OPS_Q='',OPS_TYPE='all',OPS_CAT='all';
 const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0;const W_OPEN={};
@@ -659,13 +779,25 @@ for(const t of S.tx.filter(t=>inPeriod(t.d,P,M))){const v=conv(t.a,t.c,t),mo=t.d
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
 return{inc,exp,man,by,ms,k:Math.max(1,Object.keys(ms).length)}}
 const recOf=s=>Math.max(0,Math.min((s.inc-s.man)*(S.pct/100),s.inc-s.exp)/s.k);
-function donut(by){const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return`<p class=mu>${tr('noExp')}</p>`;
-const C=2*Math.PI*45;let acc=0;const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
-const limits=S.cats.filter(c=>c.limit>0).map(c=>{
-  const id=cid(c),spent=by[id]||0,limInCur=c.limit/r(S.cur),pct=Math.min(100,spent/limInCur*100),over=spent>limInCur;
-  return`<div class=lim-row><div class=lim-h><span class="${over?'neg':''}">${esc(CN(c))}</span><span class="${over?'neg':'mu'}">${fmt(spent)} / ${fmt(limInCur)}</span></div><div class="pb ${over?'over':''}" style="margin:4px 0"><i style="width:${pct}%"></i></div></div>`;
-}).join('');
-return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits}
+function donut(by){
+  const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);
+  if(!T)return`<p class=mu>${tr('noExp')}</p>`;
+  const st=(S.ui&&S.ui.catStyle)||'donut';
+  const limits=S.cats.filter(c=>c.limit>0).map(c=>{
+    const id=cid(c),spent=by[id]||0,limInCur=c.limit/r(S.cur),pct=Math.min(100,spent/limInCur*100),over=spent>limInCur;
+    return`<div class=lim-row><div class=lim-h><span class="${over?'neg':''}">${esc(CN(c))}</span><span class="${over?'neg':'mu'}">${fmt(spent)} / ${fmt(limInCur)}</span></div><div class="pb ${over?'over':''}" style="margin:4px 0"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  if(st==='bars'){
+    const mx=e[0][1]||1;
+    return e.map(([n,v],i)=>`<div class=bar-row><div class=bar-h><span>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div><div class=pb style="margin:2px 0"><i style="width:${(v/mx*100).toFixed(1)}%;background:${PAL[i%10]}"></i></div></div>`).join('')+limits;
+  }
+  if(st==='list'){
+    return`<div class=leg style="margin-top:6px">${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div>`+limits;
+  }
+  const C=2*Math.PI*45;let acc=0;
+  const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
+  return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span>${fmt(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits;
+}
 const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
 const cxCur=()=>S.cxc||S.cur,cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>S.showCrypto!==false&&(V==='crypto'||(V==='sum'&&S.cxs.length>0));
 const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const mn=Math.min(...a),mx=Math.max(...a),sp=mx-mn||1;return`<svg class=spk width=64 height=26 viewBox="0 0 64 26"><polyline class="${up?'su':'sd'}" points="${a.map((v,i)=>(i/(a.length-1)*64).toFixed(1)+','+(25-(v-mn)/sp*23).toFixed(1)).join(' ')}"/></svg>`};
@@ -707,33 +839,97 @@ const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFull
 const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
+function prevPeriodStr(p,mode){
+  if(mode==='y')return String(+p.slice(0,4)-1)+p.slice(4);
+  let[y,m]=p.split('-').map(Number);m--;if(m<1){m=12;y--}return iso(y,m,1).slice(0,7);
+}
+function statsFor(p,mode){
+  let inc=0,exp=0;
+  for(const t of S.tx.filter(t=>inPeriod(t.d,p,mode))){const v=conv(t.a,t.c,t);if(v>0)inc+=v;else exp-=v}
+  return{inc,exp};
+}
+function dailyChart(){
+  const days={};let maxV=0,maxD='';
+  for(const t of S.tx.filter(t=>inPeriod(t.d,P,'m')&&t.a<0)){const v=-conv(t.a,t.c,t);days[t.d]=(days[t.d]||0)+v;if(days[t.d]>maxV){maxV=days[t.d];maxD=t.d}}
+  if(!maxV)return`<p class=mu>${tr('noExp')}</p>`;
+  const ks=Object.keys(days).sort(),w=320,h=88,bw=Math.max(4,Math.min(18,(w-16)/Math.max(ks.length,1)-2));
+  const step=(w-16)/Math.max(ks.length,1);
+  const bars=ks.map((d,i)=>{const bh=Math.max(3,days[d]/maxV*(h-20));const x=(8+i*step+(step-bw)/2).toFixed(1),y=(h-14-bh).toFixed(1);return`<rect x="${x}" y="${y}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="var(--ac)"/>`}).join('');
+  return`<div class=mu>${esc(tr('maxDay',{d:fd(maxD),v:fmt(maxV)}))}</div><svg class=ch-svg viewBox="0 0 ${w} ${h}">${bars}<line x1="6" y1="${h-14}" x2="${w-6}" y2="${h-14}" stroke="var(--bd)" stroke-width="1"/><text x="8" y="${h-2}" font-size="9" fill="var(--mu)">${ks[0].slice(8)}</text><text x="${w-8}" y="${h-2}" font-size="9" fill="var(--mu)" text-anchor="end">${ks[ks.length-1].slice(8)}</text></svg>`;
+}
+function cashflowChart(){
+  const ms=[];let[y,m]=P.split('-').map(Number);
+  for(let i=0;i<6;i++){ms.unshift(iso(y,m,1).slice(0,7));m--;if(m<1){m=12;y--}}
+  const vals=ms.map(p=>({p,...statsFor(p,'m')}));
+  const maxV=Math.max(1,...vals.flatMap(x=>[x.inc,x.exp]));
+  const w=320,h=98,step=(w-16)/6,bw=Math.min(16,step/2-3);
+  const bars=vals.map((x,i)=>{
+    const cx=8+i*step+step/2;
+    const ih=Math.max(x.inc>0?2:0,x.inc/maxV*(h-24));
+    const eh=Math.max(x.exp>0?2:0,x.exp/maxV*(h-24));
+    const lbl=new Intl.DateTimeFormat(loc(),{month:'short'}).format(new Date(+x.p.slice(0,4),+x.p.slice(5,7)-1,1)).slice(0,3);
+    return`<rect x="${(cx-bw-1).toFixed(1)}" y="${(h-16-ih).toFixed(1)}" width="${bw.toFixed(1)}" height="${ih.toFixed(1)}" rx="2" fill="var(--ac)"/><rect x="${(cx+1).toFixed(1)}" y="${(h-16-eh).toFixed(1)}" width="${bw.toFixed(1)}" height="${eh.toFixed(1)}" rx="2" fill="var(--neg)"/><text x="${cx.toFixed(1)}" y="${h-3}" font-size="9" fill="var(--mu)" text-anchor="middle">${esc(lbl)}</text>`;
+  }).join('');
+  return`<svg class=ch-svg viewBox="0 0 ${w} ${h}">${bars}<line x1="6" y1="${h-16}" x2="${w-6}" y2="${h-16}" stroke="var(--bd)" stroke-width="1"/></svg><div class=ch-leg><span><i style="background:var(--ac)"></i>${tr('inc')}</span><span><i style="background:var(--neg)"></i>${tr('exp')}</span></div>`;
+}
+function goalsMini(){
+  if(!S.wishes.length)return`<p class=mu>${tr('noGoals')}</p>`;
+  return S.wishes.slice().sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(w=>{
+    const pct=Math.min(100,w.s/w.p*100);
+    return`<div class=bar-row><div class=bar-h><span>${esc(w.n)}</span><span class=mu>${Math.round(pct)}% · ${nf(w.s,0)}/${nf(w.p,0)} ${SYM[w.c]}</span></div><div class=pb style="margin:2px 0"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
+  }).join('');
+}
 function vSum(){
-  const s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-  let h=`<div id=cxr class=cxr>${cxRibbon()}</div>`;
-  h+=`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`;
-  h+=`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`;
-  h+=`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`;
+  const ui=normUi(S.ui),s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
+  const pv=statsFor(prevPeriodStr(P,M),M);
+  const deltaTxt=(cur,prev)=>{if(!prev||prev<=0)return'';const pct=Math.round((cur-prev)/prev*100);return`${pct>=0?'+':''}${pct}%`};
+  const incD=deltaTxt(s.inc,pv.inc),expD=deltaTxt(s.exp,pv.exp);
+  const top5=S.tx.filter(t=>inPeriod(t.d,P,M)&&t.a<0).map(t=>({t,v:-conv(t.a,t.c,t)})).sort((a,b)=>b.v-a.v).slice(0,5);
+  const cmpHtml=(pv.inc>0||pv.exp>0)?`<div class=mu style="margin-bottom:8px">${tr('inc')} ${tr('vsPrev')} <b class="${s.inc>=pv.inc?'pos':'neg'}">${incD||'—'}</b> · ${tr('exp')} ${tr('vsPrev')} <b class="${s.exp<=pv.exp?'pos':'neg'}">${expD||'—'}</b></div>`:`<p class=mu>${tr('noPrev')}</p>`;
+  const topHtml=top5.length?top5.map(({t,v})=>`<div class=top-exp><span>${esc(t.t||tr('noDesc'))} <span class=mu>· ${fd(t.d)}</span></span><b class=neg>${fmt(v)}</b></div>`).join(''):`<p class=mu>${tr('noExp')}</p>`;
+  const blocks={
+    cxr:()=>`<div id=cxr class=cxr>${cxRibbon()}</div>`,
+    kpi:()=>`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`,
+    donut:()=>`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`,
+    topexp:()=>dt('topexp','📊 '+tr('topExpTitle'),cmpHtml+topHtml),
+    save:()=>`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b style="color:var(--tx)">${fmt(left)}</b></p></div>`,
+    daily:()=>`<div class=card><b>📅 ${tr('w_daily')}</b>${dailyChart()}</div>`,
+    cashflow:()=>`<div class=card><b>📈 ${tr('w_cashflow')}</b>${cashflowChart()}</div>`,
+    goals:()=>`<div class=card><b>🎯 ${tr('w_goals')}</b>${goalsMini()}</div>`,
+  };
+  let h=ui.order.filter(k=>ui.show[k]&&blocks[k]).map(k=>blocks[k]()).join('');
   if(M==='y'){const ks=Object.keys(s.ms).sort();h+=`<div class=card><b>${tr('byMon')}</b><table><tr><th></th><th>${tr('inc')}</th><th>${tr('exp')}</th></tr>${ks.map(k=>`<tr><td>${esc(fm(k))}</td><td class=pos>${fmt(s.ms[k][0])}</td><td class=neg>${fmt(s.ms[k][1])}</td></tr>`).join('')||`<tr><td colspan=3 class=mu>${tr('noData')}</td></tr>`}</table></div>`}
   return h;
 }
-const row=t=>`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)}${t.m?' · MCC '+esc(t.m):''} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
+const row=t=>{
+  if(TX_EDIT===t.id){
+    return`<div class=ed-box><label>${tr('cDate')}<input type=date id=et_d value="${esc(t.d)}"></label><label>${tr('type')}<select id=et_y><option value=e ${t.a<0?'selected':''}>${tr('expense')}</option><option value=i ${t.a>0?'selected':''}>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=et_a value="${Math.abs(t.a)}"></label><label>${tr('cCur')}<select id=et_c>${['UAH','USD','EUR'].map(c=>`<option ${c===t.c?'selected':''}>${c}</option>`).join('')}</select></label><label>${tr('cDesc')}<input type=text id=et_t value="${esc(t.t||'')}"></label><div class=sync-row><button class=pri data-a=savetx data-id="${esc(t.id)}">${tr('saveBtn')}</button><button data-a=canceledtx>${tr('cancel')}</button></div></div>`;
+  }
+  return`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)}${t.m?' · MCC '+esc(t.m):''} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=edittx data-id="${esc(t.id)}" aria-label="${esc(tr('editLbl'))}">✎</button><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
+};
+function opsListHtml(){
+  const q=normDesc(OPS_Q);
+  const L=S.tx.filter(t=>{
+    if(!inPeriod(t.d,P,'m'))return false;
+    if(OPS_TYPE==='exp'&&t.a>=0)return false;
+    if(OPS_TYPE==='inc'&&t.a<=0)return false;
+    if(OPS_CAT!=='all'&&t.cat!==OPS_CAT)return false;
+    if(q&&!normDesc(t.t).includes(q)&&!String(t.m||'').toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>b.d.localeCompare(a.d));
+  return L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`;
+}
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc><option>UAH</option><option>USD</option><option>EUR</option></select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
 h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
 h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c><option>UAH</option><option>USD</option><option>EUR</option></select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
-const q=normDesc(OPS_Q);
-const L=S.tx.filter(t=>{
-  if(!inPeriod(t.d,P,'m'))return false;
-  if(OPS_TYPE==='exp'&&t.a>=0)return false;
-  if(OPS_TYPE==='inc'&&t.a<=0)return false;
-  if(OPS_CAT!=='all'&&t.cat!==OPS_CAT)return false;
-  if(q&&!normDesc(t.t).includes(q)&&!String(t.m||'').toLowerCase().includes(q))return false;
-  return true;
-}).sort((a,b)=>b.d.localeCompare(a.d));
+const recList=(S.rec||[]).map(x=>`<div class=rec-row><div><b>${esc(x.n)}</b><div class="mu ${x.a>0?'pos':'neg'}">${x.a>0?'+':'−'}${Math.abs(x.a).toFixed(2)} ${SYM[x.c]} · ${esc(x.a>0?tr('income1'):cl(x.cat))}</div></div><div class=rr><button data-a=recadd data-id="${esc(x.id)}">${tr('recAddMon')}</button><button data-a=recdel data-id="${esc(x.id)}">✕</button></div></div>`).join('')||`<p class=mu>${tr('recEmpty')}</p>`;
+const recForm=`<div class=sub-sec><label>${tr('cDesc')}<input type=text id=rc_n placeholder="${esc(tr('recNamePh'))}"></label><div class=bar style="margin:6px 0"><select id=rc_y style="flex:1"><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select><input type=number inputmode=decimal id=rc_a placeholder="${esc(tr('amtPh'))}" style="flex:1;min-width:0"><select id=rc_c>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select></div><select id=rc_cat style="width:100%;margin-bottom:8px">${S.cats.map(c=>`<option value="${esc(cid(c))}">${esc(CN(c))}</option>`).join('')}</select><button data-a=recnew style="width:100%">${tr('add')}</button></div>`;
+h+=dt('rec','🔁 '+tr('recTitle'),`<p class=mu>${tr('recHint')}</p>${recList}${recForm}`);
 h+=`<div class=flt-row><input type=search data-a=opsq value="${esc(OPS_Q)}" placeholder="${esc(tr('searchPh'))}"><select data-a=opstype><option value=all ${OPS_TYPE==='all'?'selected':''}>${tr('fAll')}</option><option value=exp ${OPS_TYPE==='exp'?'selected':''}>${tr('expense')}</option><option value=inc ${OPS_TYPE==='inc'?'selected':''}>${tr('income1')}</option></select><select data-a=opscat><option value=all ${OPS_CAT==='all'?'selected':''}>${tr('fCat')}</option>${S.cats.map(c=>`<option value="${esc(cid(c))}" ${OPS_CAT===cid(c)?'selected':''}>${esc(CN(c))}</option>`).join('')}</select></div>`;
-return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`}</div>`}
+return h+`<div class=card id=ops_list>${opsListHtml()}</div>`}
 const ratesCard=()=>{const note=S.rman?tr('rMan'):S.rdate?tr(S.rsrc==='ecb'?'rEcb':'rNbu',{d:S.rdate}):'';const base=R_BASE||S.cur;const rows=RATE_LIST.filter(c=>c!==base).map(c=>{const v=r(base)/r(c);const dec=c==='JPY'?2:v>=100?1:v>=10?2:4;return`<tr><td><b>${c}</b> <span class=mu>(${esc(tr('cur_'+c))})</span></td><td>${nf(v,dec)} ${FX_SYM[c]||''}</td></tr>`}).join('');const tabs=`<div class="seg full" style="margin-bottom:8px">${['USD','EUR','UAH'].map(b=>`<button data-a=rbase data-v=${b} class="${base===b?'on':''}">1 ${b}</button>`).join('')}</div>`;const edits=`<details data-k=redit ${DO.redit?'open':''} style="margin:8px 0"><summary class=mu>${tr('rManualLbl')}</summary>${['USD','EUR','GBP','PLN','CHF','CAD','JPY'].map(c=>`<label>1 ${c} <span class=mu>(${esc(tr('cur_'+c))})</span> = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${+(r(c).toFixed(c==='JPY'?4:2))}"></label>`).join('')}</details>`;const srcSel=`<label>${tr('rateSrcLbl')}<select data-a=ratesrc><option value=auto ${(S.rateSrc||'auto')==='auto'?'selected':''}>${tr('rsAuto')}</option><option value=nbu ${S.rateSrc==='nbu'?'selected':''}>${tr('rsNbu')}</option><option value=ecb ${S.rateSrc==='ecb'?'selected':''}>${tr('rsEcb')}</option></select></label>`;return dt('rates',tr('rates'),`<p class=mu>${esc(note)} ${tr('rEdit')}</p>${srcSel}${tabs}<table>${rows}</table>${edits}<button data-a=nbu>${tr('updNbu')}</button>`)};
 const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`);
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
@@ -741,16 +937,43 @@ const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}
 const au=getAuthStore();
 const cloudBytes=new TextEncoder().encode(JSON.stringify(cloudState())).length,cloudKb=(cloudBytes/1024).toFixed(1),cloudPct=Math.min(100,cloudBytes/800000*100);
 const cloudMeter=`<div class=lim-row style="margin:6px 0 8px"><div class=mu>${esc(tr('cloudSize',{u:cloudKb}))}</div><div class="pb ${cloudBytes>500000?'over':''}" style="margin:4px 0"><i style="width:${cloudPct}%"></i></div></div>`;
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p>${cloudMeter}<div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
-const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div><button data-a=expcsv style="width:100%;margin-top:8px">${tr('exportCsv')}</button></div>`;
-const uiCard=`<div class=card><b>${tr('uiTitle')}</b>`+`<label class=sw-row><span>${tr('privLbl')}</span><input type=checkbox data-a=setpriv ${S.privacy?'checked':''}></label>`+`<label class=sw-row><span>${tr('showCryptoLbl')}</span><input type=checkbox data-a=setshowcx ${S.showCrypto!==false?'checked':''}></label>`+`<label class=sw-row><span>${tr('langCurLbl')}</span><input type=checkbox data-a=setlangcur ${S.langLinksCur!==false?'checked':''}></label>`+`<label>${tr('decLbl')}${seg('dec',[['auto',tr('decAuto'),S.decimals==='auto'],[0,'0',Number(S.decimals)===0],[2,'0.00',Number(S.decimals)===2]])}</label>`+`<label>${tr('billDayLbl')}<input type=number inputmode=numeric data-a=billday min=1 max=28 value="${S.billDay||1}"></label><p class=mu>${tr('billDayHint')}</p>`+`</div>`;
+const cloudBody=`<p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p>${cloudMeter}<div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)
++`<div class=sub-sec><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div><button data-a=expcsv style="width:100%;margin-top:8px">${tr('exportCsv')}</button></div>`;
+const uiBody=`<label><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</label>`
++`<label><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</label>`
++`<div class=sub-sec>`
++`<label class=sw-row><span>${tr('privLbl')}</span><input type=checkbox data-a=setpriv ${S.privacy?'checked':''}></label>`
++`<label class=sw-row><span>${tr('showCryptoLbl')}</span><input type=checkbox data-a=setshowcx ${S.showCrypto!==false?'checked':''}></label>`
++`<label class=sw-row><span>${tr('langCurLbl')}</span><input type=checkbox data-a=setlangcur ${S.langLinksCur!==false?'checked':''}></label>`
++`<label>${tr('decLbl')}${seg('dec',[['auto',tr('decAuto'),S.decimals==='auto'],[0,'0',Number(S.decimals)===0],[2,'0.00',Number(S.decimals)===2]])}</label>`
++`</div>`;
+const note=S.rman?tr('rMan'):S.rdate?tr(S.rsrc==='ecb'?'rEcb':'rNbu',{d:S.rdate}):'';
+const base=R_BASE||S.cur;
+const rows=RATE_LIST.filter(c=>c!==base).map(c=>{const v=r(base)/r(c);const dec=c==='JPY'?2:v>=100?1:v>=10?2:4;return`<tr><td><b>${c}</b> <span class=mu>(${esc(tr('cur_'+c))})</span></td><td>${nf(v,dec)} ${FX_SYM[c]||''}</td></tr>`}).join('');
+const rtabs=`<div class="seg full" style="margin-bottom:8px">${['USD','EUR','UAH'].map(b=>`<button data-a=rbase data-v=${b} class="${base===b?'on':''}">1 ${b}</button>`).join('')}</div>`;
+const edits=`<details data-k=redit ${DO.redit?'open':''} style="margin:8px 0"><summary class=mu>${tr('rManualLbl')}</summary>${['USD','EUR','GBP','PLN','CHF','CAD','JPY'].map(c=>`<label>1 ${c} <span class=mu>(${esc(tr('cur_'+c))})</span> = ₴<input type=number inputmode=decimal data-a=rate data-c=${c} value="${+(r(c).toFixed(c==='JPY'?4:2))}"></label>`).join('')}</details>`;
+const srcSel=`<label>${tr('rateSrcLbl')}<select data-a=ratesrc><option value=auto ${(S.rateSrc||'auto')==='auto'?'selected':''}>${tr('rsAuto')}</option><option value=nbu ${S.rateSrc==='nbu'?'selected':''}>${tr('rsNbu')}</option><option value=ecb ${S.rateSrc==='ecb'?'selected':''}>${tr('rsEcb')}</option></select></label>`;
+const ratesBody=`<label>${tr('billDayLbl')}<input type=number inputmode=numeric data-a=billday min=1 max=28 value="${S.billDay||1}"></label><p class=mu>${tr('billDayHint')}</p><div class=sub-sec><p class=mu>${esc(note)} ${tr('rEdit')}</p>${srcSel}${rtabs}<table>${rows}</table>${edits}<button data-a=nbu style="width:100%">${tr('updNbu')}</button></div>`;
 const hasPin=!!getPinHash();
-const pinCard=`<div class=card><b>🔒 ${tr('pinTitle')}</b><p class=mu>${tr('pinHint')}</p><div class=bar style="margin:6px 0 0"><input type=password inputmode=numeric maxlength=4 id=in_pin placeholder="0000" style="flex:1;min-width:0"><button data-a=pinset>${tr('pinSet')}</button></div>${hasPin?`<button data-a=pinrem style="width:100%;margin-top:8px">${tr('pinRemove')}</button>`:''}</div>`;
+const secBody=`<p class=mu>${tr('pinHint')}</p><div class=bar style="margin:6px 0 0"><input type=password inputmode=numeric maxlength=4 id=in_pin placeholder="0000" style="flex:1;min-width:0"><button data-a=pinset>${tr('pinSet')}</button></div>${hasPin?`<button data-a=pinrem style="width:100%;margin-top:8px">${tr('pinRemove')}</button>`:''}`
++`<div class=sub-sec>`
++`<div class=dg-in><button data-a=clearwish class="danger${CLR_W?' on':''}">${CLR_W?tr('clearWishConf'):tr('clearWish')}</button>${CLR_W?`<button data-a=clearwishno aria-label="${tr('cancel')}">✕</button>`:''}</div>`
++`<div class=dg-in><button data-a=resetset class="danger${CLR_S?' on':''}">${CLR_S?tr('resetSetConf'):tr('resetSet')}</button>${CLR_S?`<button data-a=resetsetno aria-label="${tr('cancel')}">✕</button>`:''}</div>`
++`<div class=dg-in><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`
++`</div>`;
 const swActive=('serviceWorker' in navigator&&navigator.serviceWorker.controller)?tr('swOn'):tr('swOff');
-const aboutCard=`<div class=card><b>ℹ️ ${tr('aboutTitle')}</b><p class=mu>Stashly v${APP_VER} · ${esc(swActive)}</p><button data-a=updapp style="width:100%">${tr('updApp')}</button></div>`;
-return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+uiCard+ratesCard()+(S.showCrypto!==false?cxSetCard():'')+pinCard+aboutCard+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
-+`<div class="card dg"><button data-a=clearwish class="danger${CLR_W?' on':''}">${CLR_W?tr('clearWishConf'):tr('clearWish')}</button>${CLR_W?`<button data-a=clearwishno aria-label="${tr('cancel')}">✕</button>`:''}</div>`+`<div class="card dg"><button data-a=resetset class="danger${CLR_S?' on':''}">${CLR_S?tr('resetSetConf'):tr('resetSet')}</button>${CLR_S?`<button data-a=resetsetno aria-label="${tr('cancel')}">✕</button>`:''}</div>`+`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
+const aboutCard=`<div class=card><div class=about-h><b>ℹ️ ${tr('aboutTitle')}</b><button class=faq-btn data-a=faqopen aria-label="${esc(tr('faqTitle'))}">?</button></div><p class=mu>Stashly v${APP_VER} · ${esc(swActive)}</p><button data-a=updapp style="width:100%">${tr('updApp')}</button></div>`;
+const ui=normUi(S.ui);
+const wRows=ui.order.map((k,i)=>`<div class=ui-row><label><input type=checkbox data-a=uishow data-v=${k} ${ui.show[k]?'checked':''}> ${tr('w_'+k)}</label><button class=ui-mv data-a=uimv data-v=${k} data-d=-1 ${i===0?'disabled':''}>↑</button><button class=ui-mv data-a=uimv data-v=${k} data-d=1 ${i===ui.order.length-1?'disabled':''}>↓</button></div>`).join('');
+const accRow=`<div class=acc-row>${ACCENTS.map(c=>`<button class="acc-dot ${ui.accent===c?'on':''}" data-a=uiacc data-v="${c}" aria-label="${c||tr('accDef')}" style="background:${c||'linear-gradient(135deg,var(--mu),var(--bd))'}"></button>`).join('')}</div>`;
+const customBody=`<p class=mu>${tr('uiWidgets')}</p>${wRows}`+`<div class=sub-sec><label>${tr('catStyleLbl')}${seg('uics',[['donut',tr('cs_donut'),ui.catStyle==='donut'],['bars',tr('cs_bars'),ui.catStyle==='bars'],['list',tr('cs_list'),ui.catStyle==='list']])}</label>`+`<label class=sw-row><span>${tr('showWishLbl')}</span><input type=checkbox data-a=uishowwish ${ui.showWish!==false?'checked':''}></label>`+`<label>${tr('accentLbl')}${accRow}</label>`+`<label>${tr('densLbl')}${seg('uicomp',[['0',tr('densNorm'),!ui.compact],['1',tr('densComp'),!!ui.compact]])}</label>`+`<button data-a=uireset style="width:100%;margin-top:8px">${tr('uiReset')}</button></div>`;
+const catsFolder=dt('cats','🏷 '+tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`);
+const cxFolder=S.showCrypto!==false?dt('cxset','🪙 '+tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`):'';
+const advBody=`<div class=adv-in>`+dt('custom','🧩 '+tr('setCustom'),customBody)+dt('rates','💱 '+tr('setRates'),ratesBody)+catsFolder+cxFolder+dt('sec','🔒 '+tr('setSec'),secBody)+`</div>`;
+return dt('cloud','☁️ '+tr('setCloud'),cloudBody)
++dt('ui','🎨 '+tr('setUi'),uiBody)
++dt('adv','⚙️ '+tr('setAdv'),advBody)
++aboutCard}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
 const alt=(v,c)=>c===S.cur?'':'≈ '+fmt(conv(v,c));
@@ -761,9 +984,12 @@ else if(days<=0)st=`<p class=neg><b>${tr('over')}</b> ${tr('overT',{a:fc(left,w.
 else{const d=left/days,wk=Math.min(left,d*7);st=`<p class=mu>${tr('left',{a:fc(left,w.c),d:days})}</p><div class=grid style="grid-template-columns:1fr 1fr"><div class=card style="background:var(--bd)"><div class=mu>${tr('perDay')}</div><div class=big>${fc(d,w.c)}</div><div class=mu>${alt(d,w.c)}</div></div><div class=card style="background:var(--bd)"><div class=mu>${tr('perWeek')}</div><div class=big>${fc(wk,w.c)}</div><div class=mu>${alt(wk,w.c)}</div></div></div>`}
 let eta='';
 if(left>0&&recMonth>0){const leftCur=conv(left,w.c);const mo=Math.max(1,Math.ceil(leftCur/recMonth));eta=`<p class=mu>${esc(tr('etaGoal',{m:mo}))}</p>`;}
-return`<div class=card><div class=wh><b>${esc(w.n)}</b><button data-a=delwish data-id="${esc(w.id)}">✕</button></div><div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}${eta}<div class=bar><input type=number inputmode=decimal id="w_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id="${esc(w.id)}">${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id="${esc(w.id)}">${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id="ws_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id="${esc(w.id)}">${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
+const editBox=W_EDIT===w.id?`<div class=ed-box><label>${tr('what')}<input type=text id=ew_n value="${esc(w.n)}"></label><label>${tr('price')}<input type=number inputmode=decimal id=ew_p value="${w.p}"></label><label>${tr('cCur')}<select id=ew_c>${['UAH','USD','EUR'].map(c=>`<option ${c===w.c?'selected':''}>${c}</option>`).join('')}</select></label><div class=sync-row><button class=pri data-a=savewish data-id="${esc(w.id)}">${tr('saveBtn')}</button><button data-a=canceledw>${tr('cancel')}</button></div></div>`:'';
+return`<div class=card><div class=wh><b>${esc(w.n)}</b><span class=rr><button data-a=editwish data-id="${esc(w.id)}" aria-label="${esc(tr('editLbl'))}">✎</button><button data-a=delwish data-id="${esc(w.id)}">✕</button></span></div>${editBox}<div class=mu>${fc(w.s,w.c)} ${tr('of')} ${fc(w.p,w.c)} · ${Math.round(pct)}%</div><div class=pb><i style="width:${pct}%"></i></div>${st}${eta}<div class=bar><input type=number inputmode=decimal id="w_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0"><button class=pri data-a=wadd data-id="${esc(w.id)}">${tr('topUp')}</button></div><div class=w-sub><button class="w-mini ${W_OPEN[w.id]?'on':''}" data-a=wtog data-id="${esc(w.id)}">${tr('wd')}</button>${W_OPEN[w.id]?`<input type=number inputmode=decimal id="ws_${esc(w.id)}" placeholder="${tr('amtPh')}" style="flex:1;min-width:0;padding:5px 8px;font-size:16px"><button class=w-mini data-a=wsub data-id="${esc(w.id)}">${tr('wdBtn')}</button>`:''}</div><label class=mu>${tr('gDate')}${dpick('wd_'+w.id,w.d,w.id)}</label></div>`};
 const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
-return`<div class=card><b>${tr('newGoal')}</b><label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish>${tr('addGoal')}</button></div>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
+const nwOpen=DO.newwish!==undefined?DO.newwish:(L.length===0);
+const nwForm=`<label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c><option ${S.cur==='UAH'?'selected':''}>UAH</option><option ${S.cur==='USD'?'selected':''}>USD</option><option ${S.cur==='EUR'?'selected':''}>EUR</option></select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish style="width:100%">${tr('addGoal')}</button>`;
+return`<details class=card data-k=newwish ${nwOpen?'open':''}><summary>➕ ${tr('newGoal')}</summary>${nwForm}</details>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
 const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<input type=number data-a=year value="${P.slice(0,4)}" min=2000 max=2100>`:perCtl()}</div>`;
 const MC={dark:'#0c0d10',purple:'#0f0a1c',light:'#eef0f4'};
 const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.purple};
@@ -793,13 +1019,19 @@ if(!document.startViewTransition||rm){apply();fx();return}
 const x=rc.left+rc.width/2,y=rc.top+rc.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 const vt=document.startViewTransition(apply);
 vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:480,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});fx()}).catch(()=>{})}
+function faqModal(){const qs=[1,2,3,4,5,6,7].map(i=>`<details${i===1?' open':''}><summary>${tr('fq'+i+'q')}</summary><p>${tr('fq'+i+'a')}</p></details>`).join('');return`<div class=faq-ov data-a=faqbg><div class=faq-m><div class=about-h><h3>❓ ${tr('faqTitle')}</h3><button class=faq-btn data-a=faqclose aria-label="${esc(tr('faqClose'))}">✕</button></div><p class=mu style="margin:2px 0 8px">Stashly v${APP_VER}</p>${qs}<button data-a=faqclose style="width:100%;margin-top:10px">${tr('faqClose')}</button></div></div>`}
 function renderPin(){const dots=[0,1,2,3].map(i=>`<i class="${i<PIN_BUF.length?'f':''}"></i>`).join('');const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];A.innerHTML=`<div class=pin-ov><b class=brand>Stashly</b><div class=mu>${tr('pinEnter')}</div><div class=pin-dots>${dots}</div>${PIN_ERR?`<div class=neg>${esc(PIN_ERR)}</div>`:'<div style="height:20px"></div>'}<div class=pin-pad>${keys.map(k=>k?`<button data-a=pinkey data-v=${k}>${k}</button>`:'<span></span>').join('')}</div></div>`}
-function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);syncMeta();
+function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);
+document.documentElement.classList.toggle('modal-open',!!FAQ_OPEN);
+const _ui=normUi(S.ui);document.documentElement.classList.toggle('compact',!!_ui.compact);
+if(_ui.accent)document.documentElement.style.setProperty('--ac',_ui.accent);else document.documentElement.style.removeProperty('--ac');
+syncMeta();
 if(PIN_LOCKED&&getPinHash()){renderPin();return}
 if(S.showCrypto===false&&V==='crypto')V='sum';
-const visTabs=S.showCrypto!==false?TABS:TABS.filter(k=>k!=='crypto');
+if(_ui.showWish===false&&V==='wish')V='sum';
+const visTabs=TABS.filter(k=>(k!=='crypto'||S.showCrypto!==false)&&(k!=='wish'||_ui.showWish!==false));
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
-A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class=top-btn data-a=priv aria-label="${esc(tr('privLbl'))}">${S.privacy?'🙈':'👁'}</button><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'');
+A.innerHTML=`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class=top-btn data-a=priv aria-label="${esc(tr('privLbl'))}">${S.privacy?'🙈':'👁'}</button><select data-a=cur>${['UAH','USD','EUR'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=msg>${esc(MSG)}</p>`:'')+(FAQ_OPEN?faqModal():'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
@@ -960,12 +1192,29 @@ SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
 setSyncStatus('idle','syncNoConfig');render()}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='clearwish')CLR_W=0;if(a!=='resetset')CLR_S=0;if(a!=='signout')SO_CONFIRM=0;
 if(a==='pinkey'){PIN_ERR='';if(v==='⌫')PIN_BUF=PIN_BUF.slice(0,-1);else if(PIN_BUF.length<4)PIN_BUF+=v;if(PIN_BUF.length===4){hashPin(PIN_BUF).then(h=>{if(h===getPinHash()){PIN_LOCKED=false;PIN_BUF='';PIN_ERR=''}else{PIN_BUF='';PIN_ERR=tr('pinBad')}render()});return}render();return}
+if(a==='faqopen'){FAQ_OPEN=1;render();return}
+if(a==='faqclose'){FAQ_OPEN=0;render();return}
+if(a==='faqbg'){if(e.target===b){FAQ_OPEN=0;render()}return}
+if(a==='edittx'){TX_EDIT=b.dataset.id;render();return}
+if(a==='canceledtx'){TX_EDIT=null;render();return}
+if(a==='savetx'){const t=S.tx.find(x=>x.id===b.dataset.id);const d=$('#et_d').value,n=pn($('#et_a').value),c=$('#et_c').value,tx=$('#et_t').value.trim();if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c)){MSG=tr('eDA');render();return}if(t){t.d=d;t.a=$('#et_y').value==='e'?-Math.abs(n):Math.abs(n);t.c=c;t.fxRate=r(c);t.t=tx.slice(0,500);if(t.a>0)t.cat='#inc';else if(t.cat==='#inc')t.cat=guess(t.t,t.a,t.m)}TX_EDIT=null;save();render();return}
+if(a==='recnew'){const n=$('#rc_n').value.trim(),amt=pn($('#rc_a').value),c=$('#rc_c').value,tp=$('#rc_y').value,cat=$('#rc_cat').value;if(!n||!Number.isFinite(amt)||amt<=0||!CURRENCIES.includes(c)){MSG=tr('eDA');render();return}S.rec=S.rec||[];S.rec.push({id:uid(),n:n.slice(0,120),a:tp==='e'?-Math.abs(amt):Math.abs(amt),c,cat:tp==='e'?cat:'#inc'});save();render();return}
+if(a==='recdel'){S.rec=(S.rec||[]).filter(x=>x.id!==b.dataset.id);save();render();return}
+if(a==='recadd'){const x=(S.rec||[]).find(k=>k.id===b.dataset.id);if(x){const day=String(Math.min(28,Math.max(1,Number(S.billDay)||1))).padStart(2,'0');S.tx.push({id:uid(),d:P+'-'+day,a:x.a,c:x.c,fxRate:r(x.c),t:x.n,m:'',cat:x.a>0?'#inc':x.cat});MSG=tr('recAdded');save()}render();return}
+if(a==='editwish'){W_EDIT=b.dataset.id;render();return}
+if(a==='canceledw'){W_EDIT=null;render();return}
+if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').value.trim(),p=pn($('#ew_p').value),c=$('#ew_c').value;if(!n||!Number.isFinite(p)||p<=0||!CURRENCIES.includes(c)){MSG=tr('eGoal');render();return}if(w){w.n=n.slice(0,120);w.p=p;w.c=c;w.s=Math.min(w.s,p)}W_EDIT=null;save();render();return}
+if(a==='uimv'){S.ui=normUi(S.ui);const i=S.ui.order.indexOf(v),d=+b.dataset.d,j=i+d;if(i>=0&&j>=0&&j<S.ui.order.length){const tmp=S.ui.order[i];S.ui.order[i]=S.ui.order[j];S.ui.order[j]=tmp;save()}render();return}
+if(a==='uics'){S.ui=normUi(S.ui);S.ui.catStyle=v;save();render();return}
+if(a==='uiacc'){S.ui=normUi(S.ui);S.ui.accent=v;save();render();return}
+if(a==='uicomp'){S.ui=normUi(S.ui);S.ui.compact=v==='1';save();render();return}
+if(a==='uireset'){S.ui=JSON.parse(JSON.stringify(UI_DEF));MSG=tr('uiResetOk');save();render();return}
 if(a==='priv'){S.privacy=!S.privacy;save();render();return}
 if(a==='dec'){S.decimals=v==='auto'?'auto':Number(v);save();render();return}
 if(a==='expcsv'){const escC=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';const hdr=['Date','Type','Category','Amount','Currency','Description','MCC'].join(';');const rows=S.tx.slice().sort((x,y)=>y.d.localeCompare(x.d)).map(t=>[t.d,t.a>0?'income':'expense',escC(cl(t.cat)),t.a,t.c,escC(t.t||''),t.m||''].join(';'));const blob=new Blob(['\uFEFF'+hdr+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download='stashly-transactions-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.csv';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
 if(a==='clearwish'){if(CLR_W){S.wishes=[];CLR_W=0;save()}else CLR_W=1;render();return}
 if(a==='clearwishno'){CLR_W=0;render();return}
-if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.lang=d.lang;S.theme=d.theme;S.cur=d.cur;S.pct=d.pct;S.privacy=d.privacy;S.billDay=d.billDay;S.showCrypto=d.showCrypto;S.decimals=d.decimals;S.langLinksCur=d.langLinksCur;S.rateSrc=d.rateSrc;S.cxs=d.cxs;S.cats=d.cats;S.rates=d.rates;S.rman=0;R_BASE=null;CLR_S=0;MSG=tr('resetOk');save()}else CLR_S=1;render();return}
+if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.ui=JSON.parse(JSON.stringify(UI_DEF));S.lang=d.lang;S.theme=d.theme;S.cur=d.cur;S.pct=d.pct;S.privacy=d.privacy;S.billDay=d.billDay;S.showCrypto=d.showCrypto;S.decimals=d.decimals;S.langLinksCur=d.langLinksCur;S.rateSrc=d.rateSrc;S.cxs=d.cxs;S.cats=d.cats;S.rates=d.rates;S.rman=0;R_BASE=null;CLR_S=0;MSG=tr('resetOk');save()}else CLR_S=1;render();return}
 if(a==='resetsetno'){CLR_S=0;render();return}
 if(a==='pinset'){const pv=($('#in_pin').value||'').trim();if(!/^\d{4}$/.test(pv)){MSG=tr('pinNeed4');render();return}hashPin(pv).then(h=>{try{localStorage.setItem(PIN_KEY,h)}catch(e){}MSG=tr('pinSaved');render()});return}
 if(a==='pinrem'){try{localStorage.removeItem(PIN_KEY)}catch(e){}PIN_LOCKED=false;MSG=tr('pinRemoved');render();return}
@@ -1011,7 +1260,7 @@ else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$(
 else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
 if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))MSG=tr('eDA');else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=d.slice(0,7)}}
 if(JSON.stringify(S)!==beforeState)save();render()});
-A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;render();}});
+A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();else render();}});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='impjson'){
@@ -1028,13 +1277,15 @@ if(a==='impjson'){
   }).catch(()=>{MSG=tr('backupErr');render()});
   return
 }
+if(a==='uishow'){S.ui=normUi(S.ui);S.ui.show[el.dataset.v]=el.checked;save();render();return}
+if(a==='uishowwish'){S.ui=normUi(S.ui);S.ui.showWish=el.checked;if(!el.checked&&V==='wish')V='sum';save();render();return}
 if(a==='setpriv'){S.privacy=el.checked;save();render();return}
 if(a==='setshowcx'){S.showCrypto=el.checked;if(!S.showCrypto&&V==='crypto')V='sum';save();render();return}
 if(a==='setlangcur'){S.langLinksCur=el.checked;save();render();return}
 if(a==='billday'){const n=parseInt(el.value,10);S.billDay=Number.isFinite(n)?Math.min(28,Math.max(1,n)):1;save();render();return}
 if(a==='ratesrc'){S.rateSrc=el.value;S.rman=0;save();fetchRates(1);return}
-if(a==='opstype'){OPS_TYPE=el.value;render();return}
-if(a==='opscat'){OPS_CAT=el.value;render();return}
+if(a==='opstype'){OPS_TYPE=el.value;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();else render();return}
+if(a==='opscat'){OPS_CAT=el.value;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();else render();return}
 if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n*r(S.cur)))}
 else if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n*r(S.cur):null}
 else if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
