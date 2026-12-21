@@ -130,7 +130,7 @@ const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')
 const uid=()=>Math.random().toString(36).slice(2,10);
 const FB_API_KEY='AIzaSyBskNF33w5nhbQYg8XWEQYSanOmHz4umFA',FB_PROJECT='stashly-f649b';
 const getAuthStore=()=>{try{const a=JSON.parse(localStorage.getItem('stashly_auth')||'null');return a&&a.refreshToken&&a.email?a:null}catch(e){return null}};
-let AUTH_BUSY=0,AUTH_EMAIL='';
+let AUTH_BUSY=0,AUTH_EMAIL='',AUTH_PW='',AUTH_MSG='',SO_CONFIRM=0;
 const DC=[['Продукты',1,'атб,сильпо,silpo,novus,ашан,фора,varus,маркет,market,edeka,lidl,aldi,rewe'],
 ['Кафе и рестораны',0,'bolt food,кафе,ресторан,coffee,кофе,kfc,mcdonald,піца,пицц,pizza,суші,суши,glovo,restaurant'],
 ['Транспорт',1,'uber,bolt,uklon,метро,укрзалізниця,укрзализныця,wog,okko,socar,паливо,бензин,bahn,bvg'],
@@ -263,6 +263,9 @@ pass:['Пароль','Пароль','Password','Passwort'],
 signin:['Войти или создать аккаунт','Увійти або створити акаунт','Sign in or create account','Anmelden oder Konto erstellen'],
 forgot:['Забыли пароль?','Забули пароль?','Forgot password?','Passwort vergessen?'],
 signout:['Выйти','Вийти','Sign out','Abmelden'],
+soWarn:['Не все изменения успели сохраниться в облако. Если выйти сейчас, они пропадут.','Не всі зміни встигли зберегтися в хмарі. Якщо вийти зараз, вони зникнуть.','Some changes are not saved to the cloud yet. Signing out now will discard them.','Nicht alle Änderungen sind in der Cloud gespeichert. Beim Abmelden gehen sie verloren.'],
+soGo:['Всё равно выйти','Все одно вийти','Sign out anyway','Trotzdem abmelden'],
+soHint:['При выходе данные с устройства удаляются, в облаке они остаются. Другая почта — другие данные.','Під час виходу дані з пристрою видаляються, у хмарі вони залишаються. Інша пошта — інші дані.','Signing out clears this device; your data stays in the cloud. Another email means separate data.','Beim Abmelden werden die Gerätedaten gelöscht, in der Cloud bleiben sie erhalten. Andere E-Mail bedeutet andere Daten.'],
 signedAs:['Вы вошли как {e}','Ви увійшли як {e}','Signed in as {e}','Angemeldet als {e}'],
 aFill:['Введите почту и пароль.','Введіть пошту та пароль.','Enter email and password.','E-Mail und Passwort eingeben.'],
 aWeak:['Пароль слишком короткий (минимум 6 символов).','Пароль закороткий (мінімум 6 символів).','Password too short (min 6 characters).','Passwort zu kurz (mindestens 6 Zeichen).'],
@@ -441,7 +444,7 @@ function updateSyncDot(){
 function setSyncStatus(status,key,params={}){SYNC_STATUS=status;SYNC_MSG_KEY=key;SYNC_MSG_PARAMS=params;updateSyncDot()}
 function saveLocal(){try{localStorage.setItem('fin',JSON.stringify(S));return true}catch(e){return false}}
 function storeSyncTimestamps(){try{localStorage.setItem(cloudTsKey(SYNC_KEY),String(lastCloudTs));localStorage.setItem(localTsKey(SYNC_KEY),String(lastLocalChangeTs))}catch(e){}}
-function hasLocalData(){return !!((S.tx&&S.tx.length)||(S.wishes&&S.wishes.length)||S.goal!==null||JSON.stringify(S.cats)!==JSON.stringify(DEF.cats)||S.theme!==DEF.theme||S.cur!==DEF.cur||S.lang!==DEF.lang||S.pct!==DEF.pct||!!S.rman||(S.cxs||[]).join(',')!==DEF.cxs.join(','))}
+function hasLocalData(){return !!((S.tx&&S.tx.length)||(S.wishes&&S.wishes.length)||S.goal!==null||JSON.stringify(S.cats)!==JSON.stringify(DEF.cats))}
 function localIsDirty(){return lastLocalChangeTs>lastCloudTs||(!lastCloudTs&&hasLocalData())}
 function setConflict(remote){SYNC_CONFLICT={remote:remote||null};setSyncStatus('err','syncConflict');render()}
 function applyRemote(remote){
@@ -610,7 +613,7 @@ function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<bu
 let fbRaw='';try{fbRaw=localStorage.getItem('stashly_fb_cfg')||''}catch(e){}
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
 const au=getAuthStore();
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout>${tr('signout')}</button></div>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>`)+`</div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password value="${esc(AUTH_PW)}"></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
 return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
@@ -726,21 +729,37 @@ addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
 async function idt(m,body){const r=await fetchTimed('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+encodeURIComponent(FB_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);return j}
 const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS|INVALID_PASSWORD|INVALID_LOGIN/.test(m)?tr('aCreds'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
 async function doSignIn(){
-if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;
-if(!em||!pw){MSG=tr('aFill');render();return}
-AUTH_BUSY=1;MSG=tr('sync_busy');render();
+if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;AUTH_PW=pw;
+if(!em||!pw){AUTH_MSG=tr('aFill');render();return}
+AUTH_BUSY=1;AUTH_MSG=tr('sync_busy');render();
 try{const body={email:em,password:pw,returnSecureToken:true};let j;
 try{j=await idt('signInWithPassword',body)}catch(e){if(!/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/.test(e.message))throw e;j=await idt('signUp',body)}
 firebaseToken=j.idToken;firebaseUid=j.localId;firebaseTokenExpires=Date.now()+(+j.expiresIn||3600)*1000;
 localStorage.setItem('stashly_auth',JSON.stringify({email:j.email||em,refreshToken:j.refreshToken}));
+const ow=localStorage.getItem('stashly_owner');
+if(ow&&ow!==j.localId){wipeData();try{localStorage.removeItem(cloudTsKey(j.localId));localStorage.removeItem(localTsKey(j.localId))}catch(e){}}
+localStorage.setItem('stashly_owner',j.localId);
 SYNC_KEY=j.localId;localStorage.setItem('stashly_sync_key',SYNC_KEY);
-lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
-catch(e){MSG=authMsg(e.message)}
+lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
+catch(e){AUTH_MSG=authMsg(e.message)}
 AUTH_BUSY=0;render()}
-async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;if(!em){MSG=tr('aFill');render();return}
-try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});MSG=tr('aReset')}catch(e){MSG=authMsg(e.message)}render()}
-function doSignOut(){try{localStorage.removeItem('stashly_auth')}catch(e){}firebaseToken='';firebaseTokenExpires=0;firebaseUid='';SYNC_CONFLICT=null;if(pushTimer){clearTimeout(pushTimer);pushTimer=null}setSyncStatus('idle','syncNoConfig');render()}
-A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
+async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW=$('#in_pw').value||'';if(!em){AUTH_MSG=tr('aFill');render();return}
+try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});AUTH_MSG=tr('aReset')}catch(e){AUTH_MSG=authMsg(e.message)}render()}
+function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();PEND=null;IMP=null;P=iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7)}
+async function doSignOut(){
+if(SYNC_RUNNING)return;
+if(pushTimer){clearTimeout(pushTimer);pushTimer=null}
+if(!SO_CONFIRM&&(localIsDirty()||SYNC_CONFLICT)){
+await pushToCloud(true);
+if(localIsDirty()||SYNC_CONFLICT){SO_CONFIRM=1;render();return}}
+const old=SYNC_KEY;
+try{localStorage.removeItem('stashly_auth');localStorage.removeItem('stashly_owner');localStorage.removeItem(cloudTsKey(old));localStorage.removeItem(localTsKey(old))}catch(e){}
+firebaseToken='';firebaseTokenExpires=0;firebaseUid='';
+wipeData();lastCloudTs=0;lastLocalChangeTs=0;
+SYNC_KEY=makeSyncKey();try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}
+SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
+setSyncStatus('idle','syncNoConfig');render()}
+A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;if(a!=='signout')SO_CONFIRM=0;if(a!=='signin'&&a!=='forgot')AUTH_MSG='';
 if(a==='copykey'){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SYNC_KEY).catch(()=>{});
   const t=document.createElement('textarea');t.value=SYNC_KEY;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
