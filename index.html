@@ -128,6 +128,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const SYM={UAH:'₴',USD:'$',EUR:'€'},PAL=['#5fd0a5','#b794ff','#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#4dd0e1','#ff8a65','#90a4ae'];
 const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const uid=()=>Math.random().toString(36).slice(2,10);
+const FB_API_KEY='AIzaSyBskNF33w5nhbQYg8XWEQYSanOmHz4umFA',FB_PROJECT='stashly-f649b';
+const getAuthStore=()=>{try{const a=JSON.parse(localStorage.getItem('stashly_auth')||'null');return a&&a.refreshToken&&a.email?a:null}catch(e){return null}};
+let AUTH_BUSY=0,AUTH_EMAIL='';
 const DC=[['Продукты',1,'атб,сильпо,silpo,novus,ашан,фора,varus,маркет,market,edeka,lidl,aldi,rewe'],
 ['Кафе и рестораны',0,'bolt food,кафе,ресторан,coffee,кофе,kfc,mcdonald,піца,пицц,pizza,суші,суши,glovo,restaurant'],
 ['Транспорт',1,'uber,bolt,uklon,метро,укрзалізниця,укрзализныця,wog,okko,socar,паливо,бензин,bahn,bvg'],
@@ -254,7 +257,20 @@ ePdfM:['модуль PDF не загрузился','модуль PDF не за�
 ePdfN:['в PDF не нашлось операций','у PDF не знайшлося операцій','no transactions found in the PDF','keine Umsätze im PDF gefunden'],
 eXls:['Библиотека Excel не загрузилась. Загрузите файл CSV.','Бібліотека Excel не завантажилась. Завантажте файл CSV.','Excel library failed to load. Upload a CSV file.','Excel-Bibliothek nicht geladen. Lade eine CSV-Datei hoch.'],
 cloudTitle:['Облако и синхронизация','Хмара та синхронізація','Cloud & Sync','Cloud & Synchronisierung'],
-cloudDesc:['Код связывает устройства. На каждом устройстве настройте один проект Firebase и войдите в один аккаунт.','Код пов’язує пристрої. На кожному пристрої налаштуйте один проєкт Firebase та увійдіть в один акаунт.','The code links devices. Configure the same Firebase project and sign in to the same account on every device.','Der Code verbindet Geräte. Auf jedem Gerät dasselbe Firebase-Projekt konfigurieren und dasselbe Konto verwenden.'],
+cloudDesc:['Войдите с одной почтой на всех устройствах, данные синхронизируются сами. Нового пользователя приложение зарегистрирует автоматически.','Увійдіть з однією поштою на всіх пристроях, дані синхронізуються самі. Нового користувача застосунок зареєструє автоматично.','Sign in with the same email on every device and your data syncs automatically. New users are registered automatically.','Melde dich auf allen Geräten mit derselben E-Mail an, die Daten werden automatisch synchronisiert. Neue Nutzer werden automatisch registriert.'],
+email:['Почта','Пошта','Email','E-Mail'],
+pass:['Пароль','Пароль','Password','Passwort'],
+signin:['Войти или создать аккаунт','Увійти або створити акаунт','Sign in or create account','Anmelden oder Konto erstellen'],
+forgot:['Забыли пароль?','Забули пароль?','Forgot password?','Passwort vergessen?'],
+signout:['Выйти','Вийти','Sign out','Abmelden'],
+signedAs:['Вы вошли как {e}','Ви увійшли як {e}','Signed in as {e}','Angemeldet als {e}'],
+aFill:['Введите почту и пароль.','Введіть пошту та пароль.','Enter email and password.','E-Mail und Passwort eingeben.'],
+aWeak:['Пароль слишком короткий (минимум 6 символов).','Пароль закороткий (мінімум 6 символів).','Password too short (min 6 characters).','Passwort zu kurz (mindestens 6 Zeichen).'],
+aEmail:['Неверный адрес почты.','Невірна адреса пошти.','Invalid email address.','Ungültige E-Mail-Adresse.'],
+aMany:['Слишком много попыток. Попробуйте позже.','Забагато спроб. Спробуйте пізніше.','Too many attempts. Try later.','Zu viele Versuche. Später erneut versuchen.'],
+aCreds:['Неверный пароль.','Невірний пароль.','Wrong password.','Falsches Passwort.'],
+aNet:['Нет связи с интернетом.','Немає зв’язку з інтернетом.','No internet connection.','Keine Internetverbindung.'],
+aReset:['Письмо для сброса пароля отправлено.','Лист для скидання пароля надіслано.','Password reset email sent.','E-Mail zum Zurücksetzen gesendet.'],
 copyCode:['Скопировать код','Скопіювати код','Copy code','Code kopieren'],
 copied:['Код скопирован','Код скопійовано','Code copied','Code kopiert'],
 connectCode:['Подключить другое устройство','Підключити інший пристрій','Connect another device','Anderes Gerät verbinden'],
@@ -278,11 +294,11 @@ fbCfgPh:['{"apiKey":"...","projectId":"...","refreshToken":"..."}','{"apiKey":".
 saveFbCfg:['Сохранить конфиг облака','Зберегти конфіг хмари','Save cloud config','Cloud-Konfig speichern'],
 fbCfgSaved:['Конфиг облака сохранён.','Конфіг хмари збережено.','Cloud config saved.','Cloud-Konfig gespeichert.'],
 fbCfgHelp:['Нужны apiKey, projectId и refreshToken Firebase Authentication. На всех устройствах должен быть один аккаунт Firebase.','Потрібні apiKey, projectId та refreshToken Firebase Authentication. На всіх пристроях має бути один акаунт Firebase.','Provide apiKey, projectId and a Firebase Authentication refreshToken. Use the same Firebase account on every device.','apiKey, projectId und ein Firebase-Authentication-refreshToken sind nötig. Auf allen Geräten dasselbe Firebase-Konto verwenden.'],
-syncNoConfig:['Облако не настроено. Добавьте конфигурацию Firebase.','Хмару не налаштовано. Додайте конфігурацію Firebase.','Cloud is not configured. Add Firebase configuration.','Cloud ist nicht konfiguriert. Firebase-Konfiguration hinzufügen.'],
+syncNoConfig:['Войдите, чтобы включить синхронизацию.','Увійдіть, щоб увімкнути синхронізацію.','Sign in to enable sync.','Melde dich an, um die Synchronisierung zu aktivieren.'],
 syncConflict:['Обнаружены изменения на другом устройстве. Ничего не перезаписано.','Виявлено зміни на іншому пристрої. Нічого не перезаписано.','Changes from another device detected. Nothing was overwritten.','Änderungen auf einem anderen Gerät erkannt. Nichts wurde überschrieben.'],
 syncKeepLocal:['Оставить данные этого устройства','Залишити дані цього пристрою','Keep this device data','Daten dieses Geräts behalten'],
 syncUseCloud:['Заменить данными из облака','Замінити даними з хмари','Replace with cloud data','Durch Cloud-Daten ersetzen'],
-syncAuthError:['Не удалось войти в Firebase. Проверьте refreshToken и настройки Authentication.','Не вдалося увійти у Firebase. Перевірте refreshToken та налаштування Authentication.','Firebase sign-in failed. Check refreshToken and Authentication settings.','Firebase-Anmeldung fehlgeschlagen. refreshToken und Authentication-Einstellungen prüfen.'],
+syncAuthError:['Сессия истекла. Выйдите и войдите заново.','Сесія закінчилась. Вийдіть і увійдіть заново.','Session expired. Sign out and sign in again.','Sitzung abgelaufen. Abmelden und neu anmelden.'],
 syncTooLarge:['Данные слишком большие для одного документа Firestore (лимит приложения — 800 КБ).','Дані завеликі для одного документа Firestore (ліміт застосунку — 800 КБ).','Data is too large for one Firestore document (app limit: 800 KB).','Daten sind für ein Firestore-Dokument zu groß (App-Limit: 800 KB).']};
 const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
@@ -365,15 +381,7 @@ let pushTimer=null,pollTimer=null,lastCloudTs=readTs(cloudTsKey(SYNC_KEY)),lastL
 let SYNC_CONFLICT=null,SYNC_RUNNING=false,PUSH_QUEUED=false,PENDING_EXPECTED_REMOTE=undefined;
 let firebaseToken='',firebaseTokenExpires=0,firebaseUid='';
 
-function getFirebaseConfig(){
-  try{
-    const raw=localStorage.getItem('stashly_fb_cfg')||'';
-    if(!raw)return null;
-    const cfg=JSON.parse(raw);
-    if(validateFirebaseConfig(cfg))return cfg;
-  }catch(e){}
-  return null;
-}
+function getFirebaseConfig(){const a=getAuthStore();return a?{apiKey:FB_API_KEY,projectId:FB_PROJECT,refreshToken:a.refreshToken}:null}
 function validateFirebaseConfig(cfg){
   return !!(cfg&&typeof cfg==='object'&&typeof cfg.apiKey==='string'&&cfg.apiKey.trim()&&typeof cfg.projectId==='string'&&/^[a-zA-Z0-9-]+$/.test(cfg.projectId)&&typeof cfg.refreshToken==='string'&&cfg.refreshToken.trim().length>20);
 }
@@ -390,7 +398,7 @@ async function getFirebaseAuth(cfg){
   if(!r.ok||!data.id_token||!data.user_id)throw new Error('firebase-auth '+(data.error&&data.error.message||r.status));
   firebaseToken=data.id_token;firebaseUid=data.user_id;firebaseTokenExpires=Date.now()+Math.max(60,Number(data.expires_in)||3600)*1000;
   if(data.refresh_token&&data.refresh_token!==cfg.refreshToken){
-    try{localStorage.setItem('stashly_fb_cfg',JSON.stringify({...cfg,refreshToken:data.refresh_token}))}catch(e){}
+    try{const a=getAuthStore();if(a)localStorage.setItem('stashly_auth',JSON.stringify({...a,refreshToken:data.refresh_token}))}catch(e){}
   }
   return{token:firebaseToken,uid:firebaseUid};
 }
@@ -601,7 +609,8 @@ return h+`<div class=card>${L.length?L.map(row).join(''):`<p class=mu>${tr('noOp
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
 let fbRaw='';try{fbRaw=localStorage.getItem('stashly_fb_cfg')||''}catch(e){}
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p><p class=mu>${tr('cloudDesc')}</p><div class=sync-box id=syncKeyVal>${esc(SYNC_KEY)}</div><div class=sync-row><button data-a=copykey>${tr('copyCode')}</button><button data-a=syncnow>${tr('syncNow')}</button></div>${conflictCard}<label style="margin-top:12px">${tr('connectCode')}<input type=text id=in_synckey placeholder="${tr('codePh')}"></label><button class=pri data-a=setkey style="width:100%">${tr('connect')}</button><details data-k=fbcfg ${DO.fbcfg?'open':''} style="margin-top:12px"><summary>${tr('fbCfgLabel')}</summary><p class=mu>${tr('fbCfgHelp')}</p><label>${tr('fbCfgLabel')}<input type=password id=in_fbcfg autocomplete=off value="${esc(fbRaw)}" placeholder="${esc(tr('fbCfgPh'))}"></label><button data-a=savefbcfg style="width:100%">${tr('saveFbCfg')}</button></details></div>`;
+const au=getAuthStore();
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout>${tr('signout')}</button></div>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
 return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
@@ -714,6 +723,23 @@ p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.
 if(!validDate(d)){log.push({k:'date',x,p:ln,u:'ln'});return}if(!Number.isFinite(a)||a===0){log.push({k:'amt',x,p:ln,u:'ln'});return}
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
 addTx(L,log,found,(IMP&&IMP.name)||'');PEND=null}
+async function idt(m,body){const r=await fetchTimed('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+encodeURIComponent(FB_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);return j}
+const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS|INVALID_PASSWORD|INVALID_LOGIN/.test(m)?tr('aCreds'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
+async function doSignIn(){
+if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;
+if(!em||!pw){MSG=tr('aFill');render();return}
+AUTH_BUSY=1;MSG=tr('sync_busy');render();
+try{const body={email:em,password:pw,returnSecureToken:true};let j;
+try{j=await idt('signInWithPassword',body)}catch(e){if(!/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/.test(e.message))throw e;j=await idt('signUp',body)}
+firebaseToken=j.idToken;firebaseUid=j.localId;firebaseTokenExpires=Date.now()+(+j.expiresIn||3600)*1000;
+localStorage.setItem('stashly_auth',JSON.stringify({email:j.email||em,refreshToken:j.refreshToken}));
+SYNC_KEY=j.localId;localStorage.setItem('stashly_sync_key',SYNC_KEY);
+lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
+catch(e){MSG=authMsg(e.message)}
+AUTH_BUSY=0;render()}
+async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;if(!em){MSG=tr('aFill');render();return}
+try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});MSG=tr('aReset')}catch(e){MSG=authMsg(e.message)}render()}
+function doSignOut(){try{localStorage.removeItem('stashly_auth')}catch(e){}firebaseToken='';firebaseTokenExpires=0;firebaseUid='';SYNC_CONFLICT=null;if(pushTimer){clearTimeout(pushTimer);pushTimer=null}setSyncStatus('idle','syncNoConfig');render()}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';if(a!=='clear')CLR=0;
 if(a==='copykey'){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SYNC_KEY).catch(()=>{});
@@ -723,25 +749,14 @@ if(a==='copykey'){
 if(a==='syncnow'){pullFromCloud();return}
 if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
 if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
-if(a==='savefbcfg'){
-  const raw=($('#in_fbcfg').value||'').trim();
-  try{
-    if(!raw){localStorage.removeItem('stashly_fb_cfg');firebaseToken='';firebaseTokenExpires=0;firebaseUid='';setSyncStatus('idle','syncNoConfig')}
-    else{const cfg=JSON.parse(raw);if(!validateFirebaseConfig(cfg))throw new Error('invalid');localStorage.setItem('stashly_fb_cfg',JSON.stringify(cfg));firebaseToken='';firebaseTokenExpires=0;firebaseUid='';MSG=tr('fbCfgSaved');pullFromCloud()}
-  }catch(err){MSG=tr('backupErr')}
-  render();return
-}
+if(a==='signin'){doSignIn();return}
+if(a==='forgot'){doForgot();return}
+if(a==='signout'){doSignOut();return}
 if(a==='expjson'){
   const blob=new Blob([JSON.stringify({syncKey:SYNC_KEY,data:S},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),aEl=document.createElement('a');
   aEl.href=url;aEl.download='stashly-backup-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
   document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  return
-}
-if(a==='setkey'){
-  const k=($('#in_synckey').value||'').trim();
-  if(k&&validSyncKey(k)){SYNC_KEY=k;try{localStorage.setItem('stashly_sync_key',k)}catch(e){}lastCloudTs=readTs(cloudTsKey(k));lastLocalChangeTs=readTs(localTsKey(k));SYNC_CONFLICT=null;MSG=tr('sync_connecting',{k});render();pullFromCloud()}
-  else{MSG=tr('backupErr');render()}
   return
 }
 if(a==='theme'){switchTheme(b);return}
@@ -776,7 +791,6 @@ if(a==='impjson'){
     const nextData=parsed&&parsed.data?parsed.data:parsed;
     if(!nextData||!Array.isArray(nextData.tx))throw new Error('bad');
     S=normalizeState(nextData);
-    if(parsed.syncKey&&validSyncKey(parsed.syncKey)){SYNC_KEY=String(parsed.syncKey);try{localStorage.setItem('stashly_sync_key',SYNC_KEY)}catch(e){}lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;}
     if(S.tx.length)P=S.tx.map(t=>t.d.slice(0,7)).sort().pop()||P;
     lastLocalChangeTs=Math.max(Date.now(),lastLocalChangeTs+1);storeSyncTimestamps();
     if(!saveLocal())throw new Error('storage');
