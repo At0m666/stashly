@@ -119,6 +119,9 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .per{display:flex;gap:6px;flex:1 1 100%}.per select{flex:1;min-width:0}.per button{min-width:44px;padding:0}
 .card label .dp{display:flex;gap:6px;margin-top:3px}.card label .dp select{flex:1;min-width:0;margin-top:0;width:auto}
 .dg{display:flex;gap:8px;align-items:stretch}.dg .danger{flex:1;width:auto}.dg button:not(.danger){min-width:44px;padding:0}
+button:disabled{opacity:.45;cursor:not-allowed}button.busy:disabled{opacity:1;animation:bz 1s ease-in-out infinite}
+@keyframes bz{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){button.busy:disabled{animation:none}}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -129,7 +132,7 @@ const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')
 const uid=()=>Math.random().toString(36).slice(2,10);
 const FB_API_KEY='AIzaSyBskNF33w5nhbQYg8XWEQYSanOmHz4umFA',FB_PROJECT='stashly-f649b';
 const getAuthStore=()=>{try{const a=JSON.parse(localStorage.getItem('stashly_auth')||'null');return a&&a.refreshToken&&a.email?a:null}catch(e){return null}};
-let AUTH_BUSY=0,AUTH_EMAIL='',AUTH_PW='',AUTH_MSG='',SO_CONFIRM=0;
+let AUTH_BUSY=0,AUTH_MODE='',AUTH_EMAIL='',AUTH_PW='',AUTH_MSG='',SO_CONFIRM=0;
 const DC=[['Продукты',1,'атб,сильпо,silpo,novus,ашан,фора,varus,маркет,market,edeka,lidl,aldi,rewe'],
 ['Кафе и рестораны',0,'bolt food,кафе,ресторан,coffee,кофе,kfc,mcdonald,піца,пицц,pizza,суші,суши,glovo,restaurant'],
 ['Транспорт',1,'uber,bolt,uklon,метро,укрзалізниця,укрзализныця,wog,okko,socar,паливо,бензин,bahn,bvg'],
@@ -614,7 +617,7 @@ const cxSetCard=()=>dt('cxset',tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COI
 function vSet(){const seg=(a,L)=>`<div class="seg full">${L.map(([v,n,on])=>`<button data-a=${a} data-v=${v} class="${on?'on':''}">${n}</button>`).join('')}</div>`;
 const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}</b><div class=sync-row><button data-a=syncKeepLocal>${tr('syncKeepLocal')}</button><button data-a=syncUseCloud ${SYNC_CONFLICT.remote?'':'disabled'}>${tr('syncUseCloud')}</button></div></div>`:'';
 const au=getAuthStore();
-const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
+const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class="${AUTH_MODE==='up'?'':'pri'}${AUTH_MODE==='in'?' busy':''}" data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}${AUTH_MODE==='in'?' …':''}</button><button class="${AUTH_MODE==='up'?'pri busy':''}" data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}${AUTH_MODE==='up'?' …':''}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
 return cloudCard+backupCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
 +ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
@@ -737,7 +740,7 @@ const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAI
 async function doSignIn(mode){
 if(AUTH_BUSY)return;const em=($('#in_email').value||'').trim(),pw=$('#in_pw').value||'';AUTH_EMAIL=em;AUTH_PW='';
 if(!em||!pw){AUTH_MSG=tr('aFill');render();return}
-AUTH_BUSY=1;AUTH_MSG=tr('sync_busy');render();
+AUTH_BUSY=1;AUTH_MODE=mode;AUTH_MSG=tr('sync_busy');render();
 try{const body={email:em,password:pw,returnSecureToken:true};const j=await idt(mode==='up'?'signUp':'signInWithPassword',body);
 firebaseToken=j.idToken;firebaseUid=j.localId;firebaseTokenExpires=Date.now()+(+j.expiresIn||3600)*1000;
 localStorage.setItem('stashly_auth',JSON.stringify({email:j.email||em,refreshToken:j.refreshToken}));
@@ -745,9 +748,9 @@ const ow=localStorage.getItem('stashly_owner');
 if(ow&&ow!==j.localId){wipeData();try{localStorage.removeItem(cloudTsKey(j.localId));localStorage.removeItem(localTsKey(j.localId))}catch(e){}}
 localStorage.setItem('stashly_owner',j.localId);
 SYNC_KEY=j.localId;localStorage.setItem('stashly_sync_key',SYNC_KEY);
-lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
+lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;AUTH_MODE='';render();pullFromCloud();return}
 catch(e){AUTH_MSG=authMsg(e.message)}
-AUTH_BUSY=0;render()}
+AUTH_BUSY=0;AUTH_MODE='';render()}
 async function doForgot(){const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW='';if(!em){AUTH_MSG=tr('aFill');render();return}
 try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});AUTH_MSG=tr('aReset')}catch(e){AUTH_MSG=authMsg(e.message)}render()}
 function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();PEND=null;IMP=null;P=iso(now.getFullYear(),now.getMonth()+1,1).slice(0,7)}
