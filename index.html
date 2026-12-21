@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="ru" data-theme="purple"><head><meta charset="utf-8"><title>Stashly</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://bank.gov.ua https://api.frankfurter.app https://api.binance.com https://data-api.binance.vision https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="claude:search" content="Личный учёт доходов и трат, цели-хотелки с расчётом сколько откладывать в день и в неделю: загрузка выписки банка из CSV или Excel, категории трат, итоги за месяц и за год, рекомендуемая сумма откладывания. Валюты гривна, доллар, евро. Две тёмные темы: Obsidian и Amethyst. Похоже на бюджет-трекер.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0f0a1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stashly"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -190,7 +192,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-wid
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SYM={UAH:'₴',USD:'$',EUR:'€'},PAL=['#5fd0a5','#b794ff','#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#4dd0e1','#ff8a65','#90a4ae'];
 const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -835,7 +837,7 @@ const mname=m=>{const t=new Intl.DateTimeFormat(loc(),{month:'long'}).format(new
 const mopts=v=>Array.from({length:12},(_,i)=>`<option value=${i+1} ${i+1===v?'selected':''}>${esc(mname(i+1))}</option>`).join('');
 const yopts=(v,a,b)=>{let o='';for(let y=Math.min(a,v);y<=Math.max(b,v);y++)o+=`<option ${y===v?'selected':''}>${y}</option>`;return o};
 const perCtl=()=>`<div class=per><button data-a=pstep data-v=-1>‹</button><select data-a=pm>${mopts(+P.slice(5))}</select><select data-a=py>${yopts(+P.slice(0,4),now.getFullYear()-6,now.getFullYear()+2)}</select><button data-a=pstep data-v=1>›</button></div>`;
-const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFullYear(),w=wid?` data-wid=${wid}`:'';return`<div class=dp id=${id}><select data-a=dp${w} data-p=d>${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select><select data-a=dp${w} data-p=m>${mopts(m)}</select><select data-a=dp${w} data-p=y>${yopts(y,Y-5,Y+10)}</select></div>`};
+const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFullYear(),w=wid?` data-wid="${esc(wid)}"`:'';return`<div class=dp id="${esc(id)}"><select data-a=dp${w} data-p=d>${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select><select data-a=dp${w} data-p=m>${mopts(m)}</select><select data-a=dp${w} data-p=y>${yopts(y,Y-5,Y+10)}</select></div>`};
 const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
 const THEMES=['dark','purple','light'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl'},DO={};
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
@@ -1105,7 +1107,7 @@ if(cur.a==null){const m=t.match(AE);if(m){cur.a=pnb(m[0]);cur.t+=' '+t.slice(0,m
 cur.t+=' '+t}
 push();return{rows:out,log,found,stmtBalance:stmtAnchor}}
 async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
-const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=[];
+const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,pg=[];
 for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pg.push(tc.items.filter(i=>typeof i.str==='string').map(tok).filter(i=>i.t))}
 let r=parseMono(pg,[]);if(!r.rows.length)r=parseGen(pg,[]);return r}
 const RH_K='stashly_rh';let RH={};try{RH=JSON.parse(localStorage.getItem(RH_K)||'{}')||{}}catch(e){}
@@ -1133,12 +1135,12 @@ async function addTx(L,log,found,name,stmtBalance){
 async function fetchNbu(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}if(!ok)throw new Error('empty');S.rsrc='nbu';}
 async function fetchEcb(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,PLN,CHF,CAD,JPY',{signal:c.signal})).json();clearTimeout(tm);if(!j||!j.rates)throw new Error('empty');const usdBase=Number(S.rates.USD)||FX_DEF.USD;for(const k of ['EUR','GBP','PLN','CHF','CAD','JPY'])if(j.rates[k]>0)S.rates[k]=usdBase/j.rates[k];S.rdate=j.date||'';S.rsrc='ecb';}
 async function fetchRates(f){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');render();}catch(e){if(f){MSG=tr('rFail');render()}}}
-async function onFile(f){IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
+async function onFile(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
 if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
 else await addTx(r.rows,r.log,r.found,f.name,r.stmtBalance);render();return}
 let rows;
-if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true,cellFormula:false,cellHTML:false,cellStyles:false});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
 let stmtBalance=null;
 for(let i=rows.length-1;i>=Math.max(0,rows.length-8);i--){
@@ -1211,7 +1213,7 @@ if(a==='uicomp'){S.ui=normUi(S.ui);S.ui.compact=v==='1';save();render();return}
 if(a==='uireset'){S.ui=JSON.parse(JSON.stringify(UI_DEF));MSG=tr('uiResetOk');save();render();return}
 if(a==='priv'){S.privacy=!S.privacy;save();render();return}
 if(a==='dec'){S.decimals=v==='auto'?'auto':Number(v);save();render();return}
-if(a==='expcsv'){const escC=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';const hdr=['Date','Type','Category','Amount','Currency','Description','MCC'].join(';');const rows=S.tx.slice().sort((x,y)=>y.d.localeCompare(x.d)).map(t=>[t.d,t.a>0?'income':'expense',escC(cl(t.cat)),t.a,t.c,escC(t.t||''),t.m||''].join(';'));const blob=new Blob(['\uFEFF'+hdr+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download='stashly-transactions-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.csv';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+if(a==='expcsv'){const escC=x=>{let s=String(x==null?'':x);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"';};const hdr=['Date','Type','Category','Amount','Currency','Description','MCC'].join(';');const rows=S.tx.slice().sort((x,y)=>y.d.localeCompare(x.d)).map(t=>[t.d,t.a>0?'income':'expense',escC(cl(t.cat)),t.a,t.c,escC(t.t||''),t.m||''].join(';'));const blob=new Blob(['\uFEFF'+hdr+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download='stashly-transactions-'+iso(now.getFullYear(),now.getMonth()+1,now.getDate())+'.csv';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
 if(a==='clearwish'){if(CLR_W){S.wishes=[];CLR_W=0;save()}else CLR_W=1;render();return}
 if(a==='clearwishno'){CLR_W=0;render();return}
 if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.ui=JSON.parse(JSON.stringify(UI_DEF));S.lang=d.lang;S.theme=d.theme;S.cur=d.cur;S.pct=d.pct;S.privacy=d.privacy;S.billDay=d.billDay;S.showCrypto=d.showCrypto;S.decimals=d.decimals;S.langLinksCur=d.langLinksCur;S.rateSrc=d.rateSrc;S.cxs=d.cxs;S.cats=d.cats;S.rates=d.rates;S.rman=0;R_BASE=null;CLR_S=0;MSG=tr('resetOk');save()}else CLR_S=1;render();return}
