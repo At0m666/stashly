@@ -157,14 +157,14 @@ diff:['Разница','Різниця','Difference','Differenz'],
 cardBal:['Баланс карты','Баланс картки','Card balance','Kartensaldo'],
 balDiff:['Расхождение с выпиской: {d}','Розбіжність із випискою: {d}','Statement diff: {d}','Auszug-Differenz: {d}'],
 reconcile:['Сверить баланс','Звірити баланс','Reconcile','Abgleichen'],
-balOffsetLbl:['Поправка баланса (UAH)','Поправка балансу (UAH)','Balance offset (UAH)','Saldo-Korrektur (UAH)'],
+balOffsetLbl:['Поправка баланса ({c})','Поправка балансу ({c})','Balance offset ({c})','Saldo-Korrektur ({c})'],
 stmtRange:['Диапазон: {a} — {b} · операций: {n}','Діапазон: {a} — {b} · операцій: {n}','Range: {a} — {b} · tx: {n}','Zeitraum: {a} — {b} · Umsätze: {n}'],
 impOverlap:['Внимание: диапазон файла ({a} — {b}) пересекается с уже загруженными данными.','Увага: діапазон файлу ({a} — {b}) перетинається з уже завантаженими даними.','Warning: file range ({a} — {b}) overlaps existing data.','Hinweis: Zeitraum ({a} — {b}) überschneidet bestehende Daten.'],
 impGap:['Внимание: между существующими данными и файлом есть разрыв в датах.','Увага: між наявними датами та файлом є розрив.','Warning: date gap between existing data and file.','Hinweis: Datumslücke zwischen Bestand und Datei.'],
 searchPh:['Поиск по описанию или MCC…','Пошук за описом або MCC…','Search description or MCC…','Suche nach Text oder MCC…'],
 fAll:['Все','Усі','All','Alle'],
 fCat:['Все категории','Усі категорії','All categories','Alle Kategorien'],
-limitLbl:['Лимит (UAH)','Ліміт (UAH)','Limit (UAH)','Limit (UAH)'],
+limitLbl:['Лимит ({c})','Ліміт ({c})','Limit ({c})','Limit ({c})'],
 etaGoal:['Оценка срока по темпу откладывания: ~{m} мес.','Оцінка строку за темпом заощадження: ~{m} міс.','Est. time at current saving pace: ~{m} mo.','Geschätzte Dauer bei Sparrate: ~{m} Mon.'],
 byCat:['Траты по категориям','Витрати за категоріями','Spending by category','Ausgaben nach Kategorie'],
 noExp:['Расходов за этот период нет.','Витрат за цей період немає.','No expenses in this period.','Keine Ausgaben in diesem Zeitraum.'],
@@ -311,11 +311,11 @@ syncKeepLocal:['Оставить данные этого устройства','
 syncUseCloud:['Заменить данными из облака','Замінити хмарними','Use cloud','Cloud nutzen'],
 syncAuthError:['Сессия истекла. Войдите заново.','Сесія закінчилась.','Session expired.','Sitzung abgelaufen.'],
 syncTooLarge:['Превышен лимит документа Firestore (800 КБ).','Перевищено ліміт 800 КБ.','Firestore limit exceeded (800 KB).','Limit 800 KB überschritten.']};
-const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'};
+const I18N={ru:{},uk:{},en:{},de:{}},LG=Object.keys(I18N),LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US',de:'de-DE'},LANG_CUR={ru:'UAH',uk:'UAH',en:'USD',de:'EUR'};
 Object.entries(SRC).forEach(([k,v])=>LG.forEach((l,i)=>I18N[l][k]=v[i]));
 const RK={'Продукты':'food','Кафе и рестораны':'cafe','Транспорт':'transport','Жильё и коммуналка':'housing','Связь':'comms','Здоровье':'health','Покупки':'shop','Развлечения':'fun','Другое':'other','Доход':'inc'};
 const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes(l)?l:'ru'};
-const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,balOffset:0,stmtAnchor:null,theme:'dark',cur:'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
+const DEF={tx:[],wishes:[],rates:{USD:41.5,EUR:45},goal:null,balOffset:0,stmtAnchor:null,theme:'dark',cur:LANG_CUR[detect()]||'UAH',lang:detect(),v:2,pct:50,cxs:['BTC'],cx:{},cats:DC.map(([n,m,k])=>({key:RK[n],m,k,limit:null}))};
 const CURRENCIES=['UAH','USD','EUR'];
 const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
 const safeId=v=>/^[a-zA-Z0-9_-]{1,64}$/.test(String(v||''))?String(v):uid();
@@ -682,9 +682,10 @@ const conflictCard=SYNC_CONFLICT?`<div class="sync-box"><b>${tr('syncConflict')}
 const au=getAuthStore();
 const cloudCard=`<div class=card><b>☁️ ${tr('cloudTitle')}</b><p class=mu id=cloudStatusText>${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}</p>`+(au?`<p class=mu>${tr('signedAs',{e:esc(au.email)})}</p><div class=sync-row><button data-a=syncnow>${tr('syncNow')}</button><button data-a=signout${SO_CONFIRM?' style="color:var(--neg);font-weight:600"':''}>${tr(SO_CONFIRM?'soGo':'signout')}</button></div>${SO_CONFIRM?`<p class=neg>${tr('soWarn')}</p>`:''}<p class=mu>${tr('soHint')}</p>${conflictCard}`:`<p class=mu>${tr('cloudDesc')}</p><label>${tr('email')}<input type=email id=in_email autocomplete=email value="${esc(AUTH_EMAIL)}"></label><label>${tr('pass')}<input type=password id=in_pw autocomplete=current-password></label><button class=pri data-a=signin style="width:100%" ${AUTH_BUSY?'disabled':''}>${tr('signin')}</button><button data-a=signup style="width:100%;margin-top:8px" ${AUTH_BUSY?'disabled':''}>${tr('signup')}</button><button data-a=forgot style="width:100%;margin-top:8px">${tr('forgot')}</button>${AUTH_MSG?`<p class=msg>${esc(AUTH_MSG)}</p>`:''}`)+`</div>`;
 const backupCard=`<div class=card><b>💾 ${tr('backupTitle')}</b><div class=sync-row><button data-a=expjson>${tr('exportJson')}</button><label class=fbtn style="flex:1;margin:0"><input type=file data-a=impjson accept=".json,application/json" style="display:none">${tr('importJson')}</label></div></div>`;
-const balCard=`<div class=card><label>${tr('balOffsetLbl')}<input type=number inputmode=decimal data-a=baloff value="${Number(S.balOffset)||0}"></label></div>`;
+const balOffVal=+(((Number(S.balOffset)||0)/r(S.cur)).toFixed(S.cur==='UAH'?0:2));
+const balCard=`<div class=card><label>${tr('balOffsetLbl',{c:S.cur})}<input type=number inputmode=decimal data-a=baloff value="${balOffVal}"></label></div>`;
 return cloudCard+backupCard+balCard+`<div class=card><b>${tr('lang')}</b>${seg('lang',LG.map(l=>[l,l.toUpperCase(),l===S.lang]))}</div><div class=card><b>${tr('theme')}</b>${seg('setth',THEMES.map(k=>[k,TH[k],k===S.theme]))}</div>`
-+ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit||''}" placeholder="${esc(tr('limitLbl'))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
++ratesCard()+cxSetCard()+dt('cats',tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`)
 +`<div class="card dg"><button data-a=clear class="danger${CLR?' on':''}">${CLR?tr('clearConf'):tr('clearAll')}</button>${CLR?`<button data-a=clearno aria-label="${tr('cancel')}">✕</button>`:''}</div>`}
 function vWish(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const fc=(v,c)=>nf(v,v<100||c!=='UAH'?2:0)+' '+SYM[c];
@@ -915,7 +916,7 @@ if(a==='setth'){switchTheme(b,v);return}
 if(a==='cxref'){cxFetch();return}
 if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
 if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
-if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang')S.lang=v;else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
+if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(LANG_CUR[v])S.cur=LANG_CUR[v]}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){let[y,m]=P.split('-').map(Number);m+=+v;if(m<1){m=12;y--}if(m>12){m=1;y++}P=iso(y,m,1).slice(0,7)}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
 else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
 else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null})}
@@ -952,8 +953,8 @@ if(a==='impjson'){
 }
 if(a==='opstype'){OPS_TYPE=el.value;render();return}
 if(a==='opscat'){OPS_CAT=el.value;render();return}
-if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n))}
-else if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n:null}
+if(a==='baloff'){const n=pn(el.value);S.balOffset=n==null?0:Math.max(-1e12,Math.min(1e12,n*r(S.cur)))}
+else if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n*r(S.cur):null}
 else if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur')S.cur=el.value;else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
 else if(a==='rate'){const n=pn(el.value);if(n>0){S.rates[el.dataset.c]=n;S.rman=1;S.rdate=''}}
