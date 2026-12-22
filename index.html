@@ -210,6 +210,17 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-wid
 .toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--ac);z-index:9995;pointer-events:none;text-align:center}
 .demo-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border:1px solid var(--ac);border-radius:12px;font-size:13px}.demo-bar a{color:var(--ac);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
 .grid .big{font-size:clamp(14px,4.2vw,20px)}.leg{min-width:220px}.leg div>span:last-child{white-space:nowrap}
+.calc{width:calc(100% - 24px);max-width:380px;margin:calc(env(safe-area-inset-top,0px) + 56px) auto auto;padding:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px}
+.calc::backdrop{background:rgba(0,0,0,.62)}
+.calc-in{padding:16px}.calc h3{margin:0;font-size:18px}
+.calc-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.calc-row input,.calc-res{flex:1;min-width:0;font-size:22px;font-weight:700}
+.calc-row select{flex:0 0 96px}
+.calc-res{padding:8px 10px;overflow-wrap:anywhere;color:var(--ac);-webkit-user-select:text;user-select:text}
+.calc-swap{display:block;margin:8px auto 0;min-width:64px;font-size:18px}
+.calc .warn-box{margin:8px 0 0}
+html:has(.calc[open]){overflow:hidden}
+@media(max-width:350px){.top>span{gap:4px!important}.top .top-btn{min-width:36px;padding:0}.top button,.top select{padding:6px 4px;font-size:13px}.brand{font-size:17px}.brand-wrap{gap:4px}}
 </style></head><body><div id="app"></div>
 <script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
@@ -1099,21 +1110,56 @@ const ICO_EYE=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const ICO_EYE_OFF=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
 const ACC_LIGHT={'#7cf0c2':'#077a58','#c4a7ff':'#6b42c8','#64b5f6':'#1565a8','#ffb74d':'#8a5300','#ff8f8f':'#b3243c'};
 function applyAccent(){const a=normUi(S.ui).accent,st=document.documentElement.style,l=S.theme==='light';if(a){st.setProperty('--ac',l?ACC_LIGHT[a]||a:a);st.setProperty('--ac-tx',l?'#fff':'#0c0d10')}else{st.removeProperty('--ac');st.removeProperty('--ac-tx')}}
+Object.entries({
+ru:['Конвертер валют','Поменять валюты местами','Из валюты','В валюту','Курс примерный: свежих данных нет.','НБУ и ЕЦБ не публикуют курс рубля, значение примерное. Свой курс можно задать в настройках.'],
+uk:['Конвертер валют','Поміняти валюти місцями','З валюти','У валюту','Курс приблизний: свіжих даних немає.','НБУ та ЄЦБ не публікують курс рубля, значення приблизне. Свій курс можна задати в налаштуваннях.'],
+en:['Currency converter','Swap currencies','From currency','To currency','Approximate rate: no fresh data.','NBU and ECB publish no ruble rate, so this is approximate. You can set your own in Settings.'],
+de:['Währungsrechner','Währungen tauschen','Von Währung','In Währung','Ungefährer Kurs: keine aktuellen Daten.','NBU und EZB veröffentlichen keinen Rubelkurs, der Wert ist ungefähr. Eigener Kurs in den Einstellungen.'],
+es:['Conversor de divisas','Intercambiar divisas','De la divisa','A la divisa','Tipo aproximado: no hay datos recientes.','NBU y BCE no publican el rublo: el valor es aproximado. Puedes fijar tu tipo en Ajustes.'],
+fr:['Convertisseur de devises','Inverser les devises','Devise de départ','Devise d’arrivée','Taux approximatif : pas de données récentes.','La NBU et la BCE ne publient pas le rouble : valeur approximative. Taux modifiable dans les réglages.'],
+pt:['Conversor de moedas','Trocar moedas','Da moeda','Para a moeda','Taxa aproximada: sem dados recentes.','NBU e BCE não publicam o rublo: valor aproximado. Pode definir a sua taxa nas Definições.'],
+pl:['Przelicznik walut','Zamień waluty','Z waluty','Na walutę','Kurs przybliżony: brak świeżych danych.','NBU i EBC nie publikują kursu rubla, wartość jest przybliżona. Własny kurs ustawisz w ustawieniach.'],
+it:['Convertitore di valute','Inverti le valute','Dalla valuta','Alla valuta','Tasso approssimativo: nessun dato recente.','NBU e BCE non pubblicano il rublo: valore approssimativo. Puoi impostare il tuo tasso in Impostazioni.'],
+zh:['汇率换算','交换货币','原货币','目标货币','汇率为估算值：没有最新数据。','NBU 和欧洲央行不发布卢布汇率，此为估算值。可在设置中手动输入。'],
+tr:['Döviz çevirici','Para birimlerini değiştir','Kaynak para birimi','Hedef para birimi','Yaklaşık kur: güncel veri yok.','NBU ve ECB ruble kuru yayımlamıyor, değer yaklaşıktır. Kendi kurunuzu Ayarlar’dan girebilirsiniz.']
+}).forEach(([l,v])=>['calcTitle','calcSwap','calcFrom','calcTo','calcOld','calcRub'].forEach((k,i)=>I18N[l][k]=v[i]));
+const ICO_CALC=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>`;
+const CALC_K='stashly_calc';let CALC=null,CALC_AMT='';
+function openCalc(){closeCalc();let m={};try{m=JSON.parse(LS.getItem(CALC_K)||'{}')||{}}catch(e){}
+const to=CURRENCIES.includes(m.t)?m.t:S.cur,from=CURRENCIES.includes(m.f)?m.f:to==='EUR'?'USD':'EUR';
+const opts=v=>CURRENCIES.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('');
+const d=document.createElement('dialog');d.className='calc';d.setAttribute('aria-labelledby','calcT');
+d.innerHTML=`<div class=calc-in><div class=about-h><h3 id=calcT>${tr('calcTitle')}</h3><button class=faq-btn data-c=close aria-label="${esc(tr('faqClose'))}">✕</button></div><div class=calc-row><input id=calcA type=text inputmode=decimal autocomplete=off placeholder=0 aria-label="${esc(tr('amount'))}" value="${esc(CALC_AMT)}"><select id=calcF aria-label="${esc(tr('calcFrom'))}">${opts(from)}</select></div><button class=calc-swap data-c=swap aria-label="${esc(tr('calcSwap'))}" title="${esc(tr('calcSwap'))}">⇅</button><div class=calc-row><output id=calcR class=calc-res></output><select id=calcTo aria-label="${esc(tr('calcTo'))}">${opts(to)}</select></div><p class=mu id=calcI></p><p class=warn-box id=calcW hidden></p></div>`;
+const keep=()=>{try{LS.setItem(CALC_K,JSON.stringify({f:$('#calcF').value,t:$('#calcTo').value}))}catch(e){}};
+d.addEventListener('input',()=>{CALC_AMT=$('#calcA').value;calcUpdate()});
+d.addEventListener('change',()=>{keep();calcUpdate()});
+d.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(e.target===d||(b&&b.dataset.c==='close')){closeCalc();return}if(b&&b.dataset.c==='swap'){const f=$('#calcF'),t=$('#calcTo'),x=f.value;f.value=t.value;t.value=x;keep();calcUpdate()}});
+d.addEventListener('close',()=>{d.remove();if(CALC===d)CALC=null});
+document.body.appendChild(d);CALC=d;d.showModal();calcUpdate();$('#calcA').focus();$('#calcA').select();fetchRates(0,true)}
+function closeCalc(){if(!CALC)return;const d=CALC;CALC=null;d.close();d.remove()}
+function calcUpdate(){if(!CALC)return;const f=$('#calcF').value,t=$('#calcTo').value,raw=$('#calcA').value.replace(/\s/g,'').replace(',','.'),n=raw?Number(raw):0,k=r(f)/r(t),v=n*k;
+const num=(x,d)=>new Intl.NumberFormat(loc(),{minimumFractionDigits:2,maximumFractionDigits:d}).format(x);
+$('#calcR').textContent=Number.isFinite(v)?num(v,v&&Math.abs(v)<1?4:2)+' '+SYM[t]:'—';
+const note=S.rman?tr('rMan'):S.rdate?tr(S.rsrc==='ecb'?'rEcb':'rNbu',{d:S.rdate}):'';
+$('#calcI').textContent=f===t?'':`1 ${f} = ${num(k,4)} ${t}${note?' · '+note:''}`;
+const w=f===t||S.rman?'':f==='RUB'||t==='RUB'?tr('calcRub'):!S.rdate||(S.rsrc==='ecb'&&(f==='UAH'||t==='UAH'))?tr('calcOld'):'';
+const el=$('#calcW');el.textContent=w;el.hidden=!w}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);
 document.documentElement.classList.toggle('modal-open',!!FAQ_OPEN);
 const _ui=normUi(S.ui);document.documentElement.classList.toggle('compact',!!_ui.compact);
 applyAccent();
 syncMeta();
-if(PIN_LOCKED&&getPinHash()){renderPin();return}
+if(PIN_LOCKED&&getPinHash()){closeCalc();renderPin();return}
 if(S.showCrypto===false&&V==='crypto')V='sum';
 if(_ui.showWish===false&&V==='wish')V='sum';
 const visTabs=TABS.filter(k=>(k!=='crypto'||S.showCrypto!==false)&&(k!=='wish'||_ui.showWish!==false));
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':'';TAB_DIR=0;
 const demoBar=DEMO?`<div class=demo-bar><span>${tr('demoNote')}</span><a href="./">${tr('demoExit')}</a></div>`:!S.tx.length&&V==='sum'?`<div class=demo-bar><span></span><a href="?demo">${tr('demoShow')}</a></div>`:'';
-A.innerHTML=demoBar+`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class="top-btn${S.privacy?' priv-on':''}" data-a=priv aria-pressed="${S.privacy?'true':'false'}" aria-label="${esc(tr('privLbl'))}">${S.privacy?ICO_EYE_OFF:ICO_EYE}</button><select data-a=cur>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=toast role=status>${esc(MSG)}</p>`:'')+(FAQ_OPEN?faqModal():'');
+A.innerHTML=demoBar+`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class="top-btn${S.privacy?' priv-on':''}" data-a=priv aria-pressed="${S.privacy?'true':'false'}" aria-label="${esc(tr('privLbl'))}">${S.privacy?ICO_EYE_OFF:ICO_EYE}</button><button class=top-btn data-a=calc aria-label="${esc(tr('calcTitle'))}" title="${esc(tr('calcTitle'))}">${ICO_CALC}</button><select data-a=cur>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=toast role=status>${esc(MSG)}</p>`:'')+(FAQ_OPEN?faqModal():'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 const ls=A.querySelector('#langSeg'),lon=ls&&ls.querySelector('.on');if(lon)ls.scrollLeft=Math.max(0,lon.offsetLeft-(ls.clientWidth-lon.offsetWidth)/2);
 const cs=A.querySelector('.cur-scroll'),con=cs&&cs.querySelector('.on');if(con)cs.scrollLeft=Math.max(0,con.offsetLeft-(cs.clientWidth-con.offsetWidth)/2);
+calcUpdate();
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
 const fixTxt=s=>s.replace(/(\p{L})\s*([’'ʼ`´])\s*(?=\p{L})/gu,'$1$2').replace(/(?<![\p{L}\p{N}])(?:\p{L} ){2,}\p{L}(?![\p{L}\p{N}])/gu,m=>m.replace(/ /g,'')).replace(/\s{2,}/g,' ').trim();
@@ -1213,7 +1259,7 @@ async function addTx(L,log,found,name,stmtBalance){
 }
 async function fetchNbu(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}if(!ok)throw new Error('empty');S.rsrc='nbu';}
 async function fetchEcb(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=EUR,GBP,PLN,CHF,CAD,JPY,TRY,CNY',{signal:c.signal})).json();clearTimeout(tm);if(!j||!j.rates)throw new Error('empty');const usdBase=Number(S.rates.USD)||FX_DEF.USD;for(const k of ['EUR','GBP','PLN','CHF','CAD','JPY','TRY','CNY'])if(j.rates[k]>0)S.rates[k]=usdBase/j.rates[k];S.rdate=j.date||'';S.rsrc='ecb';}
-async function fetchRates(f){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');render();}catch(e){if(f){MSG=tr('rFail');render()}}}
+async function fetchRates(f,quiet){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');quiet?calcUpdate():render();}catch(e){if(f){MSG=tr('rFail');render()}}}
 async function onFile(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
 if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
@@ -1274,6 +1320,7 @@ SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
 setSyncStatus('idle','syncNoConfig');render()}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';const ot=A.querySelector('.toast');if(ot)ot.remove();if(a!=='clear')CLR=0;if(a!=='clearwish')CLR_W=0;if(a!=='resetset')CLR_S=0;if(a!=='signout')SO_CONFIRM=0;
 if(a==='pinkey'){pinPress(v);return}
+if(a==='calc'){openCalc();return}
 if(a==='faqopen'){FAQ_OPEN=1;render();return}
 if(a==='faqclose'){FAQ_OPEN=0;render();return}
 if(a==='faqbg'){if(e.target===b){FAQ_OPEN=0;render()}return}
