@@ -153,7 +153,7 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .priv .big,.priv .rr b,.priv td.pos,.priv td.neg,.priv .pv{user-select:none;-webkit-user-select:none}
 .priv input[data-a=goal]{color:transparent;text-shadow:0 0 8px var(--tx);caret-color:transparent;user-select:none;-webkit-user-select:none}
 .priv input[data-a=goal]::placeholder{color:transparent;text-shadow:0 0 8px var(--mu)}
-.pin-ov{position:fixed;inset:0;background:var(--bg);z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.pin-ov{overflow-y:auto;justify-content:safe center!important;position:fixed;inset:0;background:var(--bg);z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 .pin-dots{display:flex;gap:14px}.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac);display:block}.pin-dots i.f{background:var(--ac)}
 .pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pin-pad button{height:60px;font-size:22px;font-weight:600;border-radius:16px}
 .top-btn{min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);transition:color .18s ease,box-shadow .18s ease,transform .12s ease}
@@ -306,7 +306,6 @@ html:has(.cur-dlg[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.cur-dlg[open]{animation:none}.cur-btn,.cur-opt,.cur-close,.cur-chk{transition:none}}
 </style></head><body><div id="app"></div>
-<script src="xlsx.full.min.js"></script><script src="pdf.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
 const DEMO=new URLSearchParams(location.search).has('demo');
@@ -875,9 +874,9 @@ const save=()=>{
   pushToCloud(false);
 };
 const cid=c=>c.key?'#'+c.key:c.n,CN=c=>c.key?tr('c_'+c.key):c.n,cl=id=>{const c=S.cats.find(c=>cid(c)===id);return c?CN(c):tr('c_other')};
-const loc=()=>LOC[S.lang]||'ru-RU',fd=d=>{const[y,m,x]=d.split('-').map(Number);return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
+const loc=()=>LOC[S.lang]||'ru-RU',INTL={},intl=(C,o)=>{const k=loc()+(C===Intl.NumberFormat?'n':'d')+JSON.stringify(o);return INTL[k]||(INTL[k]=new C(loc(),o))},fd=d=>{const[y,m,x]=d.split('-').map(Number);return intl(Intl.DateTimeFormat,{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,x))},fm=k=>intl(Intl.DateTimeFormat,{month:'long',year:'numeric'}).format(new Date(+k.slice(0,4),+k.slice(5,7)-1,1));
 const r=c=>c==='UAH'?1:(S.rates[c]||1),conv=(a,c,t)=>c===S.cur?a:a*(t&&Number.isFinite(+t.fxRate)&&+t.fxRate>0?+t.fxRate:r(c))/r(S.cur);
-const nf=(v,d)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d}).format(v);
+const nf=(v,d)=>intl(Intl.NumberFormat,{maximumFractionDigits:d}).format(v);
 const fmt=v=>nf(v,S.decimals==='auto'?(S.cur==='UAH'||S.cur==='JPY'?0:2):Number(S.decimals))+' '+SYM[S.cur];
 function coverageRange(){
   if(!S.tx.length)return{minDate:null,maxDate:null,count:0};
@@ -903,7 +902,7 @@ for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"'
 if(c||w.length){w.push(c);R.push(w)}return R.filter(x=>x.some(y=>String(y).trim()))}
 const now=new Date();const APP_VER='3.4.0',PIN_KEY='stashly_pin';
 const getPinHash=()=>{try{return LS.getItem(PIN_KEY)||''}catch(e){return''}};
-let PIN_LOCKED=!!getPinHash(),PIN_BUF='',PIN_ERR='';
+let PIN_LOCKED=!!getPinHash(),PIN_BUF='',PIN_ERR='',PIN_FORGOT=0;
 async function hashPin(p){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stashly:'+p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of p)h=((h<<5)+h)+c.charCodeAt(0);return 'fb_'+String(h>>>0)}
 let CLR_W=0,CLR_S=0,FAQ_OPEN=0,TX_EDIT=null,W_EDIT=null;
 let V='sum',M='m',PEND=null,MSG='',CLR=0,IMP=null,CX_BUSY=0,CX_ERR=0,CXL=0;const CX_OPEN={};
@@ -912,7 +911,8 @@ const TABS=['sum','ops','wish','crypto','set'];let TAB_DIR=0,PER_DIR=0;const W_O
 let P=perOf(S.tx.map(t=>t.d).sort().pop()||iso(now.getFullYear(),now.getMonth()+1,now.getDate()));
 function perOf(d){const bd=Math.min(28,Math.max(1,Number(S.billDay)||1));let y=+d.slice(0,4),m=+d.slice(5,7);if(+d.slice(8,10)<bd&&--m<1){m=12;y--}return iso(y,m,1).slice(0,7)}
 function periodBounds(p){const bd=Math.min(28,Math.max(1,Number(S.billDay)||1));if(bd===1)return[p+'-01',p+'-31'];const[y,m]=p.split('-').map(Number);const ny=m===12?y+1:y,nm=m===12?1:m+1;const prevD=new Date(ny,nm-1,bd-1);return[iso(y,m,bd),iso(prevD.getFullYear(),prevD.getMonth()+1,prevD.getDate())]}
-function inPeriod(d,p,mode){if(mode==='y')return d.startsWith(p.slice(0,4));const[a,b]=periodBounds(p);return d>=a&&d<=b}
+const PB={};
+function inPeriod(d,p,mode){if(mode==='y')return d.startsWith(p.slice(0,4));const k=p+'|'+S.billDay,[a,b]=PB[k]||(PB[k]=periodBounds(p));return d>=a&&d<=b}
 function stats(){const by={},ms={};let inc=0,exp=0,man=0;
 for(const t of S.tx.filter(t=>inPeriod(t.d,P,M))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
@@ -1046,7 +1046,9 @@ const row=t=>{
   }
   return`<div class=tx><div class=l><div>${esc(t.t||tr('noDesc'))}</div><div class=mu>${fd(t.d)}${t.m?' · MCC '+esc(t.m):''} · ${t.a>0?tr('income1'):`<select data-a=cat data-id="${esc(t.id)}">${S.cats.map(c=>`<option value="${esc(cid(c))}" ${cid(c)===t.cat?'selected':''}>${esc(CN(c))}</option>`).join('')}</select>`}</div></div><div class=rr><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${Math.abs(t.a).toFixed(2)} ${SYM[t.c]}</b><button data-a=edittx data-id="${esc(t.id)}" aria-label="${esc(tr('editLbl'))}">✎</button><button data-a=deltx data-id="${esc(t.id)}">✕</button></div></div>`;
 };
+let OPS_N=100,OPS_SIG='';
 function opsListHtml(){
+  const sig=[P,OPS_Q,OPS_TYPE,OPS_CAT].join('|');if(sig!==OPS_SIG){OPS_SIG=sig;OPS_N=100}
   const q=normDesc(OPS_Q);
   const L=S.tx.filter(t=>{
     if(!inPeriod(t.d,P,'m'))return false;
@@ -1056,7 +1058,7 @@ function opsListHtml(){
     if(q&&!normDesc(t.t).includes(q)&&!String(t.m||'').toLowerCase().includes(q))return false;
     return true;
   }).sort((a,b)=>b.d.localeCompare(a.d));
-  return L.length?L.map(row).join(''):`<p class=mu>${tr('noOps')}</p>`;
+  return L.length?L.slice(0,OPS_N).map(row).join('')+(L.length>OPS_N?`<button data-a=opsmore style="width:100%;margin-top:8px">${tr('opsMore')} (${L.length-OPS_N})</button>`:''):`<p class=mu>${tr('noOps')}</p>`;
 }
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
@@ -1188,8 +1190,10 @@ const pinTry=()=>{try{return JSON.parse(LS.getItem(PT_K))||{n:0,u:0}}catch(e){re
 function pinPress(v){const q=pinTry();if(Date.now()<q.u){PIN_ERR=tr('pinWait');render();return}PIN_ERR='';if(v==='⌫')PIN_BUF=PIN_BUF.slice(0,-1);else if(PIN_BUF.length<4)PIN_BUF+=v;else return;render();if(PIN_BUF.length<4)return;
 hashPin(PIN_BUF).then(h=>{PIN_BUF='';if(h===getPinHash()){PIN_LOCKED=false;try{LS.removeItem(PT_K)}catch(e){}}else{const n=pinTry().n+1,w=n%5===0;try{LS.setItem(PT_K,JSON.stringify({n,u:w?Date.now()+30000:0}))}catch(e){}PIN_ERR=tr(w?'pinWait':'pinBad')}render()})}
 document.addEventListener('keydown',e=>{if(!PIN_LOCKED||!getPinHash())return;if(/^\d$/.test(e.key))pinPress(e.key);else if(e.key==='Backspace'){e.preventDefault();pinPress('⌫')}});
-let HID_AT=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){HID_AT=Date.now();return}if(HID_AT&&Date.now()-HID_AT>60000&&getPinHash()){PIN_LOCKED=true;PIN_BUF='';PIN_ERR='';render()}HID_AT=0});
-function renderPin(){const dots=[0,1,2,3].map(i=>`<i class="${i<PIN_BUF.length?'f':''}"></i>`).join('');const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];A.innerHTML=`<div class=pin-ov><b class=brand>Stashly</b><div class=mu>${tr('pinEnter')}</div><div class=pin-dots>${dots}</div>${PIN_ERR?`<div class=neg>${esc(PIN_ERR)}</div>`:'<div style="height:20px"></div>'}<div class=pin-pad>${keys.map(k=>k?`<button data-a=pinkey data-v=${k}>${k}</button>`:'<span></span>').join('')}</div></div>`}
+let HID_AT=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){HID_AT=Date.now();return}if(HID_AT&&Date.now()-HID_AT>60000&&getPinHash()){PIN_LOCKED=true;PIN_BUF='';PIN_ERR='';PIN_FORGOT=0;render()}HID_AT=0});
+// removes everything on this device, then restarts; the cloud copy is not touched
+function resetForgottenPin(){try{LS.setItem('fin',JSON.stringify({v:2,lang:S.lang,theme:S.theme,cur:S.cur}));[PIN_KEY,PT_K,'stashly_auth','stashly_owner','stashly_sync_key',cloudTsKey(SYNC_KEY),localTsKey(SYNC_KEY),CALC_K].forEach(k=>LS.removeItem(k))}catch(e){}location.reload()}
+function renderPin(){const forgot=PIN_FORGOT?`<p class=neg style="max-width:320px;text-align:center">${tr('pinWipeWarn')}</p><button class="danger on" style="max-width:320px" data-a=pinwipe>${tr('pinWipe')}</button><button data-a=pinforgotno>${tr('cancel')}</button>`:`<button data-a=pinforgot>${tr('pinForgot')}</button>`;const dots=[0,1,2,3].map(i=>`<i class="${i<PIN_BUF.length?'f':''}"></i>`).join('');const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];A.innerHTML=`<div class=pin-ov><b class=brand>Stashly</b><div class=mu>${tr('pinEnter')}</div><div class=pin-dots>${dots}</div>${PIN_ERR?`<div class=neg>${esc(PIN_ERR)}</div>`:'<div style="height:20px"></div>'}<div class=pin-pad>${keys.map(k=>k?`<button data-a=pinkey data-v=${k}>${k}</button>`:'<span></span>').join('')}</div>${forgot}</div>`}
 const ICO_EYE=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
 const ICO_EYE_OFF=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
 const ACC_LIGHT={'#7cf0c2':'#077a58','#c4a7ff':'#6b42c8','#64b5f6':'#1565a8','#ffb74d':'#8a5300','#ff8f8f':'#b3243c'};
@@ -1220,6 +1224,7 @@ it:['Scegli valuta','Valuta principale di visualizzazione'],
 zh:['选择货币','主要显示货币'],
 tr:['Para birimi seçin','Ana görüntüleme para birimi']
 }).forEach(([l,v])=>{I18N[l].curPickTitle=v[0];I18N[l].curPickSub=v[1]});
+Object.entries({"ru": ["Показать ещё", "Забыли PIN?", "Данные на этом устройстве будут удалены. Без входа в аккаунт восстановить их нельзя; копия в облаке останется.", "Стереть данные и снять PIN"], "uk": ["Показати ще", "Забули PIN?", "Дані на цьому пристрої буде видалено. Без входу в акаунт відновити їх неможливо; копія в хмарі залишиться.", "Стерти дані та зняти PIN"], "en": ["Show more", "Forgot PIN?", "Data on this device will be deleted. Without an account it cannot be restored; the cloud copy stays.", "Erase data and remove PIN"], "de": ["Mehr anzeigen", "PIN vergessen?", "Die Daten auf diesem Gerät werden gelöscht. Ohne Konto sind sie nicht wiederherstellbar; die Cloud-Kopie bleibt.", "Daten löschen und PIN entfernen"], "es": ["Mostrar más", "¿Olvidaste el PIN?", "Se borrarán los datos de este dispositivo. Sin cuenta no se pueden recuperar; la copia en la nube se conserva.", "Borrar datos y quitar PIN"], "fr": ["Afficher plus", "PIN oublié ?", "Les données de cet appareil seront supprimées. Sans compte, elles sont irrécupérables ; la copie cloud est conservée.", "Effacer les données et retirer le PIN"], "pt": ["Mostrar mais", "Esqueceu o PIN?", "Os dados deste dispositivo serão apagados. Sem conta não podem ser recuperados; a cópia na nuvem mantém-se.", "Apagar dados e remover PIN"], "pl": ["Pokaż więcej", "Nie pamiętasz PIN-u?", "Dane na tym urządzeniu zostaną usunięte. Bez konta nie da się ich odzyskać; kopia w chmurze zostanie.", "Usuń dane i PIN"], "it": ["Mostra altro", "PIN dimenticato?", "I dati su questo dispositivo verranno eliminati. Senza account non sono recuperabili; la copia cloud resta.", "Cancella i dati e rimuovi il PIN"], "zh": ["显示更多", "忘记 PIN？", "本设备上的数据将被删除。未登录账户则无法恢复；云端副本会保留。", "清除数据并移除 PIN"], "tr": ["Daha fazla göster", "PIN’i mi unuttunuz?", "Bu cihazdaki veriler silinecek. Hesap yoksa geri getirilemez; buluttaki kopya kalır.", "Verileri sil ve PIN’i kaldır"]}).forEach(([l,v])=>['opsMore','pinForgot','pinWipeWarn','pinWipe'].forEach((k,i)=>I18N[l][k]=v[i]));
 const ICO_CALC=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>`;
 const CALC_K='stashly_calc';let CALC=null,CALC_AMT='';
 // + − × ÷ and brackets without eval; an unfinished tail such as "50+" is ignored
@@ -1299,6 +1304,11 @@ const note=S.rman?tr('rMan'):S.rdate?tr(S.rsrc==='ecb'?'rEcb':'rNbu',{d:S.rdate}
 $('#calcI').textContent=f===t?'':`1 ${f} = ${num(k,4)} ${t}${note?' · '+note:''}`;
 const w=f===t||S.rman?'':f==='RUB'||t==='RUB'?tr('calcRub'):!S.rdate||(S.rsrc==='ecb'&&(f==='UAH'||t==='UAH'))?tr('calcOld'):'';
 const el=$('#calcW');el.textContent=w;el.hidden=!w}
+let DRAFT={};
+const dropDraft=(...pre)=>{for(const k in DRAFT)if(pre.some(x=>k.startsWith(x)))delete DRAFT[k]};
+function keepDraft(e){const el=e.target;if(el.type==='file'||el.type==='checkbox'||el.type==='search')return;if(el.id){DRAFT[el.id]=el.value;return}const dp=el.closest('.dp');if(dp&&!el.dataset.wid)DRAFT[dp.id+':'+el.dataset.p]=el.value}
+A.addEventListener('input',keepDraft,true);A.addEventListener('change',keepDraft,true);
+function restoreDraft(){for(const k in DRAFT){const[id,part]=k.split(':'),el=A.querySelector('#'+CSS.escape(id)+(part?' [data-p='+part+']':''));if(!el||(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===DRAFT[k])))continue;el.value=DRAFT[k]}}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);
 document.documentElement.classList.toggle('modal-open',!!FAQ_OPEN);
 const _ui=normUi(S.ui);document.documentElement.classList.toggle('compact',!!_ui.compact);
@@ -1310,10 +1320,13 @@ if(_ui.showWish===false&&V==='wish')V='sum';
 const visTabs=TABS.filter(k=>(k!=='crypto'||S.showCrypto!==false)&&(k!=='wish'||_ui.showWish!==false));
 const tcls=TAB_DIR>0?'tab-in-r':TAB_DIR<0?'tab-in-l':PER_DIR>0?'per-in-r':PER_DIR<0?'per-in-l':'';TAB_DIR=0;PER_DIR=0;
 const demoBar=DEMO?`<div class=demo-bar><span>${tr('demoNote')}</span><a href="./">${tr('demoExit')}</a></div>`:!S.tx.length&&V==='sum'?`<div class=demo-bar><span></span><a href="?demo">${tr('demoShow')}</a></div>`:'';
+const act=A.contains(document.activeElement)?document.activeElement:null,fid=act&&act.id,sel=fid?[act.selectionStart,act.selectionEnd]:null;
 A.innerHTML=demoBar+`<div class=top><div class=brand-wrap><b class=brand>Stashly</b><span id=syncDot class="sync-dot ${SYNC_STATUS==='ok'?'ok':SYNC_STATUS==='busy'?'busy':SYNC_STATUS==='err'?'err':''}" title="${esc(tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS))}"></span></div><span style="display:flex;gap:6px;align-items:center"><button class="top-btn${S.privacy?' priv-on':''}" data-a=priv aria-pressed="${S.privacy?'true':'false'}" aria-label="${esc(tr('privLbl'))}">${S.privacy?ICO_EYE_OFF:ICO_EYE}</button><button class=top-btn data-a=calc aria-label="${esc(tr('calcTitle'))}" title="${esc(tr('calcTitle'))}">${ICO_CALC}</button><button type=button class=cur-btn data-a=curpick aria-haspopup=dialog aria-label="${esc(tr('curPickTitle'))}"><span class=cur-btn-sym>${esc(SYM[S.cur]||S.cur)}</span><span>${S.cur}</span>${ICO_CHEV}</button><button data-a=theme>${TH[S.theme]||TH.purple}</button></span></div><div class=tabs>${visTabs.map(k=>`<button data-a=tab data-v=${k} class="${V===k?'on':''}">${tr('tab_'+k)}</button>`).join('')}</div>`+(['set','wish','crypto'].includes(V)?'':bar())+`<div class="v-wrap ${tcls}">`+({sum:vSum,ops:vOps,wish:vWish,crypto:vCrypto,set:vSet})[V]()+'</div>'+(MSG?`<p class=toast role=status>${esc(MSG)}</p>`:'')+(FAQ_OPEN?faqModal():'');
 const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
 const ls=A.querySelector('#langSeg'),lon=ls&&ls.querySelector('.on');if(lon)ls.scrollLeft=Math.max(0,lon.offsetLeft-(ls.clientWidth-lon.offsetWidth)/2);
 const cs=A.querySelector('.cur-scroll'),con=cs&&cs.querySelector('.on');if(con)cs.scrollLeft=Math.max(0,con.offsetLeft-(cs.clientWidth-con.offsetWidth)/2);
+restoreDraft();
+if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel&&sel[0]!=null)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 calcUpdate();
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
 const tok=i=>{const s=i.str.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-');return{s,t:s.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[0])||i.height||10}};
@@ -1385,7 +1398,9 @@ if(!cur)continue;if(BAL.test(t)||STOP.test(t)){push();continue}
 if(cur.a==null){const m=t.match(AE);if(m){cur.a=pnb(m[0]);cur.t+=' '+t.slice(0,m.index);continue}}
 cur.t+=' '+t}
 push();return{rows:out,log,found,stmtBalance:stmtAnchor}}
-async function readPdf(f){if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+const LIBS={};
+function loadLib(src){return LIBS[src]||(LIBS[src]=new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>{delete LIBS[src];x.remove();no(Error(src))};document.head.appendChild(x)}))}
+async function readPdf(f){if(!window.pdfjsLib)await loadLib('pdf.min.js').catch(()=>{});if(!window.pdfjsLib)throw Error(tr('ePdfM'));pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
 const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,pg=[];
 for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pg.push(tc.items.filter(i=>typeof i.str==='string').map(tok).filter(i=>i.t))}
 let r=parseMono(pg,[]);if(!r.rows.length)r=parseGen(pg,[]);return r}
@@ -1415,12 +1430,12 @@ async function addTx(L,log,found,name,stmtBalance){
 async function fetchNbu(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}if(!ok)throw new Error('empty');S.rsrc='nbu';}
 async function fetchEcb(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=EUR,GBP,PLN,CHF,CAD,JPY,TRY,CNY',{signal:c.signal})).json();clearTimeout(tm);if(!j||!j.rates)throw new Error('empty');const usdBase=Number(S.rates.USD)||FX_DEF.USD;for(const k of ['EUR','GBP','PLN','CHF','CAD','JPY','TRY','CNY'])if(j.rates[k]>0)S.rates[k]=usdBase/j.rates[k];S.rdate=j.date||'';S.rsrc='ecb';}
 async function fetchRates(f,quiet){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');quiet?calcUpdate():render();}catch(e){if(f){MSG=tr('rFail');render()}}}
-async function onFile(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';render();
+async function onFile(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';dropDraft('m_');render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
 if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
 else await addTx(r.rows,r.log,r.found,f.name,r.stmtBalance);render();return}
 let rows;
-if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true,cellFormula:false,cellHTML:false,cellStyles:false});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await loadLib('xlsx.full.min.js').catch(()=>{});if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true,cellFormula:false,cellHTML:false,cellStyles:false});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
 let stmtBalance=null;
 for(let i=rows.length-1;i>=Math.max(0,rows.length-8);i--){
@@ -1454,12 +1469,12 @@ const ow=LS.getItem('stashly_owner');
 if(ow&&ow!==j.localId){wipeData();try{LS.removeItem(cloudTsKey(j.localId));LS.removeItem(localTsKey(j.localId))}catch(e){}}
 LS.setItem('stashly_owner',j.localId);
 SYNC_KEY=j.localId;LS.setItem('stashly_sync_key',SYNC_KEY);
-lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;render();pullFromCloud();return}
+lastCloudTs=readTs(cloudTsKey(SYNC_KEY));lastLocalChangeTs=readTs(localTsKey(SYNC_KEY));SYNC_CONFLICT=null;AUTH_EMAIL='';AUTH_PW='';AUTH_MSG='';AUTH_BUSY=0;DRAFT={};render();pullFromCloud();return}
 catch(e){AUTH_MSG=authMsg(e.message)}
 AUTH_BUSY=0;render()}
 async function doForgot(){if(DEMO){fail(tr('demoOff'));return}const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW='';if(!em){AUTH_MSG=tr('aFill');render();return}
 try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});AUTH_MSG=tr('aReset')}catch(e){AUTH_MSG=authMsg(e.message)}render()}
-function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();PEND=null;IMP=null;P=perOf(iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}
+function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();DRAFT={};PEND=null;IMP=null;P=perOf(iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}
 async function doSignOut(){
 if(SYNC_RUNNING)return;
 if(pushTimer){clearTimeout(pushTimer);pushTimer=null}
@@ -1475,20 +1490,24 @@ SYNC_CONFLICT=null;SO_CONFIRM=0;AUTH_MSG='';AUTH_PW='';AUTH_EMAIL='';
 setSyncStatus('idle','syncNoConfig');render()}
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const beforeState=JSON.stringify(S),a=b.dataset.a,v=b.dataset.v;MSG='';const ot=A.querySelector('.toast');if(ot)ot.remove();if(a!=='clear')CLR=0;if(a!=='clearwish')CLR_W=0;if(a!=='resetset')CLR_S=0;if(a!=='signout')SO_CONFIRM=0;
 if(a==='pinkey'){pinPress(v);return}
+if(a==='opsmore'){OPS_N+=100;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();return}
+if(a==='pinforgot'){PIN_FORGOT=1;render();return}
+if(a==='pinforgotno'){PIN_FORGOT=0;render();return}
+if(a==='pinwipe'){resetForgottenPin();return}
 if(a==='calc'){openCalc();return}
 if(a==='curpick'){openCurPicker();return}
 if(a==='faqopen'){FAQ_OPEN=1;render();return}
 if(a==='faqclose'){FAQ_OPEN=0;render();return}
 if(a==='faqbg'){if(e.target===b){FAQ_OPEN=0;render()}return}
-if(a==='edittx'){TX_EDIT=b.dataset.id;render();return}
-if(a==='canceledtx'){TX_EDIT=null;render();return}
-if(a==='savetx'){const t=S.tx.find(x=>x.id===b.dataset.id);const d=$('#et_d').value,n=pn($('#et_a').value),c=$('#et_c').value,tx=$('#et_t').value.trim();if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c)){fail(tr('eDA'));return}if(t){const re=t.d!==d||t.c!==c;t.d=d;t.a=$('#et_y').value==='e'?-Math.abs(n):Math.abs(n);t.c=c;if(re){t.fxRate=r(c);fixRate(t.id)}t.t=tx.slice(0,500);if(t.a>0)t.cat='#inc';else if(t.cat==='#inc')t.cat=guess(t.t,t.a,t.m)}TX_EDIT=null;save();render();return}
-if(a==='recnew'){const n=$('#rc_n').value.trim(),amt=pn($('#rc_a').value),c=$('#rc_c').value,tp=$('#rc_y').value,cat=$('#rc_cat').value;if(!n||!Number.isFinite(amt)||amt<=0||!CURRENCIES.includes(c)){fail(tr('eDA'));return}S.rec=S.rec||[];S.rec.push({id:uid(),n:n.slice(0,120),a:tp==='e'?-Math.abs(amt):Math.abs(amt),c,cat:tp==='e'?cat:'#inc'});save();render();return}
+if(a==='edittx'){dropDraft('et_');TX_EDIT=b.dataset.id;render();return}
+if(a==='canceledtx'){dropDraft('et_');TX_EDIT=null;render();return}
+if(a==='savetx'){const t=S.tx.find(x=>x.id===b.dataset.id);const d=$('#et_d').value,n=pn($('#et_a').value),c=$('#et_c').value,tx=$('#et_t').value.trim();if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c)){fail(tr('eDA'));return}dropDraft('et_');if(t){const re=t.d!==d||t.c!==c;t.d=d;t.a=$('#et_y').value==='e'?-Math.abs(n):Math.abs(n);t.c=c;if(re){t.fxRate=r(c);fixRate(t.id)}t.t=tx.slice(0,500);if(t.a>0)t.cat='#inc';else if(t.cat==='#inc')t.cat=guess(t.t,t.a,t.m)}TX_EDIT=null;save();render();return}
+if(a==='recnew'){const n=$('#rc_n').value.trim(),amt=pn($('#rc_a').value),c=$('#rc_c').value,tp=$('#rc_y').value,cat=$('#rc_cat').value;if(!n||!Number.isFinite(amt)||amt<=0||!CURRENCIES.includes(c)){fail(tr('eDA'));return}S.rec=S.rec||[];S.rec.push({id:uid(),n:n.slice(0,120),a:tp==='e'?-Math.abs(amt):Math.abs(amt),c,cat:tp==='e'?cat:'#inc'});dropDraft('rc_');save();render();return}
 if(a==='recdel'){S.rec=(S.rec||[]).filter(x=>x.id!==b.dataset.id);save();render();return}
 if(a==='recadd'){const x=(S.rec||[]).find(k=>k.id===b.dataset.id);if(x){const day=String(Math.min(28,Math.max(1,Number(S.billDay)||1))).padStart(2,'0');S.tx.push({id:uid(),d:P+'-'+day,a:x.a,c:x.c,fxRate:r(x.c),t:x.n,m:'',cat:x.a>0?'#inc':x.cat});fixRate(S.tx[S.tx.length-1].id);MSG=tr('recAdded');save()}render();return}
-if(a==='editwish'){W_EDIT=b.dataset.id;render();return}
-if(a==='canceledw'){W_EDIT=null;render();return}
-if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').value.trim(),p=pn($('#ew_p').value),c=$('#ew_c').value;if(!n||!Number.isFinite(p)||p<=0||!CURRENCIES.includes(c)){fail(tr('eGoal'));return}if(w){w.n=n.slice(0,120);w.p=p;w.c=c;w.s=Math.min(w.s,p)}W_EDIT=null;save();render();return}
+if(a==='editwish'){dropDraft('ew_');W_EDIT=b.dataset.id;render();return}
+if(a==='canceledw'){dropDraft('ew_');W_EDIT=null;render();return}
+if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').value.trim(),p=pn($('#ew_p').value),c=$('#ew_c').value;if(!n||!Number.isFinite(p)||p<=0||!CURRENCIES.includes(c)){fail(tr('eGoal'));return}if(w){w.n=n.slice(0,120);w.p=p;w.c=c;w.s=Math.min(w.s,p)}dropDraft('ew_');W_EDIT=null;save();render();return}
 if(a==='uimv'){S.ui=normUi(S.ui);const i=S.ui.order.indexOf(v),d=+b.dataset.d,j=i+d;if(i>=0&&j>=0&&j<S.ui.order.length){const tmp=S.ui.order[i];S.ui.order[i]=S.ui.order[j];S.ui.order[j]=tmp;save()}render();return}
 if(a==='uics'){S.ui=normUi(S.ui);S.ui.catStyle=v;save();render();return}
 if(a==='uiacc'){S.ui=normUi(S.ui);S.ui.accent=v;save();render();return}
@@ -1501,13 +1520,13 @@ if(a==='clearwish'){if(CLR_W){S.wishes=[];CLR_W=0;save()}else CLR_W=1;render();r
 if(a==='clearwishno'){CLR_W=0;render();return}
 if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.ui=JSON.parse(JSON.stringify(UI_DEF));S.lang=d.lang;S.theme=d.theme;S.cur=d.cur;S.cxc=d.cxc;S.pct=d.pct;S.privacy=d.privacy;S.billDay=d.billDay;S.showCrypto=d.showCrypto;S.decimals=d.decimals;S.langLinksCur=d.langLinksCur;S.rateSrc=d.rateSrc;S.cxs=d.cxs;S.cats=d.cats;S.rates=d.rates;S.rman=0;R_BASE=null;CLR_S=0;MSG=tr('resetOk');save()}else CLR_S=1;render();return}
 if(a==='resetsetno'){CLR_S=0;render();return}
-if(a==='pinset'){const pv=($('#in_pin').value||'').trim();if(!/^\d{4}$/.test(pv)){fail(tr('pinNeed4'));return}hashPin(pv).then(h=>{try{LS.setItem(PIN_KEY,h)}catch(e){}MSG=tr('pinSaved');render()});return}
+if(a==='pinset'){const pv=($('#in_pin').value||'').trim();if(!/^\d{4}$/.test(pv)){fail(tr('pinNeed4'));return}delete DRAFT.in_pin;hashPin(pv).then(h=>{try{LS.setItem(PIN_KEY,h)}catch(e){}MSG=tr('pinSaved');render()});return}
 if(a==='pinrem'){try{LS.removeItem(PIN_KEY)}catch(e){}PIN_LOCKED=false;MSG=tr('pinRemoved');render();return}
 if(a==='updapp'){(async()=>{try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()})();return}if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
 if(a==='syncnow'){pullFromCloud();return}
 if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
 if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
-if(a==='signin'||a==='signup'){doSignIn(a==='signup'?'up':'in');return}
+if(a==='signin'||a==='signup'){delete DRAFT.in_pw;doSignIn(a==='signup'?'up':'in');return}
 if(a==='forgot'){doForgot();return}
 if(a==='signout'){doSignOut();return}
 if(a==='expjson'){
@@ -1524,8 +1543,8 @@ if(a==='cxtog'){CX_OPEN[v]=!CX_OPEN[v];refreshCxDom();return}
 if(a==='cxgo'){CX_OPEN[v]=1;TAB_DIR=1;V='crypto';render();setTimeout(()=>{const e=document.getElementById('cx_'+v);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},80);return}
 if(a==='tab'){if(v!==V){TAB_DIR=TABS.indexOf(v)>TABS.indexOf(V)?1:-1;V=v}}else if(a==='mode')M=v;else if(a==='lang'){S.lang=v;if(S.langLinksCur!==false&&LANG_CUR[v]){S.cur=LANG_CUR[v];R_BASE=null}}else if(a==='rbase'){R_BASE=v;render();return}else if(a==='cxcur')S.cxc=v;else if(a==='pstep'){stepPeriod(+v);PER_DIR=+v>0?1:-1}
 else if(a==='deltx')S.tx=S.tx.filter(t=>t.id!==b.dataset.id);
-else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'})}
-else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n))S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null})}
+else if(a==='delcat'){const c=S.cats.splice(+b.dataset.i,1)[0],k=cid(c);S.tx.forEach(t=>{if(t.cat===k)t.cat='#other'});(S.rec||[]).forEach(x=>{if(x.cat===k)x.cat='#other'});if(OPS_CAT===k)OPS_CAT='all'}
+else if(a==='addcat'){const n=$('#nc').value.trim().replace(/^#+/,'');if(n&&!S.cats.some(c=>CN(c)===n)){S.cats.splice(S.cats.length-1,0,{n,m:0,k:'',limit:null});delete DRAFT.nc}}
 else if(a==='recgoal')S.goal=recOf(stats())*r(S.cur);
 else if(a==='applycats')S.tx.forEach(t=>{if(t.a<0)t.cat=guess(t.t,t.a,t.m)});
 else if(a==='clear'){if(CLR){S.tx=[];CLR=0}else CLR=1}
@@ -1534,11 +1553,11 @@ else if(a==='nbu'){S.rman=0;fetchRates(1)}
 else if(a==='imp')doImport();
 else if(a==='delwish')S.wishes=S.wishes.filter(w=>w.id!==b.dataset.id);
 else if(a==='wtog'){W_OPEN[b.dataset.id]=!W_OPEN[b.dataset.id];render();return}
-else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)return fail(tr('eAmt'));else if(w){w.s=Math.max(0,w.s-n);W_OPEN[b.dataset.id]=0}}
-else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)return fail(tr('eAmt'));else if(w)w.s=Math.min(w.p,Math.max(0,w.s+n))}
-else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=dget('w_d');if(!n||!Number.isFinite(p)||p<=0||!validDate(d)||!CURRENCIES.includes(c))return fail(tr('eGoal'));else S.wishes.push({id:uid(),n,p,c,d,s:0})}
+else if(a==='wsub'){const n=pn($('#ws_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)return fail(tr('eAmt'));else if(w){w.s=Math.max(0,w.s-n);delete DRAFT['ws_'+w.id];W_OPEN[b.dataset.id]=0}}
+else if(a==='wadd'){const n=pn($('#w_'+b.dataset.id).value),w=S.wishes.find(w=>w.id===b.dataset.id);if(!Number.isFinite(n)||n<=0)return fail(tr('eAmt'));else if(w){w.s=Math.min(w.p,Math.max(0,w.s+n));delete DRAFT['w_'+w.id]}}
+else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$('#w_c').value,d=dget('w_d');if(!n||!Number.isFinite(p)||p<=0||!validDate(d)||!CURRENCIES.includes(c))return fail(tr('eGoal'));else{S.wishes.push({id:uid(),n,p,c,d,s:0});['w_n','w_p','w_c'].forEach(k=>delete DRAFT[k]);dropDraft('w_d:')}}
 else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
-if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))return fail(tr('eDA'));else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=perOf(d);fixRate(S.tx[S.tx.length-1].id)}}
+if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))return fail(tr('eDA'));else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=perOf(d);fixRate(S.tx[S.tx.length-1].id);dropDraft('x_')}}
 if(JSON.stringify(S)!==beforeState)save();render()});
 A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();else render();}});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
