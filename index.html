@@ -892,14 +892,19 @@ s=s.replace(/\b(?:EUR|USD|UAH|GBP|CHF|PLN)\b|[€$₴£]|грн\.?/gi,' ').trim(
 const m=s.match(/\d[\d ,.']*/);if(!m)return null;
 const neg=/^\(.*\)$|^-|-\s*$|-\s*\d|\b(?:S|DR)$/i.test(s);
 const n=m[0].replace(/[ ']/g,'').replace(/[.,]+$/,''),c=n.lastIndexOf(','),d=n.lastIndexOf('.');let dec=null;
-if(c>-1&&d>-1)dec=c>d?',':'.';else if(c>-1||d>-1){const sp=c>-1?',':'.';if(n.split(sp).length-1===1&&!/^\d{1,3}[.,]\d{3}$/.test(n))dec=sp}
+if(c>-1&&d>-1)dec=c>d?',':'.';else if(c>-1||d>-1){const sp=c>-1?',':'.';if(n.split(sp).length-1===1&&(/^0[.,]/.test(n)||!/^\d{1,3}[.,]\d{3}$/.test(n)))dec=sp}
 const x=parseFloat(dec?n.replace(dec==='.'?/,/g:/\./g,'').replace(dec,'.'):n.replace(/[.,]/g,''));
 return !Number.isFinite(x)?null:neg?-Math.abs(x):x}
-function pn(v){const n=pnb(v);return Number.isFinite(n)?n:null}
+// values of <input type=number>: a dot is always the decimal point here
+function pn(v){const t=String(v==null?'':v).trim().replace(',','.'),n=t?Number(t):NaN;return Number.isFinite(n)?n:null}
 const pc=v=>/rub|₽|рубл/i.test(v)?'RUB':/gbp|£|фунт/i.test(v)?'GBP':/pln|zł|zlot|злот/i.test(v)?'PLN':/chf|франк/i.test(v)?'CHF':/jpy|иен|єна|yen/i.test(v)?'JPY':/cad|c\$/i.test(v)?'CAD':/try|₺|лир|лір|lira/i.test(v)?'TRY':/cny|rmb|юан|元|cn¥/i.test(v)?'CNY':/usd|\$|долар|доллар/i.test(v)?'USD':/eur|€|євро|евро/i.test(v)?'EUR':/uah|грн|₴|грив/i.test(v)?'UAH':null;
-function csv(t){t=t.replace(/^\uFEFF/,'');const d=[';','\t',','].map(x=>[x,t.split('\n')[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];const R=[];let w=[],c='',q=0;
+function csvRows(t,d){const R=[];let w=[],c='',q=0;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){w.push(c);c=''}else if(h=='\n'){w.push(c);R.push(w);w=[];c=''}else if(h!='\r')c+=h}
 if(c||w.length){w.push(c);R.push(w)}return R.filter(x=>x.some(y=>String(y).trim()))}
+// the delimiter is the one that splits the most lines into the same number of columns
+function csv(t){t=t.replace(/^\uFEFF/,'');const head=t.split('\n').slice(0,40).join('\n');let best=';',top=0;
+for(const d of[';','\t',',']){const n={};for(const w of csvRows(head,d))if(w.length>1)n[w.length]=(n[w.length]||0)+1;for(const k in n){const score=n[k]*(k-1);if(score>top){top=score;best=d}}}
+return csvRows(t,best)}
 const now=new Date();const APP_VER='3.4.0',PIN_KEY='stashly_pin';
 const getPinHash=()=>{try{return LS.getItem(PIN_KEY)||''}catch(e){return''}};
 let PIN_LOCKED=!!getPinHash(),PIN_BUF='',PIN_ERR='',PIN_FORGOT=0;
@@ -1183,6 +1188,10 @@ S.theme=next;save();syncMeta();de.dataset.theme=next;applyAccent();
 const hb=document.querySelector('[data-a=theme]');if(hb)hb.textContent=TH[next];
 document.querySelectorAll('[data-a=setth]').forEach(b=>b.classList.toggle('on',b.dataset.v===next));
 if(!rm)requestAnimationFrame(()=>requestAnimationFrame(()=>playThemeFx(next,rc)))}
+// download fresh copies first and replace the cache only if that worked
+async function updateApp(){try{await fetch(location.pathname,{method:'HEAD',cache:'no-store'});
+if(window.caches)for(const name of(await caches.keys()).filter(k=>k.startsWith('stashly'))){const c=await caches.open(name),got=await Promise.all((await c.keys()).map(async q=>[q,await fetch(q.url,{cache:'reload',headers:{'x-fresh':'1'}})]));for(const[q,res]of got)if(res.ok)await c.put(q,res)}
+const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){fail(tr('updOffline'));return}location.reload()}
 function fail(m){MSG=m;const o=A.querySelector('.toast');if(o)o.remove();const p=document.createElement('p');p.className='toast';p.setAttribute('role','status');p.textContent=m;A.appendChild(p)}
 function faqModal(){const qs=[1,2,8,3,4,5,6,7].map(i=>`<details${i===1?' open':''}><summary>${tr('fq'+i+'q')}</summary><p>${tr('fq'+i+'a')}</p></details>`).join('');return`<div class=faq-ov data-a=faqbg><div class=faq-m><div class=about-h><h3>❓ ${tr('faqTitle')}</h3><button class=faq-btn data-a=faqclose aria-label="${esc(tr('faqClose'))}">✕</button></div><p class=mu style="margin:2px 0 8px">Stashly v${APP_VER}</p>${qs}<button data-a=faqclose style="width:100%;margin-top:10px">${tr('faqClose')}</button></div></div>`}
 const PT_K='stashly_pin_try';
@@ -1225,6 +1234,7 @@ zh:['选择货币','主要显示货币'],
 tr:['Para birimi seçin','Ana görüntüleme para birimi']
 }).forEach(([l,v])=>{I18N[l].curPickTitle=v[0];I18N[l].curPickSub=v[1]});
 Object.entries({"ru": ["Показать ещё", "Забыли PIN?", "Данные на этом устройстве будут удалены. Без входа в аккаунт восстановить их нельзя; копия в облаке останется.", "Стереть данные и снять PIN"], "uk": ["Показати ще", "Забули PIN?", "Дані на цьому пристрої буде видалено. Без входу в акаунт відновити їх неможливо; копія в хмарі залишиться.", "Стерти дані та зняти PIN"], "en": ["Show more", "Forgot PIN?", "Data on this device will be deleted. Without an account it cannot be restored; the cloud copy stays.", "Erase data and remove PIN"], "de": ["Mehr anzeigen", "PIN vergessen?", "Die Daten auf diesem Gerät werden gelöscht. Ohne Konto sind sie nicht wiederherstellbar; die Cloud-Kopie bleibt.", "Daten löschen und PIN entfernen"], "es": ["Mostrar más", "¿Olvidaste el PIN?", "Se borrarán los datos de este dispositivo. Sin cuenta no se pueden recuperar; la copia en la nube se conserva.", "Borrar datos y quitar PIN"], "fr": ["Afficher plus", "PIN oublié ?", "Les données de cet appareil seront supprimées. Sans compte, elles sont irrécupérables ; la copie cloud est conservée.", "Effacer les données et retirer le PIN"], "pt": ["Mostrar mais", "Esqueceu o PIN?", "Os dados deste dispositivo serão apagados. Sem conta não podem ser recuperados; a cópia na nuvem mantém-se.", "Apagar dados e remover PIN"], "pl": ["Pokaż więcej", "Nie pamiętasz PIN-u?", "Dane na tym urządzeniu zostaną usunięte. Bez konta nie da się ich odzyskać; kopia w chmurze zostanie.", "Usuń dane i PIN"], "it": ["Mostra altro", "PIN dimenticato?", "I dati su questo dispositivo verranno eliminati. Senza account non sono recuperabili; la copia cloud resta.", "Cancella i dati e rimuovi il PIN"], "zh": ["显示更多", "忘记 PIN？", "本设备上的数据将被删除。未登录账户则无法恢复；云端副本会保留。", "清除数据并移除 PIN"], "tr": ["Daha fazla göster", "PIN’i mi unuttunuz?", "Bu cihazdaki veriler silinecek. Hesap yoksa geri getirilemez; buluttaki kopya kalır.", "Verileri sil ve PIN’i kaldır"]}).forEach(([l,v])=>['opsMore','pinForgot','pinWipeWarn','pinWipe'].forEach((k,i)=>I18N[l][k]=v[i]));
+Object.entries({"ru": "Нет связи с сервером. Обновление отменено.", "uk": "Немає зв’язку з сервером. Оновлення скасовано.", "en": "Server unreachable. Update cancelled.", "de": "Server nicht erreichbar. Update abgebrochen.", "es": "Sin conexión con el servidor. Actualización cancelada.", "fr": "Serveur injoignable. Mise à jour annulée.", "pt": "Servidor inacessível. Atualização cancelada.", "pl": "Brak połączenia z serwerem. Aktualizacja anulowana.", "it": "Server non raggiungibile. Aggiornamento annullato.", "zh": "无法连接服务器，已取消更新。", "tr": "Sunucuya ulaşılamıyor. Güncelleme iptal edildi."}).forEach(([l,v])=>I18N[l].updOffline=v);
 const ICO_CALC=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>`;
 const CALC_K='stashly_calc';let CALC=null,CALC_AMT='';
 // + − × ÷ and brackets without eval; an unfinished tail such as "50+" is ignored
@@ -1366,7 +1376,7 @@ for(let i=L.length-1;i>=0;i--){
   }
 }
 const tableRows=[],yearText=L.map(l=>l.t).join('\n'),defaultYear=+(yearText.match(/\b(20\d{2})\b/)||[])[1]||now.getFullYear();
-const moneyRe=/[+\-−–]?\s*(?:\d{1,3}(?:[.\s'’]\d{3})+|\d+)[,.]\d{2}\s*(?:EUR|USD|UAH|GBP|CHF|PLN|€|\$|₴|£)?/gi;
+const moneyRe=/[+\-−–]?\s*(?:\d{1,3}(?:[.,\s'’]\d{3})+|\d+)[,.]\d{2}(?!\d)\s*(?:EUR|USD|UAH|GBP|CHF|PLN|€|\$|₴|£)?/gi;
 for(const line of L){
  const dm=line.t.match(/^\s*(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})\b\s*/);
  if(!dm)continue;
@@ -1381,7 +1391,7 @@ for(const line of L){
  const cm=raw.match(/EUR|USD|UAH|GBP|CHF|PLN|€|\$|₴|£/i);
  const currency=cm?({'€':'EUR','$':'USD','₴':'UAH','£':'GBP'}[cm[0]]||cm[0].toUpperCase()):null;
  const dIso=iso(yr||defaultYear,month,day);
- tableRows.push({d:dIso,a:amount,c:currency||null,t:description.slice(0,300),m:''});
+ tableRows.push({d:dIso,a:amount,c:currency||cc,t:description.slice(0,300),m:''});
  if(matches.length>1){const bv=pnb(matches[matches.length-1][0]);if(Number.isFinite(bv)&&(stmtBalance===null||(stmtDate&&dIso>stmtDate))){stmtBalance=bv;stmtDate=dIso;}}
 }
 const stmtAnchor=stmtBalance!=null?{balance:stmtBalance,currency:cc,date:stmtDate||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:'pdf'}:null;
@@ -1445,7 +1455,7 @@ for(let i=rows.length-1;i>=Math.max(0,rows.length-8);i--){
     if(nums.length){stmtBalance={balance:nums[nums.length-1],currency:pc(line)||S.cur,date:pd(line)||iso(now.getFullYear(),now.getMonth()+1,now.getDate()),source:f.name};break;}
   }
 }
-let h=rows.slice(0,25).findIndex(x=>x.some(c=>/дат|date|datum|buchungstag/i.test(c)));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
+const isDate=c=>/дат|date|datum|buchungstag/i.test(c),isAmt=c=>/сум|amount|sum|betrag/i.test(c);let h=rows.slice(0,25).findIndex(x=>x.some(isDate)&&x.some(c=>isAmt(c)&&!isDate(c)));if(h<0)h=rows.slice(0,25).findIndex(x=>x.some(isDate));if(h<0)h=0;const hd=(rows[h]||[]).map(String);
 const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x))),fp=(L,ex)=>{for(const re of L){const i=f1(re,ex);if(i>=0)return i}return-1};
 PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i),stmtBalance};
 IMP={name:f.name,log:[],stmtBalance}}
@@ -1507,7 +1517,7 @@ if(a==='recdel'){S.rec=(S.rec||[]).filter(x=>x.id!==b.dataset.id);save();render(
 if(a==='recadd'){const x=(S.rec||[]).find(k=>k.id===b.dataset.id);if(x){const day=String(Math.min(28,Math.max(1,Number(S.billDay)||1))).padStart(2,'0');S.tx.push({id:uid(),d:P+'-'+day,a:x.a,c:x.c,fxRate:r(x.c),t:x.n,m:'',cat:x.a>0?'#inc':x.cat});fixRate(S.tx[S.tx.length-1].id);MSG=tr('recAdded');save()}render();return}
 if(a==='editwish'){dropDraft('ew_');W_EDIT=b.dataset.id;render();return}
 if(a==='canceledw'){dropDraft('ew_');W_EDIT=null;render();return}
-if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').value.trim(),p=pn($('#ew_p').value),c=$('#ew_c').value;if(!n||!Number.isFinite(p)||p<=0||!CURRENCIES.includes(c)){fail(tr('eGoal'));return}if(w){w.n=n.slice(0,120);w.p=p;w.c=c;w.s=Math.min(w.s,p)}dropDraft('ew_');W_EDIT=null;save();render();return}
+if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').value.trim(),p=pn($('#ew_p').value),c=$('#ew_c').value;if(!n||!Number.isFinite(p)||p<=0||!CURRENCIES.includes(c)){fail(tr('eGoal'));return}if(w){let price=p;if(c!==w.c){const conv2=x=>Math.round(x*r(w.c)/r(c)*100)/100;w.s=conv2(w.s);if(p===w.p)price=conv2(p)}w.n=n.slice(0,120);w.p=price;w.c=c;w.s=Math.min(w.s,price)}dropDraft('ew_');W_EDIT=null;save();render();return}
 if(a==='uimv'){S.ui=normUi(S.ui);const i=S.ui.order.indexOf(v),d=+b.dataset.d,j=i+d;if(i>=0&&j>=0&&j<S.ui.order.length){const tmp=S.ui.order[i];S.ui.order[i]=S.ui.order[j];S.ui.order[j]=tmp;save()}render();return}
 if(a==='uics'){S.ui=normUi(S.ui);S.ui.catStyle=v;save();render();return}
 if(a==='uiacc'){S.ui=normUi(S.ui);S.ui.accent=v;save();render();return}
@@ -1522,7 +1532,7 @@ if(a==='resetset'){if(CLR_S){const d=JSON.parse(JSON.stringify(DEF));S.ui=JSON.p
 if(a==='resetsetno'){CLR_S=0;render();return}
 if(a==='pinset'){const pv=($('#in_pin').value||'').trim();if(!/^\d{4}$/.test(pv)){fail(tr('pinNeed4'));return}delete DRAFT.in_pin;hashPin(pv).then(h=>{try{LS.setItem(PIN_KEY,h)}catch(e){}MSG=tr('pinSaved');render()});return}
 if(a==='pinrem'){try{LS.removeItem(PIN_KEY)}catch(e){}PIN_LOCKED=false;MSG=tr('pinRemoved');render();return}
-if(a==='updapp'){(async()=>{try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()})();return}if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
+if(a==='updapp'){updateApp();return}if(a!=='signin'&&a!=='signup'&&a!=='forgot')AUTH_MSG='';
 if(a==='syncnow'){pullFromCloud();return}
 if(a==='syncKeepLocal'){const remote=SYNC_CONFLICT&&SYNC_CONFLICT.remote;SYNC_CONFLICT=null;pushToCloud(true,remote);return}
 if(a==='syncUseCloud'){if(SYNC_CONFLICT&&SYNC_CONFLICT.remote){try{applyRemote(SYNC_CONFLICT.remote);setSyncStatus('ok','sync_ok',{p:'firestore'})}catch(err){setSyncStatus('err','sync_err',{e:err.message})}}return}
