@@ -1,5 +1,12 @@
-const C='stashly-v5',F=['./','index.html','manifest.webmanifest','xlsx.full.min.js','pdf.min.js','pdf.worker.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+// libraries and icons are served from the cache: bump C whenever one of them changes
+const C='stashly-v6',F=['./','index.html','manifest.webmanifest','xlsx.full.min.js','pdf.min.js','pdf.worker.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const STATIC=/\.(min\.js|png)$/;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
-e.respondWith(fetch(q).then(r=>{if(r.ok&&r.type==='basic'){const c=r.clone();caches.open(C).then(x=>x.put(q,c))}return r}).catch(()=>caches.match(q,{ignoreSearch:true}).then(r=>r||(q.mode==='navigate'?caches.match('index.html'):Response.error()))))});
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;
+e.respondWith((async()=>{const cache=await caches.open(C),hit=await cache.match(q,{ignoreSearch:true});
+if(hit&&STATIC.test(u.pathname))return hit;
+const net=fetch(q).then(r=>{if(r.ok&&r.type==='basic')cache.put(q,r.clone());return r});
+if(!hit)return net.catch(async()=>(q.mode==='navigate'&&await cache.match('index.html'))||Response.error());
+e.waitUntil(net.catch(()=>{}));
+return Promise.race([net.catch(()=>hit),new Promise(ok=>setTimeout(ok,4000,hit))])})())});
