@@ -110,12 +110,11 @@ button:active{transform:scale(.97)}
 .tx select{min-height:36px}
 .rr button{min-width:44px;padding:0}
 .w-mini{min-height:40px}
-.card label input[type=checkbox]{display:inline-block;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--ac)}
 .cr label{display:flex;align-items:center;min-height:44px;gap:6px;white-space:nowrap}
 .seg.full{display:flex;gap:6px;margin-top:8px}.seg.full button{flex:1}
 summary{min-height:44px;display:flex;align-items:center;list-style:none;touch-action:manipulation}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'›';margin-left:auto;font-size:20px;color:var(--mu);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+summary::after{content:'';flex:0 0 auto;margin-left:auto;width:18px;height:18px;background:var(--ac);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .28s cubic-bezier(.22,1,.36,1)}
 details[open]>summary::after{transform:rotate(90deg)}
 details.is-closing>summary::after{transform:rotate(0deg)}
 details.is-anim{overflow:hidden;will-change:height}
@@ -160,7 +159,6 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .top-btn svg{display:block;pointer-events:none}
 .top-btn.priv-on{color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:4px 0;color:var(--tx)}
-.sw-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
 .about-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .faq-btn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;background:var(--bd);color:var(--ac)}
 .faq-ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:9980;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -186,8 +184,10 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .ui-row{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--bd)}
 .ui-row:last-child{border:0}
 .ui-row label{display:flex;align-items:center;gap:8px;margin:0;color:var(--tx);min-height:38px}
-.ui-row input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--ac)}
-.ui-mv{min-width:34px;min-height:34px;padding:0;font-size:14px}
+.ui-mv{width:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--bg);border:1px solid var(--bd);color:var(--ac)}
+.ui-mv svg{width:18px;height:18px;pointer-events:none}
+.ui-mv:disabled{opacity:.28}
+:root[data-theme=light] .ui-mv{background:var(--card);border-color:color-mix(in srgb,var(--mu) 28%,transparent)}
 .acc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .acc-dot{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--bd)}
 .acc-dot.on{border-color:var(--tx);transform:scale(1.1)}
@@ -195,6 +195,16 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .ch-svg{width:100%;height:auto;display:block;margin-top:6px}
 .ch-leg{display:flex;gap:12px;font-size:12px;color:var(--mu);margin-top:4px}.ch-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .adv-in>details.card{background:var(--bg);border:1px solid var(--bd);margin:8px 0 0;padding:12px}
+/* themed checkboxes and chevrons */
+:root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+input[type=checkbox],.card label input[type=checkbox]{-webkit-appearance:none;appearance:none;display:inline-grid;place-content:center;flex:0 0 auto;width:24px;height:24px;min-width:24px;min-height:0;margin:0;padding:0;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--mu) 45%,transparent);background:var(--bg);cursor:pointer;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+input[type=checkbox]::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid var(--ac-tx,#0c0d10);border-width:0 2.5px 2.5px 0;border-radius:1px;transform:rotate(45deg) scale(0);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+input[type=checkbox]:checked,.card label input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac);box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 32%,transparent)}
+input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
+input[type=checkbox]:active{transform:scale(.9)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card label.sw-row{display:flex;margin:4px 0;color:var(--tx)}
+@media(prefers-reduced-motion:reduce){input[type=checkbox],input[type=checkbox]::after{transition:none}}
 html.modal-open,html.modal-open body{overflow:hidden}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-width:0;max-width:100%}
 .faq-ov,.pin-ov{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -982,6 +992,7 @@ const perCtl=()=>`<div class=per><button data-a=pstep data-v=-1>‹</button><sel
 const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFullYear(),w=wid?` data-wid="${esc(wid)}"`:'';return`<div class=dp id="${esc(id)}"><select data-a=dp${w} data-p=d>${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select><select data-a=dp${w} data-p=m>${mopts(m)}</select><select data-a=dp${w} data-p=y>${yopts(y,Y-5,Y+10)}</select></div>`};
 const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
 const TOP_THEMES=['dark','purple','light'],THEMES=['dark','purple','light','phoenix'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl',phoenix:'Phoenix'},DO={};
+const chevSvg=d=>`<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.6 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="${d}"/></svg>`;
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function prevPeriodStr(p,mode){
   if(mode==='y')return String(+p.slice(0,4)-1)+p.slice(4);
@@ -1108,7 +1119,7 @@ const secBody=`<p class=mu>${tr('pinHint')}</p><div class=bar style="margin:6px 
 const swActive=('serviceWorker' in navigator&&navigator.serviceWorker.controller)?tr('swOn'):tr('swOff');
 const aboutCard=`<div class=card><div class=about-h><b>ℹ️ ${tr('aboutTitle')}</b><button class=faq-btn data-a=faqopen aria-label="${esc(tr('faqTitle'))}">?</button></div><p class=mu>Stashly v${APP_VER} · ${esc(swActive)}</p><button data-a=updapp style="width:100%">${tr('updApp')}</button></div>`;
 const ui=normUi(S.ui);
-const wRows=ui.order.map((k,i)=>`<div class=ui-row><label><input type=checkbox data-a=uishow data-v=${k} ${ui.show[k]?'checked':''}> ${tr('w_'+k)}</label><button class=ui-mv data-a=uimv data-v=${k} data-d=-1 ${i===0?'disabled':''}>↑</button><button class=ui-mv data-a=uimv data-v=${k} data-d=1 ${i===ui.order.length-1?'disabled':''}>↓</button></div>`).join('');
+const wRows=ui.order.map((k,i)=>`<div class=ui-row><label><input type=checkbox data-a=uishow data-v=${k} ${ui.show[k]?'checked':''}> ${tr('w_'+k)}</label><button class=ui-mv data-a=uimv data-v=${k} data-d=-1 aria-label="↑" ${i===0?'disabled':''}>${chevSvg('M5 15l7-7 7 7')}</button><button class=ui-mv data-a=uimv data-v=${k} data-d=1 aria-label="↓" ${i===ui.order.length-1?'disabled':''}>${chevSvg('M5 9l7 7 7-7')}</button></div>`).join('');
 const accRow=`<div class=acc-row>${ACCENTS.map(c=>`<button class="acc-dot ${ui.accent===c?'on':''}" data-a=uiacc data-v="${c}" aria-label="${c||tr('accDef')}" style="background:${c||'linear-gradient(135deg,var(--mu),var(--bd))'}"></button>`).join('')}</div>`;
 const customBody=`<p class=mu>${tr('uiWidgets')}</p>${wRows}`+`<div class=sub-sec><label>${tr('catStyleLbl')}${seg('uics',[['donut',tr('cs_donut'),ui.catStyle==='donut'],['bars',tr('cs_bars'),ui.catStyle==='bars'],['list',tr('cs_list'),ui.catStyle==='list']])}</label>`+`<label class=sw-row><span>${tr('showWishLbl')}</span><input type=checkbox data-a=uishowwish ${ui.showWish!==false?'checked':''}></label>`+`<label>${tr('accentLbl')}${accRow}</label>`+`<label>${tr('densLbl')}${seg('uicomp',[['0',tr('densNorm'),!ui.compact],['1',tr('densComp'),!!ui.compact]])}</label>`+`<button data-a=uireset style="width:100%;margin-top:8px">${tr('uiReset')}</button></div>`;
 const catsFolder=dt('cats','🏷 '+tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`);
