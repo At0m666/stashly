@@ -225,7 +225,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-wid
 .calc-in{padding:16px}.calc h3{margin:0;font-size:18px}
 .calc-row{display:flex;gap:8px;align-items:center;margin-top:8px}
 .calc-row input,.calc-res{flex:1;min-width:0;font-size:22px;font-weight:700}
-.calc-row select{flex:0 0 96px}
+.calc-cur{flex:0 0 96px;justify-content:space-between}
 .calc-res{padding:8px 10px;overflow-wrap:anywhere;color:var(--ac);-webkit-user-select:text;user-select:text}
 .calc-ops{display:flex;gap:6px;margin-top:8px}.calc-ops button{flex:1;min-width:0;padding:0;font-size:20px}
 .calc-eq{text-align:right;margin:4px 0 0;min-height:20px}
@@ -251,7 +251,7 @@ html:has(.calc[open]){overflow:hidden}
 .cur-list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .cur-opt{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 12px;min-height:62px;border-radius:16px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);text-align:left;transition:border-color .16s ease,background-color .16s ease,transform .12s ease}
 .cur-opt:hover{border-color:var(--mu)}
-.cur-opt.on{border-color:var(--ac);background:rgba(124,240,194,.08);background:color-mix(in srgb,var(--ac) 11%,var(--card))}
+.cur-opt.on{border-color:var(--ac);color:var(--tx);background:rgba(124,240,194,.08);background:color-mix(in srgb,var(--ac) 11%,var(--card))}
 .cur-sym{width:42px;height:42px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);color:var(--tx);font-size:17px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
 .cur-opt.on .cur-sym{background:var(--ac);color:var(--ac-tx,#0c0d10);border-color:var(--ac)}
 .cur-info{min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1246,35 +1246,39 @@ const sum=()=>{let v=mul();while(t[i]==='+'||t[i]==='-'){const o=t[i++],b=mul();
 const v=sum();return i===t.length&&Number.isFinite(v)?v:NaN}
 function openCalc(){closeCalc();let m={};try{m=JSON.parse(LS.getItem(CALC_K)||'{}')||{}}catch(e){}
 const to=CURRENCIES.includes(m.t)?m.t:S.cur,from=CURRENCIES.includes(m.f)?m.f:to==='EUR'?'USD':'EUR';
-const opts=v=>CURRENCIES.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('');
+const curBtn=(id,v,lbl)=>`<button type=button id=${id} class="cur-btn calc-cur" data-c=cur value=${v} aria-haspopup=dialog aria-label="${esc(tr(lbl))}: ${v}">${curBtnIn(v)}</button>`;
 const d=document.createElement('dialog');d.className='calc';d.setAttribute('aria-labelledby','calcT');
-d.innerHTML=`<div class=calc-in><div class=about-h><h3 id=calcT>${tr('calcTitle')}</h3><button class=faq-btn data-c=close aria-label="${esc(tr('faqClose'))}">✕</button></div><div class=calc-row><input id=calcA type=text inputmode=decimal autocomplete=off placeholder=0 aria-label="${esc(tr('amount'))}" value="${esc(CALC_AMT)}"><select id=calcF aria-label="${esc(tr('calcFrom'))}">${opts(from)}</select></div><p class="mu calc-eq" id=calcE></p><div class=calc-ops>${['+','−','×','÷','(',')'].map(o=>`<button data-c=op data-v="${o}">${o}</button>`).join('')}<button data-c=bs aria-label="⌫">⌫</button></div><button class=calc-swap data-c=swap aria-label="${esc(tr('calcSwap'))}" title="${esc(tr('calcSwap'))}">⇅</button><div class=calc-row><output id=calcR class=calc-res></output><select id=calcTo aria-label="${esc(tr('calcTo'))}">${opts(to)}</select></div><p class=mu id=calcI></p><p class=warn-box id=calcW hidden></p></div>`;
+d.innerHTML=`<div class=calc-in><div class=about-h><h3 id=calcT>${tr('calcTitle')}</h3><button class=faq-btn data-c=close aria-label="${esc(tr('faqClose'))}">✕</button></div><div class=calc-row><input id=calcA type=text inputmode=decimal autocomplete=off placeholder=0 aria-label="${esc(tr('amount'))}" value="${esc(CALC_AMT)}">${curBtn('calcF',from,'calcFrom')}</div><p class="mu calc-eq" id=calcE></p><div class=calc-ops>${['+','−','×','÷','(',')'].map(o=>`<button data-c=op data-v="${o}">${o}</button>`).join('')}<button data-c=bs aria-label="⌫">⌫</button></div><button class=calc-swap data-c=swap aria-label="${esc(tr('calcSwap'))}" title="${esc(tr('calcSwap'))}">⇅</button><div class=calc-row><output id=calcR class=calc-res></output>${curBtn('calcTo',to,'calcTo')}</div><p class=mu id=calcI></p><p class=warn-box id=calcW hidden></p></div>`;
 const keep=()=>{try{LS.setItem(CALC_K,JSON.stringify({f:$('#calcF').value,t:$('#calcTo').value}))}catch(e){}};
 d.addEventListener('input',()=>{CALC_AMT=$('#calcA').value;calcUpdate()});
-d.addEventListener('change',()=>{keep();calcUpdate()});
+const setCur=(b,v)=>{b.value=v;b.innerHTML=curBtnIn(v);b.setAttribute('aria-label',tr(b.id==='calcF'?'calcFrom':'calcTo')+': '+v)};
 d.addEventListener('pointerdown',e=>{if(e.target.closest('[data-c=op],[data-c=bs]'))e.preventDefault()});
-d.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&(b.dataset.c==='op'||b.dataset.c==='bs')){const i=$('#calcA');let x=i.selectionStart,y=i.selectionEnd;const ins=b.dataset.c==='op'?b.dataset.v:'';if(!ins&&x===y)x=Math.max(0,x-1);i.setRangeText(ins,x,y,'end');CALC_AMT=i.value;calcUpdate();return}if(e.target===d||(b&&b.dataset.c==='close')){closeCalc();return}if(b&&b.dataset.c==='swap'){const f=$('#calcF'),t=$('#calcTo'),x=f.value;f.value=t.value;t.value=x;keep();calcUpdate()}});
-d.addEventListener('close',()=>{d.remove();if(CALC===d)CALC=null});
+d.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&(b.dataset.c==='op'||b.dataset.c==='bs')){const i=$('#calcA');let x=i.selectionStart,y=i.selectionEnd;const ins=b.dataset.c==='op'?b.dataset.v:'';if(!ins&&x===y)x=Math.max(0,x-1);i.setRangeText(ins,x,y,'end');CALC_AMT=i.value;calcUpdate();return}if(b&&b.dataset.c==='cur'){const isF=b.id==='calcF';openCurPicker({title:tr(isF?'calcFrom':'calcTo'),value:b.value,base:$(isF?'#calcTo':'#calcF').value,onPick:v=>{setCur(b,v);keep();calcUpdate()}});return}if(e.target===d||(b&&b.dataset.c==='close')){closeCalc();return}if(b&&b.dataset.c==='swap'){const f=$('#calcF'),t=$('#calcTo'),x=f.value;setCur(f,t.value);setCur(t,x);keep();calcUpdate()}});
+d.addEventListener('close',()=>{d.remove();if(CALC===d){CALC=null;closeCurPicker()}});
 document.body.appendChild(d);CALC=d;d.showModal();calcUpdate();$('#calcA').focus();$('#calcA').select();fetchRates(0,true)}
-function closeCalc(){if(!CALC)return;const d=CALC;CALC=null;d.close();d.remove()}
+function closeCalc(){if(!CALC)return;closeCurPicker();const d=CALC;CALC=null;d.close();d.remove()}
 const ICO_CHEV=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const ICO_CHK=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>`;
+const curBtnIn=c=>`<span class=cur-btn-sym>${esc(SYM[c]||c)}</span><span>${c}</span>${ICO_CHEV}`;
 let CUR_DLG=null;
 function closeCurPicker(){if(!CUR_DLG)return;const d=CUR_DLG;CUR_DLG=null;if(d.open)d.close();d.remove()}
-function openCurPicker(){
+// without opts it picks the app currency; opts {title,value,base,onPick} picks for another field
+function openCurPicker(opts){
   closeCurPicker();
+  const{title=tr('curPickTitle'),value=S.cur,base=S.cur,onPick}=opts||{};
   const d=document.createElement('dialog');
   d.className='cur-dlg';
   d.setAttribute('aria-labelledby','curPickT');
   const cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
   const rateTxt=c=>{
-    if(c===S.cur)return'';
-    const v=r(c)/r(S.cur);
+    if(c===base)return'';
+    const v=r(c)/r(base);
+    if(!Number.isFinite(v)||v<=0)return'';
     const dec=v>=100?0:v>=10?1:v>=1?2:v>=0.1?3:4;
-    return`1 ${c} = ${nf(v,dec)} ${SYM[S.cur]}`;
+    return`1 ${c} = ${nf(v,dec)} ${SYM[base]}`;
   };
   const items=CURRENCIES.map(c=>{
-    const on=c===S.cur;
+    const on=c===value;
     const nm=cap(tr('cur_'+c));
     const rt=rateTxt(c);
     return`<button type="button" class="cur-opt${on?' on':''}" data-cp="pick" data-v="${c}" aria-pressed="${on?'true':'false'}">`
@@ -1284,7 +1288,7 @@ function openCurPicker(){
       +`</button>`;
   }).join('');
   d.innerHTML=`<div class="cur-handle" aria-hidden="true"></div>`
-    +`<div class="cur-hd"><div><h3 id="curPickT">${esc(tr('curPickTitle'))}</h3><div class="cur-hd-sub">${esc(tr('curPickSub'))}</div></div>`
+    +`<div class="cur-hd"><div><h3 id="curPickT">${esc(title)}</h3>${opts?'':`<div class="cur-hd-sub">${esc(tr('curPickSub'))}</div>`}</div>`
     +`<button type="button" class="cur-close" data-cp="close" aria-label="${esc(tr('faqClose'))}">✕</button></div>`
     +`<div class="cur-list">${items}</div>`
     +`<div class="cur-ft"><button type="button" data-cp="close">${esc(tr('faqClose'))}</button></div>`;
@@ -1295,6 +1299,7 @@ function openCurPicker(){
     if(b.dataset.cp==='close'){closeCurPicker();return}
     if(b.dataset.cp==='pick'){
       const v=b.dataset.v;
+      if(onPick){closeCurPicker();if(CURRENCIES.includes(v))onPick(v);return}
       if(CURRENCIES.includes(v)&&v!==S.cur){S.cur=v;R_BASE=null;save();closeCurPicker();render();return}
       closeCurPicker();
     }
