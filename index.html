@@ -227,6 +227,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;min-wid
 }
 .cr{grid-template-columns:minmax(0,1fr) auto auto}.cr input{min-width:0}.cr input:not([type=checkbox]){grid-column:1/-1;width:100%}
 .card label .dp select{padding-left:6px;padding-right:2px}.card label .dp select[data-p=m]{flex:1.8}
+.jump{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;z-index:900;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 6px 20px rgba(0,0,0,.4)}.jump[hidden]{display:none}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--ac);z-index:9995;pointer-events:none;text-align:center}
 .demo-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border:1px solid var(--ac);border-radius:12px;font-size:13px}.demo-bar a{color:var(--ac);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
 .grid .big{font-size:clamp(14px,4.2vw,20px)}.leg{min-width:220px}.leg div>span:last-child{white-space:nowrap}
@@ -1093,6 +1094,24 @@ function opsWatch(){
   OPS_IO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))opsMore()},{rootMargin:'0px 0px 600px 0px'});
   OPS_IO.observe(b);
 }
+// called after every list update
+function opsAfter(){opsWatch();jumpSync()}
+// one-tap jump to the oldest operation and back; lives on body because .v-wrap is transformed
+const JUMP=document.createElement('button');
+JUMP.type='button';JUMP.className='jump';JUMP.hidden=true;document.body.appendChild(JUMP);
+const jumpUp=()=>scrollY>innerHeight;
+function jumpSync(){
+  const se=document.scrollingElement;
+  JUMP.hidden=V!=='ops'||!!(PIN_LOCKED&&getPinHash())||!$('#ops_list')||se.scrollHeight<innerHeight*2;
+  const up=jumpUp();JUMP.textContent=up?'↑':'↓';JUMP.setAttribute('aria-label',up?'Top':'Bottom');
+}
+JUMP.addEventListener('click',()=>{
+  if(jumpUp())scrollTo(0,0);
+  else{const ol=$('#ops_list');OPS_N=Math.max(OPS_N,opsFiltered().length);ol.innerHTML=opsListHtml();opsWatch();scrollTo(0,document.scrollingElement.scrollHeight)}
+  jumpSync();
+});
+addEventListener('scroll',jumpSync,{passive:true});
+addEventListener('resize',jumpSync);
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
 function vOps(){let h=PEND?mapUI():'';
@@ -1359,7 +1378,7 @@ document.documentElement.classList.toggle('modal-open',!!FAQ_OPEN);
 const _ui=normUi(S.ui);document.documentElement.classList.toggle('compact',!!_ui.compact);
 applyAccent();
 syncMeta();
-if(PIN_LOCKED&&getPinHash()){closeCalc();closeCurPicker();renderPin();return}
+if(PIN_LOCKED&&getPinHash()){closeCalc();closeCurPicker();renderPin();jumpSync();return}
 if(S.showCrypto===false&&V==='crypto')V='sum';
 if(_ui.showWish===false&&V==='wish')V='sum';
 const visTabs=TABS.filter(k=>(k!=='crypto'||S.showCrypto!==false)&&(k!=='wish'||_ui.showWish!==false));
@@ -1371,7 +1390,7 @@ const tb=A.querySelector('.tabs'),on=tb&&tb.querySelector('.on');if(on)tb.scroll
 const ls=A.querySelector('#langSeg'),lon=ls&&ls.querySelector('.on');if(lon)ls.scrollLeft=Math.max(0,lon.offsetLeft-(ls.clientWidth-lon.offsetWidth)/2);
 const cs=A.querySelector('.cur-scroll'),con=cs&&cs.querySelector('.on');if(con)cs.scrollLeft=Math.max(0,con.offsetLeft-(cs.clientWidth-con.offsetWidth)/2);
 restoreDraft();
-opsWatch();
+opsAfter();
 if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel&&sel[0]!=null)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 calcUpdate();
 if(cxNeeded()&&!CX_BUSY&&Date.now()-CXL>25000)cxFetch()}
@@ -1605,7 +1624,7 @@ else if(a==='addwish'){const n=$('#w_n').value.trim(),p=pn($('#w_p').value),c=$(
 else if(a==='addtx'){const d=dget('x_d'),n=pn($('#x_a').value),c=$('#x_c').value,t=$('#x_t').value.trim();
 if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))return fail(tr('eDA'));else{const x=$('#x_y').value==='e'?-Math.abs(n):Math.abs(n);S.tx.push({id:uid(),d,a:x,c,fxRate:r(c),t,cat:guess(t,x)});P=perOf(d);fixRate(S.tx[S.tx.length-1].id);dropDraft('x_')}}
 if(JSON.stringify(S)!==beforeState)save();render()});
-A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsWatch()}else render();}});
+A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsAfter()}else render();}});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
 if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
 if(a==='impjson'){
@@ -1630,8 +1649,8 @@ if(a==='setshowcx'){S.showCrypto=el.checked;if(!S.showCrypto&&V==='crypto')V='su
 if(a==='setlangcur'){S.langLinksCur=el.checked;save();render();return}
 if(a==='billday'){const n=parseInt(el.value,10);S.billDay=Number.isFinite(n)?Math.min(28,Math.max(1,n)):1;save();render();return}
 if(a==='ratesrc'){S.rateSrc=el.value;S.rman=0;save();fetchRates(1);return}
-if(a==='opstype'){OPS_TYPE=el.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsWatch()}else render();return}
-if(a==='opscat'){OPS_CAT=el.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsWatch()}else render();return}
+if(a==='opstype'){OPS_TYPE=el.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsAfter()}else render();return}
+if(a==='opscat'){OPS_CAT=el.value;const ol=$('#ops_list');if(ol){ol.innerHTML=opsListHtml();opsAfter()}else render();return}
 if(a==='catlim'){const n=pn(el.value);S.cats[+el.dataset.i].limit=n&&n>0?n*r(S.cur):null}
 else if(a==='pm')P=P.slice(0,4)+'-'+String(el.value).padStart(2,'0');else if(a==='py')P=el.value+P.slice(4);else if(a==='dp'){const w=S.wishes.find(w=>w.id===el.dataset.wid);if(w)w.d=dget(el.closest('.dp').id)}else if(a==='year'){if(el.value.length===4)P=el.value+P.slice(4)}
 else if(a==='cur'){S.cur=el.value;R_BASE=null}else if(a==='cxsel'){const v=el.dataset.v;S.cxs=COINS.map(k=>k[0]).filter(s=>s===v?el.checked:S.cxs.includes(s))}else if(a==='pct'){const n=pn(el.value);S.pct=n==null?50:Math.min(100,Math.max(0,n))}else if(a==='goal'){const n=pn(el.value);S.goal=n==null?null:n*r(S.cur)}
