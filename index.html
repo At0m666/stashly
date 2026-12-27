@@ -1209,6 +1209,8 @@ const PT_K='stashly_pin_try';
 const pinTry=()=>{try{return JSON.parse(LS.getItem(PT_K))||{n:0,u:0}}catch(e){return{n:0,u:0}}};
 function pinPress(v){const q=pinTry();if(Date.now()<q.u){PIN_ERR=tr('pinWait');render();return}PIN_ERR='';if(v==='⌫')PIN_BUF=PIN_BUF.slice(0,-1);else if(PIN_BUF.length<4)PIN_BUF+=v;else return;render();if(PIN_BUF.length<4)return;
 hashPin(PIN_BUF).then(h=>{PIN_BUF='';if(h===getPinHash()){PIN_LOCKED=false;try{LS.removeItem(PT_K)}catch(e){}}else{const n=pinTry().n+1,w=n%5===0;try{LS.setItem(PT_K,JSON.stringify({n,u:w?Date.now()+30000:0}))}catch(e){}PIN_ERR=tr(w?'pinWait':'pinBad')}render()})}
+// Enter in the sign-in fields presses «Sign in»; from an empty password it first moves there
+document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter'||e.repeat||e.isComposing||(id!=='in_email'&&id!=='in_pw'))return;e.preventDefault();const pw=A.querySelector('#in_pw');if(id==='in_email'&&!pw.value){pw.focus();return}A.querySelector('[data-a=signin]').click()});
 document.addEventListener('keydown',e=>{if(!PIN_LOCKED||!getPinHash())return;if(/^\d$/.test(e.key))pinPress(e.key);else if(e.key==='Backspace'){e.preventDefault();pinPress('⌫')}});
 let HID_AT=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){HID_AT=Date.now();return}if(HID_AT&&Date.now()-HID_AT>60000&&getPinHash()){PIN_LOCKED=true;PIN_BUF='';PIN_ERR='';PIN_FORGOT=0;render()}HID_AT=0});
 // removes everything on this device, then restarts; the cloud copy is not touched
