@@ -991,7 +991,7 @@ const yopts=(v,a,b)=>{let o='';for(let y=Math.min(a,v);y<=Math.max(b,v);y++)o+=`
 const perCtl=()=>`<div class=per><button data-a=pstep data-v=-1>‹</button><select data-a=pm>${mopts(+P.slice(5))}</select><select data-a=py>${yopts(+P.slice(0,4),now.getFullYear()-6,now.getFullYear()+2)}</select><button data-a=pstep data-v=1>›</button></div>`;
 const dpick=(id,val,wid)=>{const[y,m,d]=val.split('-').map(Number),Y=now.getFullYear(),w=wid?` data-wid="${esc(wid)}"`:'';return`<div class=dp id="${esc(id)}"><select data-a=dp${w} data-p=d>${Array.from({length:31},(_,i)=>`<option ${i+1===d?'selected':''}>${i+1}</option>`).join('')}</select><select data-a=dp${w} data-p=m>${mopts(m)}</select><select data-a=dp${w} data-p=y>${yopts(y,Y-5,Y+10)}</select></div>`};
 const dget=id=>{const q=p=>+document.querySelector('#'+id+' [data-p='+p+']').value,y=q('y'),m=q('m');return iso(y,m,Math.min(q('d'),new Date(y,m,0).getDate()))};
-const TOP_THEMES=['dark','purple','light'],THEMES=['dark','purple','light','phoenix'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl',phoenix:'Phoenix'},DO={};
+const THEMES=['dark','purple','light','phoenix'],TH={dark:'Obsidian',purple:'Amethyst',light:'Pearl',phoenix:'Phoenix'},DO={};
 const chevSvg=d=>`<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.6 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="${d}"/></svg>`;
 const dt=(k,s,b)=>`<details class=card data-k=${k} ${DO[k]?'open':''}><summary>${s}</summary>${b}</details>`;
 function prevPeriodStr(p,mode){
@@ -1192,7 +1192,7 @@ frag.appendChild(gem)}
 layer.appendChild(frag);document.body.append(flash,layer);
 setTimeout(()=>{flash.remove();layer.remove()},1650)}
 let TH_T=null;
-function switchTheme(btn,next){next=next||TOP_THEMES[(TOP_THEMES.indexOf(S.theme)+1)%TOP_THEMES.length];if(next===S.theme)return;
+function switchTheme(btn,next){next=next||THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];if(next===S.theme)return;
 const rc=btn.getBoundingClientRect(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,de=document.documentElement;
 if(!rm){de.classList.add('th-anim');clearTimeout(TH_T);TH_T=setTimeout(()=>de.classList.remove('th-anim'),320)}
 S.theme=next;save();syncMeta();de.dataset.theme=next;applyAccent();
