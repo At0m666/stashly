@@ -305,6 +305,10 @@ html:has(.cur-dlg[open]){overflow:hidden}
   .top button[data-a=theme]{padding:5px 6px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.cur-dlg[open]{animation:none}.cur-btn,.cur-opt,.cur-close,.cur-chk{transition:none}}
+.im-rows{margin:8px 0}.im-row{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 36px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.card .im-row input{margin:0;width:100%;min-width:0}.card .im-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}.card .im-row input[data-im=description]{grid-column:2/4}
+.im-row button{padding:0;min-width:36px}.im-dup{grid-column:4;font-size:10px;color:var(--neg)}.im-row.im-bad input{outline:1px solid var(--neg)}.im-ok{color:#2fbf71;font-weight:600;margin:8px 0}
+body.im-drag{outline:3px dashed var(--ac);outline-offset:-8px}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
@@ -540,6 +544,8 @@ choose:['Выбрать файл','Вибрати файл','Choose file','Datei
 noFile:['Файл не выбран','Файл не вибрано','No file selected','Keine Datei ausgewählt'],
 impTitle:['Результат импорта','Результат імпорту','Import result','Importergebnis'],
 impBusy:['Читаю файл…','Читаю файл…','Reading the file…','Datei wird gelesen…'],
+impBad:['ни одной операции не распознано','жодної операції не розпізнано','no transactions recognised','keine Buchungen erkannt'],
+impMixed:['В файле несколько валют: показана только первая','У файлі кілька валют: показано лише першу','Several currencies in the file: only the first is shown','Mehrere Währungen: nur die erste wird angezeigt'],
 impSum:['Найдено: {f} · добавлено: {a} · повторов: {d} · пропущено: {e}','Знайдено: {f} · додано: {a} · повторів: {d} · пропущено: {e}','Found: {f} · added: {a} · duplicates: {d} · skipped: {e}','Gefunden: {f} · hinzugefügt: {a} · Duplikate: {d} · übersprungen: {e}'],
 impLog:['Причины пропуска','Причини пропуску','Why rows were skipped','Gründe für das Überspringen'],
 rs_date:['нет даты','немає дати','no date','kein Datum'],
@@ -1067,8 +1073,8 @@ function opsListHtml(){
 }
 function mapUI(){const p=PEND,o=(s,n)=>(n?`<option value=-1>${tr('none')}</option>`:'')+p.hd.map((x,i)=>`<option value=${i} ${i===s?'selected':''}>${esc(x||tr('col')+(i+1))}</option>`).join('');
 return`<div class=card><b>${tr('chk')}</b><label>${tr('cDate')}<select id=m_d>${o(p.d)}</select></label><label>${tr('cAmt')}<select id=m_a>${o(p.a)}</select></label><label>${tr('cDesc')}<select id=m_t>${o(p.t,1)}</select></label><label>${tr('cCur')}<select id=m_c>${o(p.c,1)}</select></label><label>${tr('cDef')}<select id=m_dc>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select></label><button class=pri data-a=imp>${tr('imp')}</button> <button data-a=cancelimp>${tr('cancel')}</button></div>`}
-function vOps(){let h=PEND?mapUI():'';
-h+=`<div class=card><b>${tr('load')}</b><p class=mu>${tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
+function vOps(){let h=(PEND?mapUI():'')+(window.ImportUI?ImportUI.html():'');
+h+=`<div class=card><b>${tr('load')}</b><p class=mu>${window.ImportUI?ImportUI.hint():tr('loadHint')}</p><label class=fbtn><input type=file data-a=file accept=".pdf,.csv,.txt,.xlsx,.xls,.png,.jpg,.jpeg" style="display:none">${tr('choose')}</label><div class=mu>${esc(IMP&&IMP.name||tr('noFile'))}</div></div>`;
 h+=impCard();
 h+=dt('man',tr('addMan'),`<label>${tr('cDate')}${dpick('x_d',iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}</label><label>${tr('type')}<select id=x_y><option value=e>${tr('expense')}</option><option value=i>${tr('income1')}</option></select></label><label>${tr('amount')}<input type=number inputmode=decimal id=x_a></label><label>${tr('cCur')}<select id=x_c>${CURRENCIES.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select></label><label>${tr('cDesc')}<input type=text id=x_t></label><button class=pri data-a=addtx>${tr('add')}</button>`);
 const recList=(S.rec||[]).map(x=>`<div class=rec-row><div><b>${esc(x.n)}</b><div class="mu ${x.a>0?'pos':'neg'}"><span class=pv>${x.a>0?'+':'−'}${Math.abs(x.a).toFixed(2)} ${SYM[x.c]}</span> · ${esc(x.a>0?tr('income1'):cl(x.cat))}</div></div><div class=rr><button data-a=recadd data-id="${esc(x.id)}">${tr('recAddMon')}</button><button data-a=recdel data-id="${esc(x.id)}">✕</button></div></div>`).join('')||`<p class=mu>${tr('recEmpty')}</p>`;
@@ -1420,30 +1426,30 @@ async function rhFill(L){const need=[...new Set(L.filter(x=>x.c&&x.c!=='UAH'&&CU
 for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(k=>{const[c,d]=k.split('|');return nbuAt(c,d)}));
 try{LS.setItem(RH_K,JSON.stringify(RH))}catch(e){}}
 async function fixRate(id){const t=S.tx.find(x=>x.id===id);if(!t||t.c==='UAH'||t.d>=iso(now.getFullYear(),now.getMonth()+1,now.getDate()))return;const c=t.c,d=t.d,x=await nbuAt(c,d),u=S.tx.find(y=>y.id===id);if(x&&u&&u.c===c&&u.d===d&&u.fxRate!==x){u.fxRate=x;try{LS.setItem(RH_K,JSON.stringify(RH))}catch(e){}save();render()}}
-async function addTx(L,log,found,name,stmtBalance){
+// rows arrive already confirmed in the import preview, where duplicates are handled
+async function addTx(L,log,found,name,stmtBalance,dupCount,badCount){
   await rhFill(L);
-  const ex={};S.tx.forEach(t=>{const k=t.d+'|'+t.a+'|'+t.c+'|'+normDesc(t.t);ex[k]=(ex[k]||0)+1});
-  const seen={};let add=0,skip=0,last='',minD='',maxD='';
+  let add=0,last='',minD='',maxD='';
   for(const x of L){
     if(!minD||x.d<minD)minD=x.d;if(!maxD||x.d>maxD)maxD=x.d;
-    const k=x.d+'|'+x.a+'|'+x.c+'|'+normDesc(x.t);seen[k]=(seen[k]||0)+1;if(seen[k]<=(ex[k]||0)){skip++;continue}
     const cur=CURRENCIES.includes(x.c)?x.c:'UAH';
-    S.tx.push({id:uid(),d:x.d,a:x.a,c:cur,fxRate:cur==='UAH'?1:(RH[cur+'|'+x.d]||r(cur)),t:String(x.t||'').slice(0,500),m:x.m,cat:guess(x.t,x.a,x.m)});
+    S.tx.push({id:uid(),d:x.d,a:x.a,c:cur,fxRate:cur==='UAH'?1:(RH[cur+'|'+x.d]||r(cur)),t:String(x.t||'').slice(0,500),m:x.m,cat:importCat(x)});
     add++;if(x.d>last)last=x.d;
   }
   if(last)P=perOf(last);
   if(stmtBalance&&Number.isFinite(stmtBalance.balance))S.stmtAnchor={...stmtBalance,source:name||stmtBalance.source||'statement'};
   const warns=checkRangeOverlap(minD,maxD);
-  MSG='';IMP={name,found,added:add,dup:skip,bad:log.length,log:log.slice(0,60),minDate:minD||null,maxDate:maxD||null,stmtBalance:stmtBalance||null,warns};
+  MSG='';IMP={name,found,added:add,dup:dupCount||0,bad:badCount||log.length,log:log.slice(0,60),minDate:minD||null,maxDate:maxD||null,stmtBalance:stmtBalance||null,warns};
   save();
 }
+function importCat(x){const g=guess(x.t,x.a,x.m);if(g!=='#other'||!x.cat)return g;const id='#'+x.cat;return S.cats.some(c=>cid(c)===id)?id:g}
 async function fetchNbu(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json',{signal:c.signal})).json();clearTimeout(tm);let ok=0;for(const x of j)if(FX_DEF[x.cc]!=null&&x.rate>0){S.rates[x.cc]=x.rate;S.rdate=x.exchangedate;ok++}if(!ok)throw new Error('empty');S.rsrc='nbu';}
 async function fetchEcb(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=EUR,GBP,PLN,CHF,CAD,JPY,TRY,CNY',{signal:c.signal})).json();clearTimeout(tm);if(!j||!j.rates)throw new Error('empty');const usdBase=Number(S.rates.USD)||FX_DEF.USD;for(const k of ['EUR','GBP','PLN','CHF','CAD','JPY','TRY','CNY'])if(j.rates[k]>0)S.rates[k]=usdBase/j.rates[k];S.rdate=j.date||'';S.rsrc='ecb';}
 async function fetchRates(f,quiet){if(S.rman&&!f)return;const src=S.rateSrc||'auto';try{if(src==='ecb'){await fetchEcb();}else{try{await fetchNbu();}catch(e){if(src==='auto')await fetchEcb();else throw e;}}S.rman=0;saveLocal();if(f)MSG=tr(S.rsrc==='ecb'?'rEcbOk':'rOk');quiet?calcUpdate():render();}catch(e){if(f){MSG=tr('rFail');render()}}}
-async function onFile(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';dropDraft('m_');render();
+async function localImport(f){if(!f)return;if(f.size>15*1024*1024){IMP={name:f.name,err:tr('fErr',{e:'File too large (max 15 MB)'}),found:0,added:0,dup:0,bad:0,log:[]};render();return}IMP={name:f.name,busy:1,log:[]};PEND=null;MSG='';dropDraft('m_');render();
 try{if(/\.pdf$/i.test(f.name)){const r=await readPdf(f);
 if(!r.rows.length)IMP={name:f.name,err:tr('fErr',{e:tr('ePdfN')}),found:r.found,added:0,dup:0,bad:r.log.length,log:r.log.slice(0,60),stmtBalance:r.stmtBalance||null};
-else await addTx(r.rows,r.log,r.found,f.name,r.stmtBalance);render();return}
+else previewRows(f.name,r.rows,r.log,r.stmtBalance);render();return}
 let rows;
 if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await loadLib('xlsx.full.min.js').catch(()=>{});if(!window.XLSX)throw Error(tr('eXls'));const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true,cellFormula:false,cellHTML:false,cellStyles:false});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
 else{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){const a=new TextDecoder('windows-1251').decode(b);t=/дат|опис|сум|валют|признач/i.test(a)?a:new TextDecoder('windows-1252').decode(b)}rows=csv(t)}
@@ -1460,11 +1466,14 @@ const f1=(re,ex)=>hd.findIndex(x=>re.test(x)&&!(ex&&ex.test(x))),fp=(L,ex)=>{for
 PEND={rows,h,hd,d:f1(/дат|date|datum|buchungstag/i,/valuta/i),a:f1(/сум|amount|sum|betrag|summe/i,/комис|залиш|остат|balance|commission|saldo|geb[uü]hr/i),t:fp([/verwendungszweck|purpose|опис|признач|назнач|деталі|детали|descr|detail/i,/beg[uü]nstigter|zahlungspflichtiger|merchant|контрагент|auftraggeber|empf/i,/buchungstext/i]),c:f1(/waehrung|währung|currency|ccy|валют/i,/сум|amount|datum/i),stmtBalance};
 IMP={name:f.name,log:[],stmtBalance}}
 catch(e){IMP={name:f.name,err:tr('fErr',{e:e.message}),log:[]}}render()}
+function previewRows(name,L,log,sb){const cur=(L[0]&&L[0].c)||S.cur;
+ImportUI.open({name,currency:cur,closing:sb?sb.balance:null,opening:null,skipped:log.map(x=>({line:x.p,text:x.x})),rows:L.filter(x=>x.c===cur).map(x=>({date:x.d,description:x.t,amount:x.a}))});
+if(L.some(x=>x.c!==cur))fail(tr('impMixed'))}
 async function doImport(){const p=PEND,g=id=>+$('#'+id).value,di=g('m_d'),ai=g('m_a'),ti=g('m_t'),ci=g('m_c'),dc=$('#m_dc').value,log=[],L=[];let found=0;
 p.rows.slice(p.h+1).forEach((w,i)=>{found++;const d=pd(w[di]),a=pnb(w[ai]),ln=p.h+i+2,x=w.map(String).join(' ').slice(0,80);
 if(!validDate(d)){log.push({k:'date',x,p:ln,u:'ln'});return}if(!Number.isFinite(a)||a===0){log.push({k:'amt',x,p:ln,u:'ln'});return}
 L.push({d,a,c:(ci>=0&&pc(w[ci]))||dc,t:ti>=0?String(w[ti]).trim():'',m:''})});
-const nm=(IMP&&IMP.name)||'',sb=p.stmtBalance||null;PEND=null;IMP={name:nm,busy:1,log:[],stmtBalance:sb};render();await addTx(L,log,found,nm,sb);render()}
+const nm=(IMP&&IMP.name)||'',sb=p.stmtBalance||null;PEND=null;if(!L.length){IMP={name:nm,err:tr('fErr',{e:tr('impBad')}),found,added:0,dup:0,bad:log.length,log:log.slice(0,60)};render();return}previewRows(nm,L,log,sb)}
 async function idt(m,body){const r=await fetchTimed('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+encodeURIComponent(FB_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);return j}
 const authMsg=m=>/WEAK_PASSWORD/.test(m)?tr('aWeak'):/INVALID_EMAIL|MISSING_EMAIL/.test(m)?tr('aEmail'):/TOO_MANY/.test(m)?tr('aMany'):/EMAIL_EXISTS/.test(m)?tr('aExists'):/INVALID_PASSWORD|INVALID_LOGIN|EMAIL_NOT_FOUND/.test(m)?tr('aLogin'):/abort|fetch|network/i.test(m)?tr('aNet'):m;
 async function doSignIn(mode){
@@ -1484,7 +1493,7 @@ catch(e){AUTH_MSG=authMsg(e.message)}
 AUTH_BUSY=0;render()}
 async function doForgot(){if(DEMO){fail(tr('demoOff'));return}const em=($('#in_email').value||'').trim();AUTH_EMAIL=em;AUTH_PW='';if(!em){AUTH_MSG=tr('aFill');render();return}
 try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em});AUTH_MSG=tr('aReset')}catch(e){AUTH_MSG=authMsg(e.message)}render()}
-function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();DRAFT={};PEND=null;IMP=null;P=perOf(iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}
+function wipeData(){const keep={lang:S.lang,theme:S.theme,cur:S.cur};S=normalizeState(keep);saveLocal();DRAFT={};PEND=null;IMP=null;if(window.ImportUI)ImportUI.reset();P=perOf(iso(now.getFullYear(),now.getMonth()+1,now.getDate()))}
 async function doSignOut(){
 if(SYNC_RUNNING)return;
 if(pushTimer){clearTimeout(pushTimer);pushTimer=null}
@@ -1571,7 +1580,7 @@ if(!validDate(d)||!Number.isFinite(n)||n<=0||!CURRENCIES.includes(c))return fail
 if(JSON.stringify(S)!==beforeState)save();render()});
 A.addEventListener('input',e=>{if(e.target.dataset.a==='opsq'){OPS_Q=e.target.value;const ol=$('#ops_list');if(ol)ol.innerHTML=opsListHtml();else render();}});
 A.addEventListener('change',e=>{const el=e.target,a=el.dataset.a;if(!a)return;const beforeState=JSON.stringify(S);if(a==='dp'&&!el.dataset.wid)return;
-if(a==='file'){if(el.files[0])onFile(el.files[0]);return}
+if(a==='file'){if(el.files[0])ImportUI.start(el.files[0]);el.value='';return}
 if(a==='impjson'){
   const f=el.files&&el.files[0];if(!f)return;
   f.text().then(txt=>{
@@ -1746,4 +1755,8 @@ pollTimer=setInterval(()=>{if(document.visibilityState==='visible')pullFromCloud
 setInterval(()=>{if(document.visibilityState==='visible'&&cxNeeded())cxFetch()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cxNeeded()&&Date.now()-CXL>30000)cxFetch();if(document.visibilityState==='visible')pullFromCloud(false)});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+</script>
+<script src="import/parse-table.js"></script>
+<script src="import/verify.js"></script>
+<script src="import/preview.js"></script>
+</body></html>
