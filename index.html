@@ -626,9 +626,9 @@ const detect=()=>{const l=(navigator.language||'').slice(0,2);return LG.includes
 const EUR_REG=new Set(['AT','BE','CY','DE','EE','ES','FI','FR','GR','HR','IE','IT','LT','LU','LV','MT','NL','PT','SI','SK']);
 const detectCxCur=()=>{const tag=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase(),reg=(tag.split('-')[1]||'').toUpperCase(),lang=tag.split('-')[0];return EUR_REG.has(reg)||['de','fr','es','it','nl','pt'].includes(lang)?'EUR':'USD'};
 const UI_KEYS=['cxr','kpi','last','donut','topexp','save','daily','cashflow','goals'];
-const UI_DEF={order:[...UI_KEYS],show:{cxr:true,kpi:true,last:true,donut:true,topexp:true,save:true,daily:false,cashflow:false,goals:false},catStyle:'donut',accent:'',compact:false,showWish:true};
+const UI_DEF={order:[...UI_KEYS],show:{cxr:true,kpi:true,last:true,donut:true,topexp:true,save:true,daily:false,cashflow:false,goals:false},catStyle:'donut',accent:'',compact:false,showWish:true,roll:false};
 const ACCENTS=['','#7cf0c2','#c4a7ff','#64b5f6','#ffb74d','#ff8f8f'];
-const normUi=u=>{const s=u&&typeof u==='object'?u:{};const ord=Array.isArray(s.order)?s.order.filter(k=>UI_KEYS.includes(k)):[];for(const k of UI_KEYS)if(!ord.includes(k)){if(k==='last'&&ord.includes('kpi'))ord.splice(ord.indexOf('kpi')+1,0,k);else ord.push(k)}const show={};for(const k of UI_KEYS)show[k]=s.show&&typeof s.show[k]==='boolean'?s.show[k]:UI_DEF.show[k];return{order:ord,show,catStyle:['donut','bars','list'].includes(s.catStyle)?s.catStyle:'donut',accent:ACCENTS.includes(s.accent)?s.accent:'',compact:!!s.compact,showWish:s.showWish===undefined?true:!!s.showWish}};
+const normUi=u=>{const s=u&&typeof u==='object'?u:{};const ord=Array.isArray(s.order)?s.order.filter(k=>UI_KEYS.includes(k)):[];for(const k of UI_KEYS)if(!ord.includes(k)){if(k==='last'&&ord.includes('kpi'))ord.splice(ord.indexOf('kpi')+1,0,k);else ord.push(k)}const show={};for(const k of UI_KEYS)show[k]=s.show&&typeof s.show[k]==='boolean'?s.show[k]:UI_DEF.show[k];return{order:ord,show,catStyle:['donut','bars','list'].includes(s.catStyle)?s.catStyle:'donut',accent:ACCENTS.includes(s.accent)?s.accent:'',compact:!!s.compact,showWish:s.showWish===undefined?true:!!s.showWish,roll:!!s.roll}};
 const CURRENCIES=['UAH','USD','EUR','GBP','PLN','CHF','JPY','CAD','TRY','CNY','RUB'];
 const RATE_LIST=['USD','EUR','GBP','PLN','CHF','JPY','CAD','TRY','CNY','RUB','UAH'];
 const FX_DEF={USD:41.5,EUR:45,GBP:52.5,PLN:10.3,CHF:47,JPY:0.27,CAD:29.5,TRY:1.2,CNY:5.7,RUB:0.46};
@@ -792,6 +792,7 @@ const FIRESTORE={
   }
 };
 Object.entries({"ru": ["За последние дни", "30 дней", "365 дней"], "uk": ["За останні дні", "30 днів", "365 днів"], "en": ["Recent days", "30 days", "365 days"], "de": ["Letzte Tage", "30 Tage", "365 Tage"], "es": ["Últimos días", "30 días", "365 días"], "fr": ["Derniers jours", "30 jours", "365 jours"], "pt": ["Últimos dias", "30 dias", "365 dias"], "pl": ["Ostatnie dni", "30 dni", "365 dni"], "it": ["Ultimi giorni", "30 giorni", "365 giorni"], "zh": ["最近", "30 天", "365 天"], "tr": ["Son günler", "30 gün", "365 gün"]}).forEach(([l,v])=>{I18N[l].w_last=v[0];I18N[l].d30=v[1];I18N[l].d365=v[2]});
+Object.entries({"ru": "Период на «Итогах»", "uk": "Період на «Підсумках»", "en": "Summary period", "de": "Zeitraum der Übersicht", "es": "Periodo del resumen", "fr": "Période du résumé", "pt": "Período do resumo", "pl": "Okres w podsumowaniu", "it": "Periodo del riepilogo", "zh": "汇总周期", "tr": "Özet dönemi"}).forEach(([l,v])=>{I18N[l].perLbl=v});
 const tr=(k,p)=>{let s=(I18N[S.lang]||I18N.en)[k]||I18N.en[k]||I18N.ru[k]||k;if(p)for(const x in p)s=s.replace('{'+x+'}',p[x]);return s};
 function updateSyncDot(){
   const dot=document.getElementById('syncDot'),txt=tr(SYNC_MSG_KEY,SYNC_MSG_PARAMS);
@@ -939,11 +940,14 @@ let P=perOf(S.tx.map(t=>t.d).sort().pop()||iso(now.getFullYear(),now.getMonth()+
 function perOf(d){const bd=Math.min(28,Math.max(1,Number(S.billDay)||1));let y=+d.slice(0,4),m=+d.slice(5,7);if(+d.slice(8,10)<bd&&--m<1){m=12;y--}return iso(y,m,1).slice(0,7)}
 function periodBounds(p){const bd=Math.min(28,Math.max(1,Number(S.billDay)||1));if(bd===1)return[p+'-01',p+'-31'];const[y,m]=p.split('-').map(Number);const ny=m===12?y+1:y,nm=m===12?1:m+1;const prevD=new Date(ny,nm-1,bd-1);return[iso(y,m,bd),iso(prevD.getFullYear(),prevD.getMonth()+1,prevD.getDate())]}
 const PB={};
-function inPeriod(d,p,mode){if(mode==='y')return d.startsWith(p.slice(0,4));const k=p+'|'+S.billDay,[a,b]=PB[k]||(PB[k]=periodBounds(p));return d>=a&&d<=b}
+// 'r30'/'r365' are rolling windows ending today, 'p30'/'p365' the windows right before them
+const dayBack=n=>{const t=new Date(),x=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return iso(x.getFullYear(),x.getMonth()+1,x.getDate())};
+const isRoll=()=>!!(S.ui&&S.ui.roll),sumMode=()=>isRoll()?(M==='y'?'r365':'r30'):M;
+function inPeriod(d,p,mode){if(mode[0]==='r'||mode[0]==='p'){const n=+mode.slice(1),o=mode[0]==='p'?n:0;return d>=dayBack(o+n-1)&&d<=dayBack(o)}if(mode==='y')return d.startsWith(p.slice(0,4));const k=p+'|'+S.billDay,[a,b]=PB[k]||(PB[k]=periodBounds(p));return d>=a&&d<=b}
 function stats(){const by={},ms={};let inc=0,exp=0,man=0;
-for(const t of S.tx.filter(t=>inPeriod(t.d,P,M))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
+for(const t of S.tx.filter(t=>inPeriod(t.d,P,sumMode()))){const v=conv(t.a,t.c,t),mo=t.d.slice(0,7);ms[mo]=ms[mo]||[0,0];
 if(v>0){inc+=v;ms[mo][0]+=v}else{exp-=v;ms[mo][1]-=v;by[t.cat]=(by[t.cat]||0)-v;const c=S.cats.find(c=>cid(c)===t.cat);if(c&&c.m)man-=v}}
-return{inc,exp,man,by,ms,k:M==='m'?1:Math.max(1,Object.keys(ms).length)}}
+return{inc,exp,man,by,ms,k:M==='m'?1:Math.max(1,Math.min(12,Object.keys(ms).length))}}
 const recOf=s=>Math.max(0,Math.min((s.inc-s.man)*(S.pct/100),s.inc-s.exp)/s.k);
 function donut(by){
   const e=Object.entries(by).sort((a,b)=>b[1]-a[1]),T=e.reduce((s,x)=>s+x[1],0);
@@ -1017,7 +1021,7 @@ function statsFor(p,mode){
 }
 function dailyChart(){
   const days={};let maxV=0,maxD='';
-  for(const t of S.tx.filter(t=>inPeriod(t.d,P,'m')&&t.a<0)){const v=-conv(t.a,t.c,t);days[t.d]=(days[t.d]||0)+v;if(days[t.d]>maxV){maxV=days[t.d];maxD=t.d}}
+  for(const t of S.tx.filter(t=>inPeriod(t.d,P,isRoll()?'r30':'m')&&t.a<0)){const v=-conv(t.a,t.c,t);days[t.d]=(days[t.d]||0)+v;if(days[t.d]>maxV){maxV=days[t.d];maxD=t.d}}
   if(!maxV)return`<p class=mu>${tr('noExp')}</p>`;
   const ks=Object.keys(days).sort(),w=320,h=88,bw=Math.max(4,Math.min(18,(w-16)/Math.max(ks.length,1)-2));
   const step=(w-16)/Math.max(ks.length,1);
@@ -1025,7 +1029,7 @@ function dailyChart(){
   return`<div class=mu>${esc(tr('maxDay',{d:fd(maxD),v:'__PV__'})).replace('__PV__',`<span class=pv>${esc(fmt(maxV))}</span>`)}</div><svg class=ch-svg viewBox="0 0 ${w} ${h}">${bars}<line x1="6" y1="${h-14}" x2="${w-6}" y2="${h-14}" stroke="var(--bd)" stroke-width="1"/><text x="8" y="${h-2}" font-size="9" fill="var(--mu)">${ks[0].slice(8)}</text><text x="${w-8}" y="${h-2}" font-size="9" fill="var(--mu)" text-anchor="end">${ks[ks.length-1].slice(8)}</text></svg>`;
 }
 function cashflowChart(){
-  const ms=[];let[y,m]=P.split('-').map(Number);
+  const ms=[];let[y,m]=(isRoll()?perOf(dayBack(0)):P).split('-').map(Number);
   for(let i=0;i<6;i++){ms.unshift(iso(y,m,1).slice(0,7));m--;if(m<1){m=12;y--}}
   const vals=ms.map(p=>({p,...statsFor(p,'m')}));
   const maxV=Math.max(1,...vals.flatMap(x=>[x.inc,x.exp]));
@@ -1053,10 +1057,10 @@ const lastCard=()=>{const a=lastDays(30),b=lastDays(365),row=(k,f,c)=>`<tr><td c
 return`<div class="card last"><b>${tr('w_last')}</b><table><tr><th></th><th>${tr('d30')}</th><th>${tr('d365')}</th></tr>${row('inc',x=>x.inc,'pos')}${row('exp',x=>x.exp,'neg')}${row('diff',x=>x.inc-x.exp,'')}</table></div>`};
 function vSum(){
   const ui=normUi(S.ui),s=stats(),rec=recOf(s),g=S.goal==null?'':+(S.goal/r(S.cur)).toFixed(2),left=s.inc-s.exp-(g||0)*s.k;
-  const pv=statsFor(prevPeriodStr(P,M),M);
+  const pv=isRoll()?statsFor(P,'p'+sumMode().slice(1)):statsFor(prevPeriodStr(P,M),M);
   const deltaTxt=(cur,prev)=>{if(!prev||prev<=0)return'';const pct=Math.round((cur-prev)/prev*100);return`${pct>=0?'+':''}${pct}%`};
   const incD=deltaTxt(s.inc,pv.inc),expD=deltaTxt(s.exp,pv.exp);
-  const top5=S.tx.filter(t=>inPeriod(t.d,P,M)&&t.a<0).map(t=>({t,v:-conv(t.a,t.c,t)})).sort((a,b)=>b.v-a.v).slice(0,5);
+  const top5=S.tx.filter(t=>inPeriod(t.d,P,sumMode())&&t.a<0).map(t=>({t,v:-conv(t.a,t.c,t)})).sort((a,b)=>b.v-a.v).slice(0,5);
   const cmpHtml=(pv.inc>0||pv.exp>0)?`<div class=mu style="margin-bottom:8px">${tr('inc')} ${tr('vsPrev')} <b class="${s.inc>=pv.inc?'pos':'neg'}">${incD||'—'}</b> · ${tr('exp')} ${tr('vsPrev')} <b class="${s.exp<=pv.exp?'pos':'neg'}">${expD||'—'}</b></div>`:`<p class=mu>${tr('noPrev')}</p>`;
   const topHtml=top5.length?top5.map(({t,v})=>`<div class=top-exp><span>${esc(t.t||tr('noDesc'))} <span class=mu>· ${fd(t.d)}</span></span><b class="neg pv">${fmt(v)}</b></div>`).join(''):`<p class=mu>${tr('noExp')}</p>`;
   const blocks={
@@ -1174,7 +1178,7 @@ const aboutCard=`<div class=card><div class=about-h><b>ℹ️ ${tr('aboutTitle')
 const ui=normUi(S.ui);
 const wRows=ui.order.map((k,i)=>`<div class=ui-row><label><input type=checkbox data-a=uishow data-v=${k} ${ui.show[k]?'checked':''}> ${tr('w_'+k)}</label><button class=ui-mv data-a=uimv data-v=${k} data-d=-1 aria-label="↑" ${i===0?'disabled':''}>${chevSvg('M5 15l7-7 7 7')}</button><button class=ui-mv data-a=uimv data-v=${k} data-d=1 aria-label="↓" ${i===ui.order.length-1?'disabled':''}>${chevSvg('M5 9l7 7 7-7')}</button></div>`).join('');
 const accRow=`<div class=acc-row>${ACCENTS.map(c=>`<button class="acc-dot ${ui.accent===c?'on':''}" data-a=uiacc data-v="${c}" aria-label="${c||tr('accDef')}" style="background:${c||'linear-gradient(135deg,var(--mu),var(--bd))'}"></button>`).join('')}</div>`;
-const customBody=`<p class=mu>${tr('uiWidgets')}</p>${wRows}`+`<div class=sub-sec><label>${tr('catStyleLbl')}${seg('uics',[['donut',tr('cs_donut'),ui.catStyle==='donut'],['bars',tr('cs_bars'),ui.catStyle==='bars'],['list',tr('cs_list'),ui.catStyle==='list']])}</label>`+`<label class=sw-row><span>${tr('showWishLbl')}</span><input type=checkbox data-a=uishowwish ${ui.showWish!==false?'checked':''}></label>`+`<label>${tr('accentLbl')}${accRow}</label>`+`<label>${tr('densLbl')}${seg('uicomp',[['0',tr('densNorm'),!ui.compact],['1',tr('densComp'),!!ui.compact]])}</label>`+`<button data-a=uireset style="width:100%;margin-top:8px">${tr('uiReset')}</button></div>`;
+const customBody=`<p class=mu>${tr('uiWidgets')}</p>${wRows}`+`<div class=sub-sec><label>${tr('perLbl')}${seg('uiper',[['0',tr('month')+' / '+tr('year'),!ui.roll],['1',tr('d30')+' / '+tr('d365'),!!ui.roll]])}</label><label>${tr('catStyleLbl')}${seg('uics',[['donut',tr('cs_donut'),ui.catStyle==='donut'],['bars',tr('cs_bars'),ui.catStyle==='bars'],['list',tr('cs_list'),ui.catStyle==='list']])}</label>`+`<label class=sw-row><span>${tr('showWishLbl')}</span><input type=checkbox data-a=uishowwish ${ui.showWish!==false?'checked':''}></label>`+`<label>${tr('accentLbl')}${accRow}</label>`+`<label>${tr('densLbl')}${seg('uicomp',[['0',tr('densNorm'),!ui.compact],['1',tr('densComp'),!!ui.compact]])}</label>`+`<button data-a=uireset style="width:100%;margin-top:8px">${tr('uiReset')}</button></div>`;
 const catsFolder=dt('cats','🏷 '+tr('cats'),`<p class=mu>${tr('catHint')}</p>${S.cats.map((c,i)=>`<div class=cr><span>${esc(CN(c))}</span><label><input type=checkbox data-a=catm data-i=${i} ${c.m?'checked':''}> ${tr('mand')}</label>${c.key==='other'?'<span></span>':`<button data-a=delcat data-i=${i}>✕</button>`}<input type=text data-a=catk data-i=${i} value="${esc(c.k)}"><input type=number inputmode=decimal data-a=catlim data-i=${i} value="${c.limit?+((c.limit/r(S.cur)).toFixed(S.cur==='UAH'?0:2)):''}" placeholder="${esc(tr('limitLbl',{c:S.cur}))}"></div>`).join('')}<div class=cr><input type=text id=nc placeholder="${tr('newCat')}"><button data-a=addcat>${tr('add')}</button></div><button data-a=applycats>${tr('reapply')}</button><p class=mu>${tr('reapplyW')}</p>`);
 const cxFolder=S.showCrypto!==false?dt('cxset','🪙 '+tr('cxset'),`<p class=mu>${tr('cxHint')}</p>${COINS.map(([s,n])=>`<label class=cxo><input type=checkbox data-a=cxsel data-v=${s} ${S.cxs.includes(s)?'checked':''}> <b>${s}</b> <span class=mu>${esc(n)}</span></label>`).join('')}`):'';
 const advBody=`<div class=adv-in>`+dt('custom','🧩 '+tr('setCustom'),customBody)+dt('rates','💱 '+tr('setRates'),ratesBody)+catsFolder+cxFolder+dt('sec','🔒 '+tr('setSec'),secBody)+`</div>`;
@@ -1198,7 +1202,7 @@ const L=[...S.wishes].sort((a,b)=>a.d.localeCompare(b.d));
 const nwOpen=DO.newwish!==undefined?DO.newwish:(L.length===0);
 const nwForm=`<label>${tr('what')}<input type=text id=w_n placeholder="${tr('whatPh')}"></label><label>${tr('price')}<input type=number inputmode=decimal id=w_p></label><label>${tr('cCur')}<select id=w_c>${CURRENCIES.map(c=>`<option ${S.cur===c?'selected':''}>${c}</option>`).join('')}</select></label><label>${tr('saveBy')}${dpick('w_d',(d=>iso(d.getFullYear(),d.getMonth()+1,d.getDate()))(new Date(td.getTime()+2592e6)))}</label><button class=pri data-a=addwish style="width:100%">${tr('addGoal')}</button>`;
 return`<details class=card data-k=newwish ${nwOpen?'open':''}><summary>➕ ${tr('newGoal')}</summary>${nwForm}</details>`+(L.length?L.map(card).join(''):`<p class=mu>${tr('noGoals')}</p>`)}
-const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr('month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr('year')}</button></span>`:''}${V==='sum'&&M==='y'?`<select data-a=year>${yopts(+P.slice(0,4),now.getFullYear()-6,now.getFullYear()+2)}</select>`:perCtl()}</div>`;
+const bar=()=>`<div class=bar>${V==='sum'?`<span class=seg><button data-a=mode data-v=m class="${M==='m'?'on':''}">${tr(isRoll()?'d30':'month')}</button><button data-a=mode data-v=y class="${M==='y'?'on':''}">${tr(isRoll()?'d365':'year')}</button></span>`:''}${V==='sum'&&isRoll()?'':V==='sum'&&M==='y'?`<select data-a=year>${yopts(+P.slice(0,4),now.getFullYear()-6,now.getFullYear()+2)}</select>`:perCtl()}</div>`;
 const MC={dark:'#0c0d10',purple:'#0f0a1c',light:'#eef0f4',phoenix:'#120806'};
 const syncMeta=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=MC[S.theme]||MC.purple};
 const FX={dark:{f:'rgba(124,240,194,.34),rgba(12,13,16,.6) 60%',g:['#272a34','#3f4454','#181a20','#7cf0c2'],e:'#090a0d'},purple:{f:'rgba(196,167,255,.62),rgba(108,59,214,.22) 55%',g:['#d8b4fe','#a855f7','#c4a7ff','#7c3aed'],e:'#3b0764'},light:{f:'rgba(255,226,160,.6),rgba(255,255,255,.35) 55%',g:['#fff3d1','#f7d98b','#e8ecff','#ffe3ee'],e:'#d9a84a'},phoenix:{f:'rgba(255,123,41,.52),rgba(217,38,74,.22) 55%',g:['#fff1a8','#ffb347','#ff6a1a','#d9264a'],e:'#3d0c06'}};
@@ -1611,6 +1615,7 @@ if(a==='savewish'){const w=S.wishes.find(x=>x.id===b.dataset.id),n=$('#ew_n').va
 if(a==='uimv'){S.ui=normUi(S.ui);const i=S.ui.order.indexOf(v),d=+b.dataset.d,j=i+d;if(i>=0&&j>=0&&j<S.ui.order.length){const tmp=S.ui.order[i];S.ui.order[i]=S.ui.order[j];S.ui.order[j]=tmp;save()}render();return}
 if(a==='uics'){S.ui=normUi(S.ui);S.ui.catStyle=v;save();render();return}
 if(a==='uiacc'){S.ui=normUi(S.ui);S.ui.accent=v;save();render();return}
+if(a==='uiper'){S.ui=normUi(S.ui);S.ui.roll=v==='1';save();render();return}
 if(a==='uicomp'){S.ui=normUi(S.ui);S.ui.compact=v==='1';save();render();return}
 if(a==='uireset'){S.ui=JSON.parse(JSON.stringify(UI_DEF));MSG=tr('uiResetOk');save();render();return}
 if(a==='priv'){S.privacy=!S.privacy;save();render();return}
@@ -1737,6 +1742,7 @@ A.addEventListener('click',e=>{
   }
 });
 function stepPeriod(dir){
+  if(V==='sum'&&isRoll())return;
   if(V==='sum'&&M==='y'){
     const y=+P.slice(0,4)+dir;
     if(y>=2000&&y<=2100)P=String(y)+P.slice(4);
