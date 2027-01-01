@@ -1458,7 +1458,7 @@ const el=$('#calcW');el.textContent=w;el.hidden=!w}
 let DRAFT={};
 const dropDraft=(...pre)=>{for(const k in DRAFT)if(pre.some(x=>k.startsWith(x)))delete DRAFT[k]};
 const goalInput=el=>el.type==='number'&&/^(w_p$|ew_p$|w_|ws_)/.test(el.id);
-function keepDraft(e){const el=e.target;if(goalInput(el)){const prev=el.dataset.prev??el.defaultValue;if(Math.abs(Number(el.value))>GOAL_MAX)el.value=prev;else el.dataset.prev=el.value}if(el.type==='file'||el.type==='checkbox'||el.type==='search')return;if(el.id){DRAFT[el.id]=el.value;return}const dp=el.closest('.dp');if(dp&&!el.dataset.wid)DRAFT[dp.id+':'+el.dataset.p]=el.value}
+function keepDraft(e){const el=e.target;if(goalInput(el)&&Math.abs(Number(el.value))>GOAL_MAX)el.value=DRAFT[el.id]??el.defaultValue;if(el.type==='file'||el.type==='checkbox'||el.type==='search')return;if(el.id){DRAFT[el.id]=el.value;return}const dp=el.closest('.dp');if(dp&&!el.dataset.wid)DRAFT[dp.id+':'+el.dataset.p]=el.value}
 A.addEventListener('input',keepDraft,true);A.addEventListener('change',keepDraft,true);
 function restoreDraft(){for(const k in DRAFT){const[id,part]=k.split(':'),el=A.querySelector('#'+CSS.escape(id)+(part?' [data-p='+part+']':''));if(!el||(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===DRAFT[k])))continue;el.value=DRAFT[k]}}
 function render(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.classList.toggle('priv',!!S.privacy);
