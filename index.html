@@ -23,10 +23,10 @@ button{cursor:pointer}button.on,button.pri{background:var(--ac);color:#111;borde
 .pos{color:var(--ac)}.neg{color:var(--neg)}
 .donut{display:flex;gap:12px;align-items:center;margin-top:8px}.donut svg{flex-shrink:0;width:clamp(92px,30vw,140px);height:auto}
 .donut .leg{min-width:0;font-size:13px}.donut .leg div{flex-wrap:wrap;column-gap:6px;row-gap:0}.donut .leg div>span:first-child{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.donut .leg div>span:last-child{margin-left:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
-:root{--c0:#c4a7ff;--c1:#6a4fe0;--c2:#6ec6ff;--c3:#e58fe8;--c4:#4f6bd8;--c5:#8fe3d9;--c6:#9d4edd;--c7:#b8c4ff;--c8:#ff9ec4;--c9:#6d6a9c}
-:root[data-theme=dark]{--c0:#5fd0a5;--c1:#5aa9ff;--c2:#ffc857;--c3:#ff6b8a;--c4:#b58cff;--c5:#4dd0e1;--c6:#ff9457;--c7:#a3d977;--c8:#e879c9;--c9:#9aa7b8}
-:root[data-theme=phoenix]{--c0:#ff7b29;--c1:#ffd166;--c2:#e5484d;--c3:#ffab85;--c4:#a8432a;--c5:#f5a524;--c6:#ff6f61;--c7:#f7dcc0;--c8:#c9184a;--c9:#8f6a4e}
-:root[data-theme=light]{--c0:#077a58;--c1:#2563c9;--c2:#d9820a;--c3:#c0335a;--c4:#7048c8;--c5:#0f96a8;--c6:#8a3b12;--c7:#6a9a1f;--c8:#d14fb0;--c9:#64748b}
+:root{--c0:#A78BFA;--c1:#FBBF24;--c2:#0D9488;--c3:#D97706;--c4:#99F6E4;--c5:#EF4444;--c6:#2DD4BF;--c7:#FDBA74;--c8:#BFDBFE;--c9:#10B981}
+:root[data-theme=dark]{--c0:#3B82F6;--c1:#FDBA74;--c2:#0F766E;--c3:#99F6E4;--c4:#D97706;--c5:#9CA3AF;--c6:#EF4444;--c7:#A3E635;--c8:#10B981;--c9:#BFDBFE}
+:root[data-theme=phoenix]{--c0:#FF7A2F;--c1:#38BDF8;--c2:#FACC15;--c3:#C084FC;--c4:#2DD4BF;--c5:#DB2777;--c6:#9CA3AF;--c7:#8B5CF6;--c8:#BFDBFE;--c9:#FDE68A}
+:root[data-theme=light]{--c0:#0072B2;--c1:#E69F00;--c2:#009E73;--c3:#CC79A7;--c4:#56B4E9;--c5:#D55E00;--c6:#6B7280;--c7:#332288;--c8:#000000;--c9:#DDCC77}
 .leg{flex:1;min-width:160px;font-size:14px}.leg div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .tx{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
@@ -987,8 +987,10 @@ function donut(by){
   if(st==='list'){
     return`<div class=leg style="margin-top:6px">${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span><span class=pv>${fmt(v)}</span> · ${Math.round(v/T*100)}%</span></div>`).join('')}</div>`+limits;
   }
-  const C=2*Math.PI*45;let acc=0;
-  const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none style="stroke:${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
+  // tiny sectors get a minimum arc so the separators don't swallow them; the legend keeps exact shares
+  const C=2*Math.PI*45,MIN=e.length>1?6:0,raw=e.map(x=>x[1]/T*C),small=raw.filter(l=>l<MIN),k=(C-small.length*MIN)/(C-small.reduce((a,l)=>a+l,0));let acc=0,sep='';
+  const seg=raw.map((x,i)=>{const l=x<MIN?MIN:x*k,o=`<circle cx=60 cy=60 r=45 fill=none style="stroke:${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;
+    if(e.length>1)sep+=`<line x1=60 y1=3 x2=60 y2=27 style="stroke:var(--card)" stroke-width=2 vector-effect=non-scaling-stroke transform="rotate(${acc/C*360} 60 60)"/>`;acc+=l;return o}).join('')+sep;
   return`<div class=donut><svg viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span><span class=pv>${fmt(v)}</span> · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits;
 }
 const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
