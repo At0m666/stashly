@@ -21,7 +21,12 @@ button{cursor:pointer}button.on,button.pri{background:var(--ac);color:#111;borde
 .grid .card{margin:0;padding:10px;min-width:0;overflow:hidden}.mu{color:var(--mu);font-size:13px;margin:2px 0}
 .big{font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .pos{color:var(--ac)}.neg{color:var(--neg)}
-.donut{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.donut{display:flex;gap:12px;align-items:center;margin-top:8px}.donut svg{flex-shrink:0;width:clamp(92px,30vw,140px);height:auto}
+.donut .leg{min-width:0;font-size:13px}.donut .leg div{flex-wrap:wrap;column-gap:6px;row-gap:0}.donut .leg div>span:first-child{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.donut .leg div>span:last-child{margin-left:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+:root{--c0:#c4a7ff;--c1:#6a4fe0;--c2:#6ec6ff;--c3:#e58fe8;--c4:#4f6bd8;--c5:#8fe3d9;--c6:#9d4edd;--c7:#b8c4ff;--c8:#ff9ec4;--c9:#6d6a9c}
+:root[data-theme=dark]{--c0:#5fd0a5;--c1:#5aa9ff;--c2:#ffc857;--c3:#ff6b8a;--c4:#b58cff;--c5:#4dd0e1;--c6:#ff9457;--c7:#a3d977;--c8:#e879c9;--c9:#9aa7b8}
+:root[data-theme=phoenix]{--c0:#ff7b29;--c1:#ffd166;--c2:#e5484d;--c3:#ffab85;--c4:#a8432a;--c5:#f5a524;--c6:#ff6f61;--c7:#f7dcc0;--c8:#c9184a;--c9:#8f6a4e}
+:root[data-theme=light]{--c0:#077a58;--c1:#2563c9;--c2:#d9820a;--c3:#c0335a;--c4:#7048c8;--c5:#0f96a8;--c6:#8a3b12;--c7:#6a9a1f;--c8:#d14fb0;--c9:#64748b}
 .leg{flex:1;min-width:160px;font-size:14px}.leg div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .tx{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
@@ -136,6 +141,8 @@ input,textarea,select,.sel,.tx .l>div:first-child,.rr b,.big,.msg{-webkit-user-s
 .diag div{padding:2px 0;overflow-wrap:anywhere}
 .cxr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
 .cxr::-webkit-scrollbar{display:none}.cxr:empty{display:none}
+.cxr.more{-webkit-mask-image:linear-gradient(to right,#000 85%,transparent 100%);mask-image:linear-gradient(to right,#000 85%,transparent 100%)}
+@media(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}
 .chip{flex:0 0 auto;min-height:40px;padding:6px 12px;white-space:nowrap;background:var(--card);border-radius:12px}
 .cxc{padding:10px 14px;margin-bottom:8px}
 .cxh{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -347,7 +354,7 @@ const $=s=>document.querySelector(s),A=$('#app');
 const DEMO=new URLSearchParams(location.search).has('demo');
 const LS=DEMO?(m=>({getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}))({}):window.localStorage;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SYM={UAH:'₴',USD:'$',EUR:'€',GBP:'£',PLN:'zł',CHF:'Fr',JPY:'¥',CAD:'C$',TRY:'₺',CNY:'CN¥',RUB:'₽'},PAL=['#5fd0a5','#b794ff','#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#4dd0e1','#ff8a65','#90a4ae'];
+const SYM={UAH:'₴',USD:'$',EUR:'€',GBP:'£',PLN:'zł',CHF:'Fr',JPY:'¥',CAD:'C$',TRY:'₺',CNY:'CN¥',RUB:'₽'},PAL=[0,1,2,3,4,5,6,7,8,9].map(i=>`var(--c${i})`);
 const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const FB_API_KEY='AIzaSyBskNF33w5nhbQYg8XWEQYSanOmHz4umFA',FB_PROJECT='stashly-f649b';
@@ -982,8 +989,8 @@ function donut(by){
     return`<div class=leg style="margin-top:6px">${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span><span class=pv>${fmt(v)}</span> · ${Math.round(v/T*100)}%</span></div>`).join('')}</div>`+limits;
   }
   const C=2*Math.PI*45;let acc=0;
-  const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none stroke="${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
-  return`<div class=donut><svg width=130 height=130 viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span><span class=pv>${fmt(v)}</span> · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits;
+  const seg=e.map(([n,v],i)=>{const l=v/T*C,o=`<circle cx=60 cy=60 r=45 fill=none style="stroke:${PAL[i%10]}" stroke-width=22 stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=l;return o}).join('');
+  return`<div class=donut><svg viewBox="0 0 120 120">${seg}</svg><div class=leg>${e.map(([n,v],i)=>`<div><span><i style="background:${PAL[i%10]}"></i>${esc(cl(n))}</span><span><span class=pv>${fmt(v)}</span> · ${Math.round(v/T*100)}%</span></div>`).join('')}</div></div>`+limits;
 }
 const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['USDT','Tether'],['BNB','BNB'],['SOL','Solana'],['USDC','USD Coin'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON']];
 const cxCur=()=>CURRENCIES.includes(S.cxc)?S.cxc:detectCxCur(),cxP=(u,c)=>u*r('USD')/r(c),nfp=(v,c)=>nf(v,v>=1000?0:v>=1?2:v>=.01?4:6)+' '+SYM[c],cxNeeded=()=>S.showCrypto!==false&&(V==='crypto'||(V==='sum'&&S.cxs.length>0));
@@ -991,7 +998,10 @@ const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const mn=Math.min(.
 const cxStatus=()=>{const t=S.cx.t,ts=t?new Intl.DateTimeFormat(loc(),{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(t)):'';return!t?tr(CX_ERR?'cxFail':'cxLoad'):tr(CX_ERR?'cxOff':'cxUpd',{t:ts})};
 const cxRibbon=()=>{if(S.showCrypto===false)return'';const c=cxCur(),d=S.cx.d||{};return COINS.filter(k=>S.cxs.includes(k[0])).map(([s])=>{const x=d[s],up=x&&x.ch>=0;return`<button class=chip data-a=cxgo data-v=${s}><b>${s}</b> ${x?nfp(cxP(x.p,c),c)+` <span class="${up?'pos':'neg'}">${up?'▲':'▼'}${nf(Math.abs(x.ch),1)}%</span>`:'…'}</button>`}).join('')};
 const cxList=()=>{const c=cxCur(),d=S.cx.d||{};return COINS.map(([s,n])=>{const x=d[s],up=x&&x.ch>=0;return`<div class="card cxc" id=cx_${s}><div class=cxh data-a=cxtog data-v=${s}><div><b>${s}</b><div class=mu>${n}</div></div>${x?spark((S.cx.sp||{})[s],up):'<span></span>'}<div class=cxp><b class=sel>${x?nfp(cxP(x.p,c),c):'—'}</b><div class="${up?'pos':'neg'}">${x?(up?'▲ ':'▼ ')+nf(Math.abs(x.ch),2)+'%':''}</div></div></div>${CX_OPEN[s]&&x?`<div class=cxd><span class=mu>${tr('cxHi')}</span> <span class=sel>${nfp(cxP(x.hi,c),c)}</span><span class=mu> · ${tr('cxLo')}</span> <span class=sel>${nfp(cxP(x.lo,c),c)}</span></div>`:''}</div>`}).join('')};
-function refreshCxDom(){const a=$('#cxr');if(a){const l=a.scrollLeft;a.innerHTML=cxRibbon();a.scrollLeft=l}const b=$('#cxl');if(b)b.innerHTML=cxList();const t=$('#cxt');if(t)t.textContent=cxStatus()}
+// fade the right edge of the coin ribbon only while there is more to scroll to
+const fadeCxr=()=>{const e=$('#cxr');if(e)e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>2)};
+addEventListener('resize',fadeCxr);document.addEventListener('scroll',e=>{if(e.target.id==='cxr')fadeCxr()},{capture:true,passive:true});
+function refreshCxDom(){setTimeout(fadeCxr);const a=$('#cxr');if(a){const l=a.scrollLeft;a.innerHTML=cxRibbon();a.scrollLeft=l}const b=$('#cxl');if(b)b.innerHTML=cxList();const t=$('#cxt');if(t)t.textContent=cxStatus()}
 async function jget(p){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000),x=await fetch(h+p,{signal:c.signal});clearTimeout(tm);if(x.ok)return await x.json()}catch(e){}}throw Error('net')}
 async function cxSpark(){const sp=S.cx.sp||{};await Promise.all(COINS.map(k=>k[0]).filter(s=>s!=='USDT').map(async s=>{try{sp[s]=(await jget('/api/v3/klines?symbol='+s+'USDT&interval=1h&limit=24')).map(x=>+x[4])}catch(e){}}));S.cx.sp=sp;S.cx.st=Date.now()}
 async function cxFetch(){if(CX_BUSY)return;CX_BUSY=1;CXL=Date.now();
@@ -1083,7 +1093,7 @@ function vSum(){
   const blocks={
     cxr:()=>`<div id=cxr class=cxr>${cxRibbon()}</div>`,
     kpi:()=>`<div class=grid><div class=card><div class=mu>${tr('inc')}</div><div class="big pos">${fmt(s.inc)}</div></div><div class=card><div class=mu>${tr('exp')}</div><div class="big neg">${fmt(s.exp)}</div></div><div class=card><div class=mu>${tr('diff')}</div><div class="big">${fmt(s.inc-s.exp)}</div></div></div>`,
-    last:lastCard,
+    last:()=>isRoll()?'':lastCard(),
     donut:()=>`<div class=card><b>${tr('byCat')}</b>${donut(s.by)}</div>`,
     topexp:()=>dt('topexp','📊 '+tr('topExpTitle'),cmpHtml+topHtml),
     save:()=>`<div class=card><b>${tr('save')}</b><p class=mu>${tr('recM')} <b class=pv style="color:var(--tx)">${fmt(rec)}</b><br>${tr('recNote',{p:S.pct})}</p><label>${tr('pct')}<input type=number inputmode=decimal data-a=pct value="${S.pct}" min=0 max=100></label><label>${tr('myGoal')}${S.cur}<input type=number inputmode=decimal data-a=goal value="${g}" placeholder="${rec.toFixed(0)}"></label><button data-a=recgoal>${tr('takeRec')}</button><p class=mu>${tr(M==='m'?'leftM':'leftY')}: <b class=pv style="color:var(--tx)">${fmt(left)}</b></p></div>`,
@@ -1479,6 +1489,7 @@ const ls=A.querySelector('#langSeg'),lon=ls&&ls.querySelector('.on');if(lon)ls.s
 const cs=A.querySelector('.cur-scroll'),con=cs&&cs.querySelector('.on');if(con)cs.scrollLeft=Math.max(0,con.offsetLeft-(cs.clientWidth-con.offsetWidth)/2);
 restoreDraft();
 datePickers();
+fadeCxr();
 opsAfter();
 if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel&&sel[0]!=null)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 calcUpdate();
