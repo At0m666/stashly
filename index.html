@@ -36,11 +36,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;t
 :root[data-theme=purple]{--bg:#0f0a1c;--card:#181229;--tx:#f3efff;--mu:#9a8fbd;--ac:#c4a7ff;--bd:#2a2140;--neg:#ff9ec4}
 :root[data-theme=phoenix]{--bg:#120806;--card:#1e0f0a;--tx:#fff4e8;--mu:#c4927a;--ac:#ff7b29;--ac-tx:#1a0803;--bd:#341a12;--neg:#ff5c72}
 :root[data-theme=phoenix] .card{border:1px solid rgba(255,123,41,.10)}
-.seg.th-seg{flex-wrap:wrap}.seg.th-seg button{flex:1 1 calc(50% - 4px);min-width:0}
+.seg.full.th-seg{flex-wrap:wrap}.seg.full.th-seg button{flex:1 1 calc(50% - 4px);min-width:0;white-space:nowrap}
 .seg.lang-seg,.seg.cur-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth;gap:6px;padding:2px 0 4px;max-width:100%}
 .seg.lang-seg::-webkit-scrollbar,.seg.cur-scroll::-webkit-scrollbar{display:none}
 .seg.lang-seg button,.seg.cur-scroll button{flex:0 0 auto;min-width:58px;padding:8px 14px;scroll-snap-align:start;white-space:nowrap;border-radius:12px}
-@media(min-width:520px){.seg.th-seg button{flex:1 1 0}}
+@media(min-width:520px){.seg.full.th-seg button{flex:1 1 0}}
 .phx-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;contain:strict}
 .phx-bird{position:absolute;left:0;top:0;width:136px;height:96px;margin:-48px 0 0 -68px;will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0)}
 .phx-bird svg{display:block;width:100%;height:100%}
